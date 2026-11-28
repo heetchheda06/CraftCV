@@ -122,7 +122,7 @@ export function AuthModal() {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
       <div
         role="dialog"
-        aria-label={mode === 'login' ? 'Sign in to FolioCV' : 'Create FolioCV account'}
+        aria-label={mode === 'login' ? 'Sign in to CraftCV' : 'Create CraftCV account'}
         className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950"
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">

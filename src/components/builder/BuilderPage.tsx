@@ -49,7 +49,7 @@ export function BuilderPage() {
     documentTitle:
       activeResume.data.personalInfo.fullName?.trim() ||
       activeResume.name ||
-      'FolioCV-Resume',
+      'CraftCV-Resume',
   });
 
   const requestPdfDownload = () => {

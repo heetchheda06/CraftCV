@@ -101,13 +101,13 @@ export function TopToolbar({
             type="button"
             onClick={() => setView('landing')}
             className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-left transition hover:bg-slate-100 dark:hover:bg-slate-800"
-            title="Back to FolioCV Home"
+            title="Back to CraftCV Home"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white shadow-xs">
               <FileText className="h-4 w-4" />
             </span>
             <span className="hidden font-display text-base font-bold tracking-tight text-slate-900 dark:text-white sm:inline">
-              FolioCV
+              CraftCV
             </span>
             <Home className="h-3.5 w-3.5 text-slate-400 sm:hidden" />
           </button>

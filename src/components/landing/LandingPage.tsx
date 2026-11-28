@@ -51,12 +51,12 @@ const DOMAIN_ICONS: Record<string, typeof Briefcase> = {
 
 const FAQ_ITEMS = [
   {
-    q: 'Is FolioCV only for technology or software jobs?',
-    a: 'Not at all. FolioCV includes tailored presets, action verbs, and sample resumes for healthcare, teaching and academia, business, law, creative arts, skilled trades, students/freshers, government service, and independent consultants.',
+    q: 'Is CraftCV only for technology or software jobs?',
+    a: 'Not at all. CraftCV includes tailored presets, action verbs, and sample resumes for healthcare, teaching and academia, business, law, creative arts, skilled trades, students/freshers, government service, and independent consultants.',
   },
   {
     q: 'Are exported PDFs ATS-friendly with real selectable text?',
-    a: 'Yes. Unlike image-based PDF generators that flatten your text into a picture, FolioCV generates crisp, selectable vector PDFs directly from semantic HTML so applicant tracking systems and hiring managers can read every word.',
+    a: 'Yes. Unlike image-based PDF generators that flatten your text into a picture, CraftCV generates crisp, selectable vector PDFs directly from semantic HTML so applicant tracking systems and hiring managers can read every word.',
   },
   {
     q: 'What is the difference between 1-Page Resume Mode and Multi-Page CV Mode?',
@@ -127,7 +127,7 @@ export function LandingPage() {
               <FileText className="h-5 w-5" />
             </span>
             <span className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-              FolioCV
+              CraftCV
             </span>
           </div>
 
@@ -584,7 +584,7 @@ export function LandingPage() {
               <FileText className="h-4 w-4" />
             </span>
             <span className="font-display text-sm font-bold text-slate-900 dark:text-white">
-              FolioCV
+              CraftCV
             </span>
             <span className="text-xs text-slate-500 dark:text-slate-400">
               — Resumes &amp; CVs for every profession.

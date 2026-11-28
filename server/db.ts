@@ -7,7 +7,7 @@ export async function connectToDatabase(): Promise<boolean> {
   const uri = process.env.MONGODB_URI?.trim();
   if (!uri) {
     lastDbError = 'MONGODB_URI environment variable is not set.';
-    console.warn('[FolioCV Server] MONGODB_URI not set. Auth & Cloud Sync routes will return 503 until configured in .env.');
+    console.warn('[CraftCV Server] MONGODB_URI not set. Auth & Cloud Sync routes will return 503 until configured in .env.');
     return false;
   }
 
@@ -21,12 +21,12 @@ export async function connectToDatabase(): Promise<boolean> {
     await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
     isConnected = true;
     lastDbError = null;
-    console.log('[FolioCV Server] Connected to MongoDB Atlas');
+    console.log('[CraftCV Server] Connected to MongoDB Atlas');
     return true;
   } catch (err) {
     const msg = (err as Error).message || 'Unknown MongoDB error';
     lastDbError = msg;
-    console.error('[FolioCV Server] MongoDB Atlas connection failed:', msg);
+    console.error('[CraftCV Server] MongoDB Atlas connection failed:', msg);
     isConnected = false;
     return false;
   }

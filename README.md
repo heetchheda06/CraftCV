@@ -1,10 +1,10 @@
-# FolioCV — Online Resume & CV Generator for Every Profession
+# CraftCV — Online Resume & CV Generator for Every Profession
 
-FolioCV is a modern, browser-based resume and curriculum vitae (CV) builder engineered for professionals across **all** fields — including healthcare, teaching and academia, business/finance/HR/marketing, law, design and creative arts, skilled trades, students and freshers, technology, government/public service, and independent consulting.
+CraftCV is a modern, browser-based resume and curriculum vitae (CV) builder engineered for professionals across **all** fields — including healthcare, teaching and academia, business/finance/HR/marketing, law, design and creative arts, skilled trades, students and freshers, technology, government/public service, and independent consulting.
 
-![FolioCV Landing & Hero Screenshot Placeholder](./docs/screenshots/landing-hero.png)
-![FolioCV Builder Split-Pane Screenshot Placeholder](./docs/screenshots/builder-workspace.png)
-![FolioCV Template Gallery Screenshot Placeholder](./docs/screenshots/template-gallery.png)
+![CraftCV Landing & Hero Screenshot Placeholder](./docs/screenshots/landing-hero.png)
+![CraftCV Builder Split-Pane Screenshot Placeholder](./docs/screenshots/builder-workspace.png)
+![CraftCV Template Gallery Screenshot Placeholder](./docs/screenshots/template-gallery.png)
 
 ---
 
@@ -126,7 +126,7 @@ npm run preview
 
 ## Data Schema Overview
 
-Every resume or CV stored in FolioCV follows a single unified `ResumeDocument` schema (`src/types/resume.ts` and validated by `src/schemas/resumeSchema.ts`):
+Every resume or CV stored in CraftCV follows a single unified `ResumeDocument` schema (`src/types/resume.ts` and validated by `src/schemas/resumeSchema.ts`):
 
 - **`id`, `name`, `domain`, `mode`**: Document identity, chosen profession preset (`DomainId`), and `'resume' | 'cv'` mode.
 - **`data` (`ResumeData`)**: Structured content across `personalInfo`, `summary`, `experience[]`, `education[]`, `skills[]`, `projects[]`, `certifications[]`, `awards[]`, `languages[]`, `volunteering[]`, `publications[]`, `references[]`, `referencesOnRequest`, `hobbies[]`, and `customSections[]`.

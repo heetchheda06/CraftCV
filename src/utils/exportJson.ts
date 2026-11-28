@@ -6,12 +6,12 @@ export function exportResumeAsJson(doc: ResumeDocument): void {
   const blob = new Blob([payload], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const safeName = (doc.name || 'foliocv-resume')
+  const safeName = (doc.name || 'craftcv-resume')
     .toLowerCase()
     .replace(/[^a-z0-9-_]+/g, '-')
     .replace(/^-|-$/g, '');
   a.href = url;
-  a.download = `${safeName || 'foliocv-resume'}.json`;
+  a.download = `${safeName || 'craftcv-resume'}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -29,7 +29,7 @@ export async function parseImportedResumeJson(
       const firstIssue = parsed.error.issues[0];
       return {
         ok: false,
-        error: `Invalid FolioCV JSON file (${firstIssue?.path.join('.') || 'schema'}: ${firstIssue?.message || 'format mismatch'}).`,
+        error: `Invalid CraftCV JSON file (${firstIssue?.path.join('.') || 'schema'}: ${firstIssue?.message || 'format mismatch'}).`,
       };
     }
     return {
@@ -45,7 +45,7 @@ export async function parseImportedResumeJson(
   } catch {
     return {
       ok: false,
-      error: 'Could not parse JSON file. Please select a valid FolioCV export.',
+      error: 'Could not parse JSON file. Please select a valid CraftCV export.',
     };
   }
 }

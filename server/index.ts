@@ -21,7 +21,7 @@ app.use(
 app.use(express.json({ limit: '5mb' }));
 
 app.get('/', (_req, res) => {
-  res.json({ service: 'FolioCV API', status: 'running', health: '/api/health' });
+  res.json({ service: 'CraftCV API', status: 'running', health: '/api/health' });
 });
 
 app.get('/api/health', async (_req, res) => {
@@ -46,7 +46,7 @@ app.use('/api/ai', aiRoutes);
 async function start() {
   await connectToDatabase();
   app.listen(port, () => {
-    console.log(`[FolioCV Server] Listening on http://localhost:${port}`);
+    console.log(`[CraftCV Server] Listening on http://localhost:${port}`);
   });
 }
 
