@@ -474,7 +474,7 @@ export function normalizeExternalUrl(raw: string): string {
 
 export function getProfileLinkLabel(
   rawUrl: string,
-  fallback: 'Portfolio' | 'LinkedIn'
+  fallback: 'Portfolio' | 'LinkedIn' | 'GitHub'
 ): string {
   const lower = rawUrl.toLowerCase();
   if (lower.includes('github.com')) return 'GitHub';
@@ -525,6 +525,19 @@ export function ContactLine({
         className="underline decoration-current/40 underline-offset-2"
       >
         {getProfileLinkLabel(personalInfo.linkedin, 'LinkedIn')}
+      </a>
+    );
+  }
+  if (personalInfo.github?.trim()) {
+    items.push(
+      <a
+        key="github"
+        href={normalizeExternalUrl(personalInfo.github)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline decoration-current/40 underline-offset-2"
+      >
+        {getProfileLinkLabel(personalInfo.github, 'GitHub')}
       </a>
     );
   }

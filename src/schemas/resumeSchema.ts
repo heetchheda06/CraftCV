@@ -19,6 +19,7 @@ export const personalInfoSchema = z.object({
       { message: 'Enter a valid URL (e.g., portfolio.com or https://...)' }
     ),
   linkedin: z.string().max(200, 'Link is too long'),
+  github: z.string().max(200, 'Link is too long').optional(),
   photoDataUrl: z.string().optional(),
 });
 

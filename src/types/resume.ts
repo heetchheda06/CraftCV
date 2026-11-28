@@ -64,6 +64,7 @@ export interface PersonalInfo {
   location: string;
   website: string;
   linkedin: string;
+  github?: string;
   photoDataUrl?: string;
 }
 

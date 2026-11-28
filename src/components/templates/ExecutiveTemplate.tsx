@@ -19,7 +19,8 @@ export function ExecutiveTemplate({ data, customization }: TemplateProps) {
       personalInfo.phone ||
       personalInfo.location ||
       personalInfo.website ||
-      personalInfo.linkedin
+      personalInfo.linkedin ||
+      personalInfo.github
   );
 
   return (
@@ -78,6 +79,16 @@ export function ExecutiveTemplate({ data, customization }: TemplateProps) {
                 className="underline decoration-white/50 underline-offset-2"
               >
                 {getProfileLinkLabel(personalInfo.linkedin, 'LinkedIn')}
+              </a>
+            )}
+            {personalInfo.github && (
+              <a
+                href={normalizeExternalUrl(personalInfo.github)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-white/50 underline-offset-2"
+              >
+                {getProfileLinkLabel(personalInfo.github, 'GitHub')}
               </a>
             )}
           </div>

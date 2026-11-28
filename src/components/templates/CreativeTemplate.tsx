@@ -102,6 +102,19 @@ export function CreativeTemplate({ data, customization }: TemplateProps) {
               </a>
             </div>
           )}
+          {personalInfo.github && (
+            <div className="flex items-start gap-1.5">
+              <Link2 className="mt-0.5 h-3 w-3 shrink-0" style={{ color: accentColor }} />
+              <a
+                href={normalizeExternalUrl(personalInfo.github)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-current/35 underline-offset-2"
+              >
+                {getProfileLinkLabel(personalInfo.github, 'GitHub')}
+              </a>
+            </div>
+          )}
         </div>
 
         <div className="space-y-4">

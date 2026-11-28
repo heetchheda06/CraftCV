@@ -75,6 +75,17 @@ export function ModernTemplate({ data, customization }: TemplateProps) {
                   {getProfileLinkLabel(personalInfo.linkedin, 'LinkedIn')}
                 </a>
               )}
+              {personalInfo.github && (
+                <a
+                  href={normalizeExternalUrl(personalInfo.github)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 underline decoration-current/35 underline-offset-2"
+                >
+                  <Link2 className="h-3 w-3" style={{ color: accentColor }} />
+                  {getProfileLinkLabel(personalInfo.github, 'GitHub')}
+                </a>
+              )}
             </div>
           </div>
 

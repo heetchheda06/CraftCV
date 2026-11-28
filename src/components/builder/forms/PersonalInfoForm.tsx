@@ -47,6 +47,7 @@ export function PersonalInfoForm() {
         location: values.location ?? '',
         website: values.website ?? '',
         linkedin: values.linkedin ?? '',
+        github: values.github ?? '',
         photoDataUrl: values.photoDataUrl,
       };
       lastSyncedJsonRef.current = JSON.stringify(next);
@@ -232,7 +233,7 @@ export function PersonalInfoForm() {
           )}
         </div>
 
-        <div className="sm:col-span-2">
+        <div>
           <label htmlFor="linkedin" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
             LinkedIn / Professional Profile
           </label>
@@ -243,6 +244,22 @@ export function PersonalInfoForm() {
             className={inputClass}
             {...register('linkedin')}
           />
+        </div>
+
+        <div>
+          <label htmlFor="github" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            GitHub / Secondary Profile <span className="font-normal text-slate-400">(Optional)</span>
+          </label>
+          <input
+            id="github"
+            type="text"
+            placeholder="e.g., github.com/username"
+            className={inputClass}
+            {...register('github')}
+          />
+          {errors.github && (
+            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.github.message}</p>
+          )}
         </div>
       </div>
     </form>
