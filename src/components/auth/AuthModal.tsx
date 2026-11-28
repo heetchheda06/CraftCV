@@ -36,6 +36,7 @@ export function AuthModal() {
   const setSession = useAuthStore((s) => s.setSession);
   const resumes = useResumeStore((s) => s.resumes);
   const mergeCloudResumes = useResumeStore((s) => s.mergeCloudResumes);
+  const setView = useResumeStore((s) => s.setView);
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
@@ -54,6 +55,7 @@ export function AuthModal() {
       mergeCloudResumes(syncRes.resumes);
     }
     setSession(token, user);
+    setView('builder');
     setName('');
     setEmail('');
     setPassword('');
