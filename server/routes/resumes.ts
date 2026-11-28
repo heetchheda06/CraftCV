@@ -98,19 +98,28 @@ router.post('/sync', async (req: AuthRequest, res) => {
     }
 
     for (const item of parsed.data.resumes) {
-      await ResumeModel.findOneAndUpdate(
-        { userId: req.userId, clientId: item.id },
-        {
-          $setOnInsert: {
-            name: item.name,
-            domain: item.domain,
-            mode: item.mode,
-            data: item.data,
-            customization: item.customization,
+      const existing = await ResumeModel.findOne({
+        userId: req.userId,
+        clientId: item.id,
+      });
+      const incomingTime = item.updatedAt ? Date.parse(item.updatedAt) : 0;
+      const existingTime = existing?.updatedAt ? existing.updatedAt.getTime() : 0;
+
+      if (!existing || incomingTime >= existingTime) {
+        await ResumeModel.findOneAndUpdate(
+          { userId: req.userId, clientId: item.id },
+          {
+            $set: {
+              name: item.name,
+              domain: item.domain,
+              mode: item.mode,
+              data: item.data,
+              customization: item.customization,
+            },
           },
-        },
-        { upsert: true, new: true }
-      );
+          { upsert: true, new: true, setDefaultsOnInsert: true }
+        );
+      }
     }
 
     const allDocs = await ResumeModel.find({ userId: req.userId }).sort({ updatedAt: -1 });

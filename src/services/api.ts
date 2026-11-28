@@ -119,6 +119,18 @@ export const api = {
       token
     ),
 
+  upsertResumeKeepalive: (token: string, resume: ResumeDocument) => {
+    fetch(`${API_BASE}/api/resumes/${encodeURIComponent(resume.id)}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(resume),
+      keepalive: true,
+    }).catch(() => {});
+  },
+
   deleteResume: (token: string, clientId: string) =>
     apiRequest<{ ok: boolean }>(
       `/api/resumes/${encodeURIComponent(clientId)}`,

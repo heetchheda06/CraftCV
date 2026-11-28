@@ -10,7 +10,7 @@ export function AuthModal() {
   const closeAuthModal = useAuthStore((s) => s.closeAuthModal);
   const setSession = useAuthStore((s) => s.setSession);
   const resumes = useResumeStore((s) => s.resumes);
-  const replaceAllResumes = useResumeStore((s) => s.replaceAllResumes);
+  const mergeCloudResumes = useResumeStore((s) => s.mergeCloudResumes);
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
@@ -39,7 +39,7 @@ export function AuthModal() {
       // Sync local drafts into MongoDB Atlas and load all saved cloud resumes
       const syncRes = await api.syncResumes(authRes.token, resumes);
       if (Array.isArray(syncRes?.resumes) && syncRes.resumes.length > 0) {
-        replaceAllResumes(syncRes.resumes);
+        mergeCloudResumes(syncRes.resumes);
       }
       setSession(authRes.token, authRes.user);
       setName('');

@@ -70,6 +70,7 @@ interface ResumeStoreState {
   deleteResume: (id: string) => void;
   importResume: (doc: Omit<ResumeDocument, 'id' | 'createdAt' | 'updatedAt'>) => string;
   replaceAllResumes: (resumes: ResumeDocument[]) => void;
+  mergeCloudResumes: (cloudResumes: ResumeDocument[]) => void;
 
   // Actions: Active resume data & config
   setDomainPreset: (domain: DomainId, applyLayoutAndTemplate?: boolean) => void;
@@ -214,6 +215,37 @@ export const useResumeStore = create<ResumeStoreState>()(
           return {
             resumes: incomingResumes,
             activeResumeId: keepActive ? state.activeResumeId : incomingResumes[0].id,
+            lastSavedAt: new Date().toISOString(),
+          };
+        });
+      },
+
+      mergeCloudResumes: (cloudResumes) => {
+        if (cloudResumes.length === 0) return;
+        set((state) => {
+          const byId = new Map<string, ResumeDocument>();
+          for (const localDoc of state.resumes) {
+            byId.set(localDoc.id, localDoc);
+          }
+          for (const cloudDoc of cloudResumes) {
+            const localDoc = byId.get(cloudDoc.id);
+            if (!localDoc) {
+              byId.set(cloudDoc.id, cloudDoc);
+            } else {
+              const localTime = Date.parse(localDoc.updatedAt || '') || 0;
+              const cloudTime = Date.parse(cloudDoc.updatedAt || '') || 0;
+              if (cloudTime >= localTime) {
+                byId.set(cloudDoc.id, cloudDoc);
+              }
+            }
+          }
+          const merged = Array.from(byId.values()).sort(
+            (a, b) => (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0)
+          );
+          const keepActive = merged.some((r) => r.id === state.activeResumeId);
+          return {
+            resumes: merged,
+            activeResumeId: keepActive ? state.activeResumeId : merged[0].id,
             lastSavedAt: new Date().toISOString(),
           };
         });
@@ -369,6 +401,8 @@ export const useResumeStore = create<ResumeStoreState>()(
     {
       name: 'foliocv-storage-v1',
       partialize: (state) => ({
+        view: state.view,
+        activeStep: state.activeStep,
         darkMode: state.darkMode,
         resumes: state.resumes,
         activeResumeId: state.activeResumeId,

@@ -4,8 +4,9 @@ import { useAuthStore } from '../store/useAuthStore';
 import { useActiveResume, useResumeStore } from '../store/useResumeStore';
 
 /**
- * Verifies any persisted JWT session on boot, loads cloud resumes,
- * and debounces autosaves of the active resume to MongoDB Atlas.
+ * Verifies any persisted JWT session on boot, merges local & cloud resumes
+ * (newest updatedAt wins so local edits are never overwritten), and debounces
+ * + flushes autosaves of the active resume to MongoDB Atlas.
  */
 export function useCloudSync() {
   const token = useAuthStore((s) => s.token);
@@ -13,12 +14,13 @@ export function useCloudSync() {
   const verifySession = useAuthStore((s) => s.verifySession);
 
   const activeResume = useActiveResume();
-  const replaceAllResumes = useResumeStore((s) => s.replaceAllResumes);
+  const mergeCloudResumes = useResumeStore((s) => s.mergeCloudResumes);
 
   const skipNextSaveRef = useRef(true);
   const prevSerializedRef = useRef<string>('');
+  const pendingResumeRef = useRef<typeof activeResume | null>(null);
 
-  // Verify token and hydrate resumes from MongoDB Atlas on login / reload
+  // Verify token and safely merge local + cloud resumes on login / reload
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
@@ -30,10 +32,11 @@ export function useCloudSync() {
 
       try {
         setCloudStatus('syncing');
-        const { resumes } = await api.listResumes(latestToken);
+        const localResumes = useResumeStore.getState().resumes;
+        const { resumes } = await api.syncResumes(latestToken, localResumes);
         if (!cancelled && resumes.length > 0) {
           skipNextSaveRef.current = true;
-          replaceAllResumes(resumes);
+          mergeCloudResumes(resumes);
         }
         if (!cancelled) setCloudStatus('synced');
       } catch (err) {
@@ -47,7 +50,7 @@ export function useCloudSync() {
     return () => {
       cancelled = true;
     };
-  }, [token, verifySession, replaceAllResumes, setCloudStatus]);
+  }, [token, verifySession, mergeCloudResumes, setCloudStatus]);
 
   // Debounced autosave of active resume to MongoDB Atlas when signed in
   useEffect(() => {
@@ -70,17 +73,39 @@ export function useCloudSync() {
 
     if (serialized === prevSerializedRef.current) return;
 
+    pendingResumeRef.current = activeResume;
+
     const timer = window.setTimeout(async () => {
       try {
         setCloudStatus('syncing');
         await api.upsertResume(token, activeResume);
         prevSerializedRef.current = serialized;
+        pendingResumeRef.current = null;
         setCloudStatus('synced');
       } catch (err) {
         setCloudStatus('error', (err as Error).message);
       }
-    }, 1200);
+    }, 500);
 
     return () => window.clearTimeout(timer);
   }, [token, activeResume, setCloudStatus]);
+
+  // Flush any unsaved changes immediately if the user refreshes or closes the tab
+  useEffect(() => {
+    if (!token) return;
+
+    const flushPending = () => {
+      const pending = pendingResumeRef.current;
+      if (!pending) return;
+      pendingResumeRef.current = null;
+      api.upsertResumeKeepalive(token, pending);
+    };
+
+    window.addEventListener('beforeunload', flushPending);
+    window.addEventListener('pagehide', flushPending);
+    return () => {
+      window.removeEventListener('beforeunload', flushPending);
+      window.removeEventListener('pagehide', flushPending);
+    };
+  }, [token]);
 }

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Camera, Trash2, User } from 'lucide-react';
@@ -25,15 +25,21 @@ export function PersonalInfoForm() {
     defaultValues: activeResume.data.personalInfo,
   });
 
-  // Reset form when switching active resume or loading sample data
+  const lastSyncedJsonRef = useRef<string>(JSON.stringify(activeResume.data.personalInfo));
+
+  // Reset form only on resume switch or external data load (Load Example / Clear / Cloud Merge)
   useEffect(() => {
-    reset(activeResume.data.personalInfo);
-  }, [activeResume.id, activeResume.data.personalInfo.fullName, activeResume.data.personalInfo.email, reset]);
+    const incomingJson = JSON.stringify(activeResume.data.personalInfo);
+    if (incomingJson !== lastSyncedJsonRef.current) {
+      lastSyncedJsonRef.current = incomingJson;
+      reset(activeResume.data.personalInfo);
+    }
+  }, [activeResume.id, activeResume.data.personalInfo, reset]);
 
   // Live sync every keystroke to Zustand store
   useEffect(() => {
     const subscription = watch((values) => {
-      updateSectionData('personalInfo', {
+      const next: PersonalInfo = {
         fullName: values.fullName ?? '',
         headline: values.headline ?? '',
         email: values.email ?? '',
@@ -42,7 +48,9 @@ export function PersonalInfoForm() {
         website: values.website ?? '',
         linkedin: values.linkedin ?? '',
         photoDataUrl: values.photoDataUrl,
-      });
+      };
+      lastSyncedJsonRef.current = JSON.stringify(next);
+      updateSectionData('personalInfo', next);
     });
     return () => subscription.unsubscribe();
   }, [watch, updateSectionData]);
