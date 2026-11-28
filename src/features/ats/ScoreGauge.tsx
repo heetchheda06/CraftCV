@@ -50,7 +50,7 @@ export function ScoreGauge({ score, band, history, isEvaluating }: ScoreGaugePro
     history.length >= 2 ? history[history.length - 1].score - history[0].score : 0;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+    <div className="rounded-card border border-hairline bg-canvas-surface p-4">
       <div className="flex items-center gap-4">
         <div
           role="meter"
@@ -68,7 +68,7 @@ export function ScoreGauge({ score, band, history, isEvaluating }: ScoreGaugePro
               fill="none"
               stroke="currentColor"
               strokeWidth="10"
-              className="text-slate-100 dark:text-slate-800"
+              className="text-canvas-subtle"
             />
             <circle
               cx="54"
@@ -84,10 +84,10 @@ export function ScoreGauge({ score, band, history, isEvaluating }: ScoreGaugePro
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+            <span className="font-display text-2xl font-semibold text-ink-primary">
               {clamped}
             </span>
-            <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+            <span className="text-[10px] font-medium uppercase tracking-wider text-ink-muted">
               / 100 est.
             </span>
           </div>
@@ -96,24 +96,24 @@ export function ScoreGauge({ score, band, history, isEvaluating }: ScoreGaugePro
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badgeStyle}`}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${badgeStyle}`}
             >
               <BandIcon className="h-3.5 w-3.5" />
               {bandLabel}
             </span>
             {isEvaluating && (
-              <span className="text-[11px] font-medium text-slate-400">Updating...</span>
+              <span className="text-[11px] font-medium text-ink-muted">Updating...</span>
             )}
           </div>
 
-          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="text-xs leading-relaxed text-ink-secondary">
             Estimated ATS readability &amp; screening score. Real employer ATS filters vary by company.
           </p>
 
           {sparkPoints && (
-            <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-2.5 py-1.5 dark:bg-slate-800/70">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
-                <TrendingUp className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <div className="flex items-center justify-between gap-2 rounded-control bg-canvas-subtle px-2.5 py-1.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink-secondary">
+                <TrendingUp className="h-3.5 w-3.5 text-accent" />
                 <span>
                   Trend ({delta >= 0 ? `+${delta}` : delta} pts)
                 </span>
@@ -127,7 +127,7 @@ export function ScoreGauge({ score, band, history, isEvaluating }: ScoreGaugePro
               >
                 <polyline
                   fill="none"
-                  stroke="#4F46E5"
+                  stroke="var(--accent-primary)"
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"

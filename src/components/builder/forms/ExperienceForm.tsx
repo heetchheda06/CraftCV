@@ -3,6 +3,7 @@ import { Briefcase, ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import { getDomainPreset } from '../../../data/domains';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import type { ExperienceItem } from '../../../types/resume';
+import { Button, EmptyState, Input } from '../../ui';
 import { ActionVerbHelper } from './ActionVerbHelper';
 
 function makeId() {
@@ -34,14 +35,14 @@ export function ExperienceForm() {
   const updateItem = (id: string, patch: Partial<ExperienceItem>) => {
     updateSectionData(
       'experience',
-      items.map((item) => (item.id === id ? { ...item, ...patch } : item))
+      items.map((item) => (item.id === id ? { ...item, ...patch } : item)),
     );
   };
 
   const removeItem = (id: string) => {
     updateSectionData(
       'experience',
-      items.filter((item) => item.id !== id)
+      items.filter((item) => item.id !== id),
     );
   };
 
@@ -87,186 +88,135 @@ export function ExperienceForm() {
     }
   };
 
-  const inputClass =
-    'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500';
-
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <ActionVerbHelper
         preset={preset}
         onInsertVerb={expandedId ? insertVerbIntoExpanded : undefined}
       />
 
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-          {items.length} {items.length === 1 ? 'entry' : 'entries'} added (most recent first)
+        <span className="text-[12px] text-ink-muted">
+          {items.length} {items.length === 1 ? 'role' : 'roles'} (newest first)
         </span>
-        <button
-          type="button"
-          onClick={addEntry}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs ui-transition hover:bg-indigo-700"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Add Experience
-        </button>
+        <Button variant="primary" size="sm" onClick={addEntry}>
+          <Plus size={14} strokeWidth={1.5} />
+          Add role
+        </Button>
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center dark:border-slate-700 dark:bg-slate-900/40">
-          <Briefcase className="mx-auto h-8 w-8 text-slate-400" />
-          <p className="mt-2 text-sm font-medium text-slate-700 dark:text-slate-200">
-            No work experience added yet
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Include full-time roles, clinical rotations, internships, teaching, apprenticeships, or freelance practice.
-          </p>
-          <button
-            type="button"
-            onClick={addEntry}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-800 dark:text-indigo-300"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add your first role
-          </button>
-        </div>
+        <EmptyState
+          icon={<Briefcase size={16} strokeWidth={1.5} />}
+          title="No experience added yet"
+          description="Add full-time roles, internships, rotations, teaching, or freelance work."
+          action={
+            <Button variant="secondary" size="sm" onClick={addEntry}>
+              <Plus size={14} strokeWidth={1.5} />
+              Add role
+            </Button>
+          }
+        />
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-hairline rounded-control border border-hairline">
           {items.map((item, idx) => {
             const isOpen = expandedId === item.id;
             return (
-              <div
-                key={item.id}
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900"
-              >
-                <div className="flex items-center justify-between gap-2 bg-slate-50/80 px-4 py-3 dark:bg-slate-800/60">
+              <div key={item.id}>
+                <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-canvas-subtle/35">
                   <button
                     type="button"
                     onClick={() => setExpandedId(isOpen ? null : item.id)}
-                    className="flex flex-1 items-center gap-2 text-left"
+                    className="flex flex-1 items-center gap-2 text-left min-w-0 cursor-pointer"
                   >
-                    {isOpen ? (
-                      <ChevronUp className="h-4 w-4 text-slate-400" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4 text-slate-400" />
-                    )}
+                    <ChevronDown
+                      size={15}
+                      strokeWidth={1.5}
+                      className={`ui-transition shrink-0 text-ink-muted ${isOpen ? 'rotate-180' : ''}`}
+                    />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
-                        {item.role || 'Untitled Role'}
+                      <p className="truncate text-[13px] font-medium text-ink-primary">
+                        {item.role || 'Untitled role'}
                       </p>
-                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                      <p className="truncate text-[12px] text-ink-muted">
                         {item.organization || 'Organization'}
                         {item.startDate ? ` · ${item.startDate}` : ''}
                       </p>
                     </div>
                   </button>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       type="button"
                       disabled={idx === 0}
                       onClick={() => moveItem(idx, -1)}
                       aria-label="Move up"
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 disabled:opacity-30 dark:hover:bg-slate-700"
+                      className="rounded p-1 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
                     >
-                      <ChevronUp className="h-3.5 w-3.5" />
+                      <ChevronUp size={14} strokeWidth={1.5} />
                     </button>
                     <button
                       type="button"
                       disabled={idx === items.length - 1}
                       onClick={() => moveItem(idx, 1)}
                       aria-label="Move down"
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 disabled:opacity-30 dark:hover:bg-slate-700"
+                      className="rounded p-1 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
                     >
-                      <ChevronDown className="h-3.5 w-3.5" />
+                      <ChevronDown size={14} strokeWidth={1.5} />
                     </button>
                     <button
                       type="button"
                       onClick={() => removeItem(item.id)}
                       aria-label="Delete experience"
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                      className="rounded p-1 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 size={14} strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
 
                 {isOpen && (
-                  <div className="space-y-3.5 p-4">
+                  <div className="space-y-3 p-3.5 bg-canvas-surface">
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          Job Title / Role *
-                        </label>
-                        <input
-                          type="text"
-                          value={item.role}
-                          onChange={(e) => updateItem(item.id, { role: e.target.value })}
-                          placeholder={preset.placeholders.experienceRole}
-                          className={inputClass}
-                        />
-                        {!item.role.trim() && (
-                          <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">
-                            Enter a job title or role name
-                          </p>
-                        )}
-                      </div>
+                      <Input
+                        label="Job title *"
+                        value={item.role}
+                        onChange={(e) => updateItem(item.id, { role: e.target.value })}
+                        placeholder={preset.placeholders.experienceRole}
+                      />
 
-                      <div>
-                        <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          Organization / Employer *
-                        </label>
-                        <input
-                          type="text"
-                          value={item.organization}
-                          onChange={(e) => updateItem(item.id, { organization: e.target.value })}
-                          placeholder={preset.placeholders.experienceOrg}
-                          className={inputClass}
-                        />
-                      </div>
+                      <Input
+                        label="Organization *"
+                        value={item.organization}
+                        onChange={(e) => updateItem(item.id, { organization: e.target.value })}
+                        placeholder={preset.placeholders.experienceOrg}
+                      />
 
-                      <div>
-                        <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          Location
-                        </label>
-                        <input
-                          type="text"
-                          value={item.location}
-                          onChange={(e) => updateItem(item.id, { location: e.target.value })}
-                          placeholder="e.g., Boston, MA or Remote"
-                          className={inputClass}
-                        />
-                      </div>
+                      <Input
+                        label="Location"
+                        value={item.location}
+                        onChange={(e) => updateItem(item.id, { location: e.target.value })}
+                        placeholder="Boston, MA or Remote"
+                      />
 
                       <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                            Start (YYYY-MM)
-                          </label>
-                          <input
-                            type="text"
-                            value={item.startDate}
-                            onChange={(e) => updateItem(item.id, { startDate: e.target.value })}
-                            placeholder="2022-05"
-                            className={inputClass}
-                          />
-                        </div>
-                        <div>
-                          <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                            End (YYYY-MM)
-                          </label>
-                          <input
-                            type="text"
-                            disabled={item.isCurrent}
-                            value={item.isCurrent ? '' : item.endDate}
-                            onChange={(e) => updateItem(item.id, { endDate: e.target.value })}
-                            placeholder={item.isCurrent ? 'Present' : '2024-08'}
-                            className={`${inputClass} disabled:bg-slate-100 disabled:text-slate-400 dark:disabled:bg-slate-800`}
-                          />
-                        </div>
+                        <Input
+                          label="Start"
+                          value={item.startDate}
+                          onChange={(e) => updateItem(item.id, { startDate: e.target.value })}
+                          placeholder="2022-05"
+                        />
+                        <Input
+                          label="End"
+                          disabled={item.isCurrent}
+                          value={item.isCurrent ? '' : item.endDate}
+                          onChange={(e) => updateItem(item.id, { endDate: e.target.value })}
+                          placeholder={item.isCurrent ? 'Present' : '2024-08'}
+                        />
                       </div>
                     </div>
 
-                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-[12px] text-ink-secondary">
                       <input
                         type="checkbox"
                         checked={item.isCurrent}
@@ -276,50 +226,41 @@ export function ExperienceForm() {
                             endDate: e.target.checked ? '' : item.endDate,
                           })
                         }
-                        className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        className="h-3.5 w-3.5 rounded border-hairline accent-indigo-600"
                       />
-                      I currently work here
+                      Currently work here
                     </label>
 
-                    <div className="space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                    <div className="space-y-2 border-t border-hairline pt-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          Key Achievements &amp; Responsibilities
+                        <span className="text-[12px] font-medium text-ink-secondary">
+                          Achievements &amp; impact
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => addBullet(item.id)}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
+                        <Button variant="tertiary" size="sm" onClick={() => addBullet(item.id)}>
+                          <Plus size={13} strokeWidth={1.5} />
                           Add bullet
-                        </button>
+                        </Button>
                       </div>
 
                       {item.bullets.map((bullet, bIdx) => (
                         <div key={bIdx} className="flex items-start gap-2">
-                          <span className="mt-2.5 text-xs font-bold text-slate-400">•</span>
+                          <span className="mt-2 text-ink-muted">•</span>
                           <div className="flex-1">
                             <textarea
                               rows={2}
                               value={bullet}
                               onChange={(e) => updateBullet(item.id, bIdx, e.target.value)}
                               placeholder={preset.placeholders.experienceBullet}
-                              className={`${inputClass} resize-y text-xs leading-relaxed`}
+                              className="ui-transition w-full rounded-control border border-hairline bg-canvas-surface px-2.5 py-1.5 text-[13px] leading-relaxed text-ink-primary placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
                             />
-                            <div className="mt-0.5 flex justify-end">
-                              <span className="text-[10px] text-slate-400">
-                                {bullet.length} chars {bullet.length > 180 ? '(keep concise if 1-page)' : ''}
-                              </span>
-                            </div>
                           </div>
                           <button
                             type="button"
                             onClick={() => removeBullet(item.id, bIdx)}
                             aria-label="Remove bullet"
-                            className="mt-2 rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                            className="mt-1.5 rounded p-1 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 size={13} strokeWidth={1.5} />
                           </button>
                         </div>
                       ))}

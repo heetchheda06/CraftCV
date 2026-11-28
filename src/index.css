@@ -1,33 +1,102 @@
 @import "tailwindcss";
+@config "../tailwind.config.ts";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
     --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-display: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    --bg-page: #FAFAF9;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F5F5F4;
+    --bg-canvas: #F5F5F4;
+
+    --border-hairline: #E7E5E4;
+    --border-strong: #D6D3D1;
+
+    --text-primary: #1C1917;
+    --text-secondary: #57534E;
+    --text-muted: #78716C;
+    --text-subtle: #A8A29E;
+
+    --accent-primary: #6366F1;
+    --accent-primary-hover: #4F46E5;
+    --accent-tint: #EEF2FF;
+    --accent-teal: #2DD4BF;
+  }
+
+  .dark {
+    --bg-page: #0B0F19;
+    --bg-surface: #111827;
+    --bg-subtle: #161F30;
+    --bg-canvas: #090D16;
+
+    --border-hairline: #1F2937;
+    --border-strong: #374151;
+
+    --text-primary: #F3F4F6;
+    --text-secondary: #D1D5DB;
+    --text-muted: #9CA3AF;
+    --text-subtle: #6B7280;
+
+    --accent-primary: #6366F1;
+    --accent-primary-hover: #818CF8;
+    --accent-tint: rgba(99, 102, 241, 0.14);
+    --accent-teal: #2DD4BF;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 14px;
   }
 
   body {
     font-family: var(--font-ui);
-    background-color: #f8fafc;
-    color: #0f172a;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  .dark body {
-    background-color: #020617;
-    color: #f1f5f9;
-  }
-
-  h1, h2, h3, .font-display {
+  h1,
+  h2,
+  h3,
+  .font-display {
     font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
   }
 }
 
-/* Custom sleek scrollbars for builder panels */
+/* Soft hero-only wash (6-8% opacity indigo -> teal) */
+.hero-wash {
+  background: radial-gradient(
+      60% 55% at 15% 10%,
+      rgba(99, 102, 241, 0.075),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 50% at 85% 20%,
+      rgba(45, 212, 191, 0.065),
+      transparent 70%
+    );
+}
+
+/* Minimal calm scrollbars */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 162, 158, 0.45) transparent;
+}
+
 .custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
@@ -35,15 +104,37 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(148, 163, 184, 0.45);
+  background-color: rgba(168, 162, 158, 0.45);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(100, 116, 139, 0.7);
+  background-color: rgba(120, 113, 108, 0.7);
 }
 
-/* Print & selectable-text PDF export styling */
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(107, 114, 128, 0.4);
+}
+
+/* Smooth ease-out UI transitions (150-200ms) */
+.ui-transition {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print & selectable-text PDF export styling (always print-white) */
 @media print {
   @page {
     margin: 0;
@@ -78,11 +169,4 @@
     break-after: avoid;
     page-break-after: avoid;
   }
-}
-
-/* Smooth transition for interactive UI */
-.ui-transition {
-  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
-  transition-duration: 200ms;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }

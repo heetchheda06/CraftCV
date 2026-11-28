@@ -1,21 +1,3 @@
-import {
-  Award,
-  BookOpen,
-  Briefcase,
-  Check,
-  Coffee,
-  EyeOff,
-  FolderKanban,
-  GraduationCap,
-  HeartHandshake,
-  Languages,
-  Layers,
-  Sparkles,
-  StickyNote,
-  Trophy,
-  User,
-  Users,
-} from 'lucide-react';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
 import type { OrderableSectionKey, SectionKey } from '../../types/resume';
 
@@ -31,106 +13,92 @@ export const STEP_METADATA: Record<SectionKey, StepConfig> = {
     key: 'personalInfo',
     label: 'Personal Information',
     shortLabel: 'Personal',
-    description: 'Your name, headline, contact details, and optional profile photo.',
+    description: 'Name, headline, contact links, and optional photo.',
   },
   summary: {
     key: 'summary',
     label: 'Summary / Objective',
     shortLabel: 'Summary',
-    description: 'A crisp introduction summarizing your strengths, focus, and value.',
+    description: 'Brief overview of your focus and experience.',
   },
   experience: {
     key: 'experience',
     label: 'Work Experience',
     shortLabel: 'Experience',
-    description: 'Roles, clinical rotations, internships, teaching, or freelance practice.',
+    description: 'Roles, internships, teaching, or practice.',
   },
   education: {
     key: 'education',
     label: 'Education',
     shortLabel: 'Education',
-    description: 'Degrees, diplomas, apprenticeships, coursework, and academic honors.',
+    description: 'Degrees, diplomas, and academic honors.',
   },
   skills: {
     key: 'skills',
     label: 'Skills & Competencies',
     shortLabel: 'Skills',
-    description: 'Group your core skills, tools, procedures, or subject specialties.',
+    description: 'Core skills, tools, or specialties.',
   },
   projects: {
     key: 'projects',
     label: 'Projects & Portfolios',
     shortLabel: 'Projects',
-    description: 'Capstones, exhibitions, client engagements, grants, or key initiatives.',
+    description: 'Key initiatives, case studies, or portfolios.',
   },
   certifications: {
     key: 'certifications',
     label: 'Certifications & Licenses',
-    shortLabel: 'Certifications',
-    description: 'Certificates, courses, professional licenses, board admissions, and credentials you achieved.',
+    shortLabel: 'Licenses',
+    description: 'Licenses, certificates, and credentials.',
   },
   awards: {
     key: 'awards',
     label: 'Achievements & Awards',
     shortLabel: 'Awards',
-    description: 'Fellowships, honors, scholarships, and professional recognitions.',
+    description: 'Honors, scholarships, and recognitions.',
   },
   languages: {
     key: 'languages',
     label: 'Languages',
     shortLabel: 'Languages',
-    description: 'Spoken and written languages with proficiency levels.',
+    description: 'Languages and fluency levels.',
   },
   volunteering: {
     key: 'volunteering',
     label: 'Volunteering & Service',
     shortLabel: 'Volunteer',
-    description: 'Pro bono work, community organizations, and civic involvement.',
+    description: 'Community and pro bono involvement.',
   },
   publications: {
     key: 'publications',
     label: 'Publications & Research',
     shortLabel: 'Research',
-    description: 'Articles, monographs, clinical papers, conference talks, and policy briefs.',
+    description: 'Articles, papers, talks, and briefs.',
   },
   references: {
     key: 'references',
     label: 'References',
     shortLabel: 'References',
-    description: 'Professional or academic references, or an "available upon request" note.',
+    description: 'Contacts or available-upon-request note.',
   },
   hobbies: {
     key: 'hobbies',
     label: 'Interests & Hobbies',
     shortLabel: 'Hobbies',
-    description: 'Optional personal interests that add warmth or domain relevance.',
+    description: 'Optional personal interests.',
   },
   customSections: {
     key: 'customSections',
     label: 'Custom Sections',
     shortLabel: 'Custom',
-    description: 'Add your own section titles such as Grants, Rotations, or Exhibitions.',
+    description: 'Additional custom headings.',
   },
 };
 
-const STEP_ICONS: Record<SectionKey, typeof User> = {
-  personalInfo: User,
-  summary: StickyNote,
-  experience: Briefcase,
-  education: GraduationCap,
-  skills: Sparkles,
-  projects: FolderKanban,
-  certifications: Award,
-  awards: Trophy,
-  languages: Languages,
-  volunteering: HeartHandshake,
-  publications: BookOpen,
-  references: Users,
-  hobbies: Coffee,
-  customSections: Layers,
-};
-
-function hasSectionContent(key: SectionKey, resume: ReturnType<typeof useActiveResume>): boolean {
+export function hasSectionContent(
+  key: SectionKey,
+  resume: ReturnType<typeof useActiveResume>,
+): boolean {
   const { data } = resume;
   switch (key) {
     case 'personalInfo':
@@ -178,36 +146,36 @@ export function WizardStepper({ stepsOrder }: WizardStepperProps) {
   const visibleSteps = stepsOrder.filter(
     (s) =>
       s === 'personalInfo' ||
-      !activeResume.customization.hiddenSections.includes(s as OrderableSectionKey)
+      !activeResume.customization.hiddenSections.includes(s as OrderableSectionKey),
   );
   const completedVisible = visibleSteps.filter((s) => hasSectionContent(s, activeResume)).length;
   const progressPct = Math.round((completedVisible / Math.max(1, visibleSteps.length)) * 100);
 
   return (
-    <div className="space-y-3">
-      {/* Progress bar */}
+    <div className="space-y-2.5">
+      {/* Thin 2px progress line + quiet metadata */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold text-slate-700 dark:text-slate-200">
-            Wizard Progress ({completedVisible}/{visibleSteps.length} active sections)
+        <div className="flex items-center justify-between text-[12px]">
+          <span className="font-medium text-ink-secondary">
+            {completedVisible} of {visibleSteps.length} sections ready
           </span>
-          <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-            {progressPct}%
-          </span>
+          <span className="font-medium text-accent">{progressPct}%</span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+        <div className="h-[2px] w-full overflow-hidden rounded-full bg-hairline">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-teal-500 transition-all duration-300"
+            className="ui-transition h-full rounded-full bg-accent"
             style={{ width: `${progressPct}%` }}
           />
         </div>
       </div>
 
-      {/* Horizontal scrollable step pills */}
-      <nav aria-label="Resume sections" className="custom-scrollbar flex gap-1.5 overflow-x-auto pb-1">
-        {stepsOrder.map((key) => {
+      {/* Compact numbered steps */}
+      <nav
+        aria-label="Resume sections"
+        className="custom-scrollbar flex items-center gap-1 overflow-x-auto pb-1"
+      >
+        {stepsOrder.map((key, idx) => {
           const meta = STEP_METADATA[key];
-          const Icon = STEP_ICONS[key];
           const isActive = activeStep === key;
           const isCompleted = hasSectionContent(key, activeResume);
           const isHidden =
@@ -219,22 +187,27 @@ export function WizardStepper({ stepsOrder }: WizardStepperProps) {
               key={key}
               type="button"
               onClick={() => setActiveStep(key)}
-              className={`group inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium ui-transition ${
+              title={`${meta.label}${isHidden ? ' (Hidden)' : ''}`}
+              className={`ui-transition inline-flex shrink-0 items-center gap-1.5 rounded-control px-2 py-1 text-[12px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 ${
                 isActive
-                  ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
+                  ? 'bg-accent-tint text-accent'
                   : isHidden
-                    ? 'border-slate-200/80 bg-slate-100/70 text-slate-400 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-500'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-700'
+                    ? 'text-ink-subtle hover:bg-canvas-subtle'
+                    : 'text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary'
               }`}
-              title={`${meta.label}${isHidden ? ' (Hidden on resume)' : ''}`}
             >
-              <Icon className="h-3.5 w-3.5 shrink-0" />
-              <span>{meta.shortLabel}</span>
-              {isHidden ? (
-                <EyeOff className="h-3 w-3 opacity-65" />
-              ) : isCompleted && !isActive ? (
-                <Check className="h-3 w-3 text-teal-600 dark:text-teal-400" />
-              ) : null}
+              <span
+                className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-medium ${
+                  isActive
+                    ? 'bg-accent text-white'
+                    : isCompleted
+                      ? 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300'
+                      : 'bg-canvas-subtle text-ink-muted'
+                }`}
+              >
+                {idx + 1}
+              </span>
+              <span className={isHidden ? 'line-through opacity-70' : ''}>{meta.shortLabel}</span>
             </button>
           );
         })}

@@ -34,6 +34,7 @@ import { useResumeStore } from '../../store/useResumeStore';
 import type { DomainId, TemplateId } from '../../types/resume';
 import { TEMPLATE_REGISTRY } from '../templates/registry';
 import { TemplateRenderer } from '../templates/TemplateRenderer';
+import { Badge, Button } from '../ui';
 
 const DOMAIN_ICONS: Record<string, typeof Briefcase> = {
   Briefcase,
@@ -51,20 +52,20 @@ const DOMAIN_ICONS: Record<string, typeof Briefcase> = {
 
 const FAQ_ITEMS = [
   {
-    q: 'Is CraftCV only for technology or software jobs?',
-    a: 'Not at all. CraftCV includes tailored presets, action verbs, and sample resumes for healthcare, teaching and academia, business, law, creative arts, skilled trades, students/freshers, government service, and independent consultants.',
+    q: 'Is CraftCV built for non-tech careers too?',
+    a: 'Yes. CraftCV includes dedicated presets, examples, and ATS dictionaries for healthcare, education, law, skilled trades, finance, creative arts, government, students, and business.',
   },
   {
-    q: 'Are exported PDFs ATS-friendly with real selectable text?',
-    a: 'Yes. Unlike image-based PDF generators that flatten your text into a picture, CraftCV generates crisp, selectable vector PDFs directly from semantic HTML so applicant tracking systems and hiring managers can read every word.',
+    q: 'Do exported PDFs contain selectable text for ATS screening?',
+    a: 'Yes. Exports generate clean, selectable vector text in reading order rather than flattened images.',
   },
   {
-    q: 'What is the difference between 1-Page Resume Mode and Multi-Page CV Mode?',
-    a: '1-Page Resume Mode alerts you when your content spills onto a second page so you can keep industry resumes tight and scannable. Multi-Page CV Mode is designed for academic, medical, legal, and public-service CVs with extensive publications, licenses, and grants.',
+    q: 'When should I use 1-Page Resume vs. Multi-Page CV?',
+    a: 'Use 1-Page Resume for standard industry applications with overflow warnings. Switch to Multi-Page CV for academic, medical, legal, or research CVs.',
   },
   {
-    q: 'Do I need to create an account or log in?',
-    a: 'No login is required. Everything you write is autosaved locally in your browser storage, and you can export or import portable JSON backups anytime.',
+    q: 'Is my resume data private?',
+    a: 'Yes. Editing, ATS scoring, and job keyword matching run 100% locally in your browser. Cloud sync is optional if you sign in.',
   },
 ];
 
@@ -101,7 +102,7 @@ export function LandingPage() {
 
     if (!authUser) {
       openAuthModal({
-        message: `Please log in first to use the ${templateName} template.`,
+        message: `Please sign in first to use the ${templateName} template.`,
         onAfterAuth: proceed,
       });
       return;
@@ -118,42 +119,42 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] dark:bg-slate-950 dark:text-slate-100">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white shadow-sm">
-              <FileText className="h-5 w-5" />
+    <div className="min-h-screen bg-canvas-page text-ink-primary">
+      {/* Sticky Translucent Navbar */}
+      <header className="sticky top-0 z-40 border-b border-hairline bg-canvas-page/80 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-app items-center justify-between px-5 sm:px-8">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-control bg-accent text-white">
+              <FileText size={15} strokeWidth={1.5} />
             </span>
-            <span className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <span className="font-display text-[15px] font-semibold tracking-tight text-ink-primary">
               CraftCV
             </span>
           </div>
 
-          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300 md:flex">
-            <a href="#templates" className="hover:text-indigo-600 dark:hover:text-indigo-400">
+          <nav className="hidden items-center gap-6 text-[13px] text-ink-secondary md:flex">
+            <a href="#templates" className="ui-transition hover:text-ink-primary">
               Templates
             </a>
-            <a href="#professions" className="hover:text-indigo-600 dark:hover:text-indigo-400">
+            <a href="#professions" className="ui-transition hover:text-ink-primary">
               Professions
             </a>
-            <a href="#features" className="hover:text-indigo-600 dark:hover:text-indigo-400">
+            <a href="#features" className="ui-transition hover:text-ink-primary">
               Features
             </a>
-            <a href="#faq" className="hover:text-indigo-600 dark:hover:text-indigo-400">
+            <a href="#faq" className="ui-transition hover:text-ink-primary">
               FAQ
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={toggleDarkMode}
               aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+              className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
             >
-              {darkMode ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+              {darkMode ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
             </button>
 
             {authUser ? (
@@ -161,108 +162,88 @@ export function LandingPage() {
                 type="button"
                 onClick={logout}
                 title={`Signed in as ${authUser.email} (click to sign out)`}
-                className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 sm:inline-flex"
+                className="ui-transition hidden h-8 items-center gap-1.5 rounded-control px-2.5 text-[13px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary sm:inline-flex cursor-pointer"
               >
-                <User className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+                <User size={14} strokeWidth={1.5} className="text-teal-500" />
                 {authUser.name.split(' ')[0]}
               </button>
             ) : (
-              <button
-                type="button"
-                onClick={() => openAuthModal()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-              >
-                <LogIn className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-                Sign In
-              </button>
+              <Button variant="ghost" size="sm" onClick={() => openAuthModal()}>
+                <LogIn size={14} strokeWidth={1.5} />
+                Sign in
+              </Button>
             )}
 
-            <button
-              type="button"
-              onClick={() => setView('builder')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm ui-transition hover:bg-indigo-700"
-            >
-              {resumes.length > 0 ? 'Open Builder' : 'Start Building'}
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            <Button variant="primary" size="sm" onClick={() => setView('builder')}>
+              {resumes.length > 0 ? 'Open builder' : 'Start building'}
+              <ArrowRight size={14} strokeWidth={1.5} />
+            </Button>
           </div>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-white via-[#F8FAFC] to-indigo-50/40 py-14 dark:border-slate-800 dark:from-slate-950 dark:via-slate-950 dark:to-indigo-950/20 sm:py-20">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="space-y-6 lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300">
-              <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-              Built for every profession — zero sign-up required
-            </div>
+      {/* Hero with subtle 6-8% indigo->teal wash */}
+      <section className="hero-wash border-b border-hairline py-16 sm:py-24">
+        <div className="mx-auto grid max-w-app items-center gap-12 px-5 sm:px-8 lg:grid-cols-12">
+          <div className="space-y-5 lg:col-span-6">
+            <Badge tone="neutral">Private, browser-first · 11 career presets</Badge>
 
-            <h1 className="font-display text-4xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-5xl">
-              Build a resume that gets you noticed, in any profession
+            <h1 className="font-display text-hero-sm font-semibold text-ink-primary sm:text-hero">
+              Resumes built for clarity, in any profession.
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
-              Whether you are a registered nurse, classroom educator, licensed electrician, corporate counsel, recent graduate, or creative director — craft a tailored resume or multi-page CV with live paginated preview and ATS-friendly PDF export.
+            <p className="max-w-prose text-[15px] leading-relaxed text-ink-secondary">
+              Create an ATS-checked resume or academic CV in minutes. Switch templates without
+              retyping, match keywords against any job description, and export crisp selectable-text
+              PDFs.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => setView('builder')}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/20 ui-transition hover:bg-indigo-700"
-              >
-                Create Your Resume Free
-                <ArrowRight className="h-4 w-4" />
-              </button>
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <Button variant="primary" size="md" onClick={() => setView('builder')}>
+                Create your resume
+                <ArrowRight size={15} strokeWidth={1.5} />
+              </Button>
               <a
                 href="#templates"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-2xs ui-transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="ui-transition inline-flex items-center gap-1 text-[13px] font-medium text-ink-secondary hover:text-ink-primary"
               >
-                Explore 8 Templates
+                Browse templates
+                <ArrowRight size={14} strokeWidth={1.5} />
               </a>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-2 text-[12px] text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-                Selectable-text PDF
+                <CheckCircle2 size={14} strokeWidth={1.5} className="text-teal-500" />
+                Client-side ATS scoring
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-                11 Career Presets
+                <CheckCircle2 size={14} strokeWidth={1.5} className="text-teal-500" />
+                8 calm templates
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-                Private Local Autosave
+                <CheckCircle2 size={14} strokeWidth={1.5} className="text-teal-500" />
+                Selectable PDF text
               </span>
             </div>
           </div>
 
-          {/* Interactive Mini-Preview Hero Card */}
+          {/* Calm Preview Frame */}
           <div className="lg:col-span-6">
-            <div className="relative mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-              <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-teal-400" />
-                  <span className="ml-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    Live Preview · {activeTemplate.name}
-                  </span>
-                </div>
-                <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
-                  ATS Ready
+            <div className="mx-auto max-w-md rounded-card border border-hairline bg-canvas-surface p-3 shadow-sm">
+              <div className="mb-2.5 flex items-center justify-between px-1">
+                <span className="text-[12px] text-ink-muted">
+                  Preview · {activeTemplate.name}
                 </span>
+                <Badge tone="teal">ATS Ready</Badge>
               </div>
-
-              <div className="h-[380px] overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              <div className="h-[340px] overflow-hidden rounded-control border border-hairline bg-white">
                 <div
                   className="pointer-events-none origin-top-left bg-white"
                   style={{
                     width: '794px',
                     height: '1123px',
-                    transform: 'scale(0.56)',
+                    transform: 'scale(0.52)',
                   }}
                 >
                   <TemplateRenderer
@@ -277,106 +258,98 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 3-Step How It Works Strip */}
-      <section className="border-b border-slate-200/70 bg-white py-12 dark:border-slate-800 dark:bg-slate-900/50">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* 3-Step Strip */}
+      <section className="border-b border-hairline py-16">
+        <div className="mx-auto max-w-app px-5 sm:px-8">
           <div className="grid gap-6 md:grid-cols-3">
             {[
               {
                 step: '01',
-                title: 'Pick Your Field Preset',
-                desc: 'Select Healthcare, Academia, Trades, Business, Law, Creative, Student, or General to pre-configure ideal sections and writing prompts.',
+                title: 'Pick your field',
+                desc: 'Start with tailored sections and examples for Healthcare, Teaching, Law, Trades, Business, or Tech.',
               },
               {
                 step: '02',
-                title: 'Fill the Guided Wizard',
-                desc: 'Step through structured forms with live character counters, domain-specific action verbs, and a real-time completeness score.',
+                title: 'Write with guidance',
+                desc: 'Clean accordions, action verbs, and instant client-side ATS scoring against any job description.',
               },
               {
                 step: '03',
-                title: 'Customize & Export PDF',
-                desc: 'Switch between 8 templates in one click, adjust fonts, colors, or section order, and export a crisp selectable-text PDF.',
+                title: 'Export cleanly',
+                desc: 'Switch templates on the fly, toggle ATS-safe formatting in one click, and download real PDF text.',
               },
             ].map((item) => (
-              <div
-                key={item.step}
-                className="flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5 dark:border-slate-800 dark:bg-slate-900"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 font-display text-sm font-bold text-white">
-                  {item.step}
-                </span>
-                <div>
-                  <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
-                    {item.title}
-                  </h2>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                    {item.desc}
-                  </p>
-                </div>
+              <div key={item.step} className="space-y-1.5">
+                <span className="text-[12px] font-medium text-accent">{item.step}</span>
+                <h2 className="font-display text-section font-semibold text-ink-primary">
+                  {item.title}
+                </h2>
+                <p className="max-w-[40ch] text-[13px] leading-relaxed text-ink-secondary">
+                  {item.desc}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Live Template Carousel */}
-      <section id="templates" className="py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Templates Grid */}
+      <section id="templates" className="border-b border-hairline py-20">
+        <div className="mx-auto max-w-app px-5 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                8 Pluggable Templates
-              </p>
-              <h2 className="mt-1 font-display text-3xl font-bold text-slate-900 dark:text-white">
-                Switch designs in one click — never retype
+              <h2 className="font-display text-page font-semibold text-ink-primary sm:text-page-lg">
+                Clean templates for every role
               </h2>
+              <p className="mt-1 max-w-prose text-body text-ink-secondary">
+                Switch layouts with one click without re-entering a single word.
+              </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() =>
                   setCarouselIndex(
-                    (i) => (i - 1 + TEMPLATE_REGISTRY.length) % TEMPLATE_REGISTRY.length
+                    (i) => (i - 1 + TEMPLATE_REGISTRY.length) % TEMPLATE_REGISTRY.length,
                   )
                 }
                 aria-label="Previous template"
-                className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control border border-hairline bg-canvas-surface text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft size={16} strokeWidth={1.5} />
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  setCarouselIndex((i) => (i + 1) % TEMPLATE_REGISTRY.length)
-                }
+                onClick={() => setCarouselIndex((i) => (i + 1) % TEMPLATE_REGISTRY.length)}
                 aria-label="Next template"
-                className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control border border-hairline bg-canvas-surface text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight size={16} strokeWidth={1.5} />
               </button>
             </div>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TEMPLATE_REGISTRY.map((tpl, idx) => {
               const isHighlighted = idx === carouselIndex;
               return (
                 <div
                   key={tpl.id}
                   onMouseEnter={() => setCarouselIndex(idx)}
-                  className={`flex flex-col overflow-hidden rounded-2xl border bg-white shadow-xs ui-transition dark:bg-slate-900 ${isHighlighted
-                      ? 'border-indigo-500 ring-2 ring-indigo-500/20'
-                      : 'border-slate-200 dark:border-slate-800'
-                    }`}
+                  className={`ui-transition flex flex-col overflow-hidden rounded-card border bg-canvas-surface ${
+                    isHighlighted
+                      ? 'border-accent ring-2 ring-accent/20'
+                      : 'border-hairline hover:border-hairline-strong'
+                  }`}
                 >
-                  <div className="h-60 overflow-hidden border-b border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800">
+                  <div className="h-52 overflow-hidden border-b border-hairline bg-canvas-preview">
                     <div
                       className="pointer-events-none origin-top-left bg-white"
                       style={{
                         width: '794px',
                         height: '1123px',
-                        transform: 'scale(0.35)',
+                        transform: 'scale(0.32)',
                       }}
                     >
                       <TemplateRenderer
@@ -390,25 +363,23 @@ export function LandingPage() {
                     </div>
                   </div>
                   <div className="flex flex-1 flex-col p-4">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-display text-[14px] font-semibold text-ink-primary">
                         {tpl.name}
                       </h3>
-                      <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                        {tpl.badge}
-                      </span>
+                      <span className="text-[11px] text-ink-muted">{tpl.badge}</span>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    <p className="mt-1 text-[12px] leading-relaxed text-ink-secondary">
                       {tpl.description}
                     </p>
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="mt-3 w-full"
                       onClick={() => startWithTemplate(tpl.id, tpl.name)}
-                      className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 ui-transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                     >
                       Use {tpl.name}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );
@@ -417,25 +388,20 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Domain Showcase Grid */}
-      <section
-        id="professions"
-        className="border-y border-slate-200/80 bg-white py-16 dark:border-slate-800 dark:bg-slate-900/40 sm:py-20"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
-              Tailored Domain Presets
-            </p>
-            <h2 className="mt-1 font-display text-3xl font-bold text-slate-900 dark:text-white">
-              Start with sections &amp; examples built for your career
+      {/* Professions Presets */}
+      <section id="professions" className="border-b border-hairline py-20">
+        <div className="mx-auto max-w-app px-5 sm:px-8">
+          <div className="max-w-prose">
+            <h2 className="font-display text-page font-semibold text-ink-primary sm:text-page-lg">
+              Tailored for your career
             </h2>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-              Click any profession below to launch the builder with a pre-loaded example, tailored section ordering, and relevant action verbs.
+            <p className="mt-1 text-body text-ink-secondary">
+              Pick a profession to start with realistic sample content, section order, and ATS
+              keywords.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="mt-8 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {DOMAIN_PRESETS.filter((d) => d.id !== 'general').map((domain) => {
               const Icon = DOMAIN_ICONS[domain.iconName] ?? Briefcase;
               return (
@@ -443,24 +409,17 @@ export function LandingPage() {
                   key={domain.id}
                   type="button"
                   onClick={() => startWithDomain(domain.id)}
-                  className="group flex flex-col items-start rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 text-left ui-transition hover:-translate-y-0.5 hover:border-indigo-400 hover:bg-white hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-600"
+                  className="ui-transition group flex flex-col items-start rounded-card border border-hairline bg-canvas-surface p-4 text-left hover:border-hairline-strong hover:shadow-sm cursor-pointer"
                 >
-                  <span
-                    className="flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-xs"
-                    style={{ backgroundColor: domain.suggestedAccent }}
-                  >
-                    <Icon className="h-5 w-5" />
+                  <span className="flex h-8 w-8 items-center justify-center rounded-control bg-accent-tint text-accent">
+                    <Icon size={16} strokeWidth={1.5} />
                   </span>
-                  <h3 className="mt-3.5 font-display text-base font-semibold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                  <h3 className="mt-3 font-display text-[14px] font-semibold text-ink-primary">
                     {domain.name}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 text-[12px] leading-relaxed text-ink-secondary">
                     {domain.tagline}
                   </p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                    Load {domain.shortName} Preset
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
                 </button>
               );
             })}
@@ -468,66 +427,61 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Feature Highlights */}
-      <section id="features" className="py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Everything Included
-            </p>
-            <h2 className="mt-1 font-display text-3xl font-bold text-slate-900 dark:text-white">
-              Designed for clarity, speed, and real hiring portals
+      {/* Features */}
+      <section id="features" className="border-b border-hairline py-20">
+        <div className="mx-auto max-w-app px-5 sm:px-8">
+          <div className="max-w-prose">
+            <h2 className="font-display text-page font-semibold text-ink-primary sm:text-page-lg">
+              Focused tools without clutter
             </h2>
+            <p className="mt-1 text-body text-ink-secondary">
+              Everything required to write, check, and ship applications cleanly.
+            </p>
           </div>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
+                icon: ShieldCheck,
+                title: 'Offline ATS Score & Job Matcher',
+                desc: 'Check keyword coverage, formatting hazards, and bullet impact in the browser with zero data uploaded.',
+              },
+              {
                 icon: Layers,
-                title: '14 Guided Sections + Custom Sections',
-                desc: 'From Licenses, Publications, and Volunteering to user-defined sections like Clinical Rotations or Exhibitions.',
+                title: '14 Structured + Custom Sections',
+                desc: 'Add licenses, publications, rotations, volunteering, or your own custom sections cleanly.',
               },
               {
                 icon: SlidersHorizontal,
-                title: 'Drag-and-Drop Reorder & Styling',
-                desc: 'Reorder sections effortlessly, toggle visibility, pick 7 font pairings, tune margins, and choose A4 or US Letter.',
+                title: 'Flexible Styling & Reordering',
+                desc: 'Drag-and-drop section ordering, subtle palettes, curated font pairings, and A4 or US Letter sizing.',
               },
               {
                 icon: Download,
-                title: 'Selectable-Text PDF & JSON Backup',
-                desc: 'Export true text-based PDFs that pass ATS screening, plus portable JSON files to save or share your drafts.',
+                title: 'Selectable-Text PDF & ATS Report',
+                desc: 'Export clean PDF documents with proper titles, plus a one-page ATS summary and JSON backups.',
               },
               {
                 icon: BookOpen,
-                title: 'Resume vs. Academic CV Mode',
-                desc: 'Get smart 1-page overflow alerts in Resume Mode, or expand seamlessly into a multi-page academic or medical CV.',
-              },
-              {
-                icon: ShieldCheck,
-                title: 'Resume Strength Checklist',
-                desc: 'Real-time completeness meter checking contact clarity, quantified results, summary length, and credentials.',
+                title: 'Resume & Multi-Page CV Modes',
+                desc: 'Stay concise on one page for industry applications or expand seamlessly for academic CVs.',
               },
               {
                 icon: Sparkles,
-                title: 'Multiple Resumes & Local Autosave',
-                desc: 'Create, duplicate, and tailor separate resumes for different roles—saved automatically in your browser with zero login.',
+                title: 'Multiple Resumes, Saved Locally',
+                desc: 'Keep tailored versions for different applications side by side with instant local persistence.',
               },
             ].map((feat) => {
               const Icon = feat.icon;
               return (
-                <div
-                  key={feat.title}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-4 font-display text-base font-semibold text-slate-900 dark:text-white">
+                <div key={feat.title} className="space-y-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-control border border-hairline bg-canvas-surface text-ink-primary">
+                    <Icon size={16} strokeWidth={1.5} />
+                  </div>
+                  <h3 className="font-display text-[15px] font-semibold text-ink-primary">
                     {feat.title}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                    {feat.desc}
-                  </p>
+                  <p className="text-[13px] leading-relaxed text-ink-secondary">{feat.desc}</p>
                 </div>
               );
             })}
@@ -535,39 +489,36 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* FAQ Section */}
-      <section
-        id="faq"
-        className="border-t border-slate-200/80 bg-white py-16 dark:border-slate-800 dark:bg-slate-900/40"
-      >
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <h2 className="text-center font-display text-3xl font-bold text-slate-900 dark:text-white">
-            Frequently Asked Questions
+      {/* FAQ */}
+      <section id="faq" className="py-20">
+        <div className="mx-auto max-w-2xl px-5 sm:px-8">
+          <h2 className="font-display text-page font-semibold text-ink-primary sm:text-page-lg">
+            Frequently asked questions
           </h2>
-          <div className="mt-8 space-y-3">
+          <div className="mt-6 divide-y divide-hairline border-t border-b border-hairline">
             {FAQ_ITEMS.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div
-                  key={idx}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] dark:border-slate-800 dark:bg-slate-900"
-                >
+                <div key={idx}>
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-slate-900 dark:text-white"
+                    className="flex w-full items-center justify-between gap-4 py-4 text-left text-[14px] font-medium text-ink-primary cursor-pointer"
                   >
                     <span>{item.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''
-                        }`}
+                      size={16}
+                      strokeWidth={1.5}
+                      className={`ui-transition shrink-0 text-ink-muted ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="border-t border-slate-200/70 px-5 py-3.5 text-sm leading-relaxed text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                    <p className="pb-4 text-[13px] leading-relaxed text-ink-secondary max-w-prose">
                       {item.a}
-                    </div>
+                    </p>
                   )}
                 </div>
               );
@@ -577,21 +528,15 @@ export function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-[#F8FAFC] py-10 dark:border-slate-800 dark:bg-slate-950">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-teal-500 text-white">
-              <FileText className="h-4 w-4" />
-            </span>
-            <span className="font-display text-sm font-bold text-slate-900 dark:text-white">
-              CraftCV
-            </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              — Resumes &amp; CVs for every profession.
-            </span>
+      <footer className="border-t border-hairline py-8">
+        <div className="mx-auto flex max-w-app flex-col items-center justify-between gap-3 px-5 sm:flex-row sm:px-8">
+          <div className="flex items-center gap-2 text-[13px] text-ink-secondary">
+            <FileText size={15} strokeWidth={1.5} className="text-accent" />
+            <span className="font-display font-semibold text-ink-primary">CraftCV</span>
+            <span className="text-ink-muted">— Resumes &amp; CVs for every career</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            100% browser-based · Privacy-first local storage · Selectable-text PDF output
+          <p className="text-[12px] text-ink-muted">
+            Client-side privacy · Selectable PDF export
           </p>
         </div>
       </footer>

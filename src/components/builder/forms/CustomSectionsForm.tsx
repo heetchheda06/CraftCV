@@ -1,6 +1,7 @@
 import { Layers, Plus, Trash2 } from 'lucide-react';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import type { CustomSection, CustomSectionEntry } from '../../../types/resume';
+import { Button, EmptyState, Input, Textarea } from '../../ui';
 
 function makeId(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -31,14 +32,14 @@ export function CustomSectionsForm() {
   const updateSectionTitle = (secId: string, title: string) => {
     updateSectionData(
       'customSections',
-      sections.map((s) => (s.id === secId ? { ...s, sectionTitle: title } : s))
+      sections.map((s) => (s.id === secId ? { ...s, sectionTitle: title } : s)),
     );
   };
 
   const removeSection = (secId: string) => {
     updateSectionData(
       'customSections',
-      sections.filter((s) => s.id !== secId)
+      sections.filter((s) => s.id !== secId),
     );
   };
 
@@ -52,7 +53,7 @@ export function CustomSectionsForm() {
     };
     updateSectionData(
       'customSections',
-      sections.map((s) => (s.id === secId ? { ...s, entries: [...s.entries, newEntry] } : s))
+      sections.map((s) => (s.id === secId ? { ...s, entries: [...s.entries, newEntry] } : s)),
     );
   };
 
@@ -65,8 +66,8 @@ export function CustomSectionsForm() {
               ...s,
               entries: s.entries.map((e) => (e.id === entryId ? { ...e, ...patch } : e)),
             }
-          : s
-      )
+          : s,
+      ),
     );
   };
 
@@ -74,116 +75,88 @@ export function CustomSectionsForm() {
     updateSectionData(
       'customSections',
       sections.map((s) =>
-        s.id === secId ? { ...s, entries: s.entries.filter((e) => e.id !== entryId) } : s
-      )
+        s.id === secId ? { ...s, entries: s.entries.filter((e) => e.id !== entryId) } : s,
+      ),
     );
   };
 
-  const inputClass =
-    'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
-
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-slate-500 dark:text-slate-400">
-          Create sections like Clinical Rotations, Exhibitions, Grants, Speaking, or Patents
-        </span>
-        <button
-          type="button"
-          onClick={addSection}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          New Custom Section
-        </button>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[12px] text-ink-muted">Rotations, grants, speaking, or patents.</span>
+        <Button variant="primary" size="sm" onClick={addSection}>
+          <Plus size={14} strokeWidth={1.5} />
+          Add section
+        </Button>
       </div>
 
       {sections.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center dark:border-slate-700 dark:bg-slate-900/40">
-          <Layers className="mx-auto h-8 w-8 text-slate-400" />
-          <p className="mt-2 text-sm font-medium text-slate-700 dark:text-slate-200">
-            No custom sections created
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Tailor your resume or CV with any domain-specific heading and structured entries.
-          </p>
-        </div>
+        <EmptyState
+          icon={<Layers size={16} strokeWidth={1.5} />}
+          title="No custom sections"
+          description="Add any domain-specific heading and entries."
+        />
       ) : (
-        <div className="space-y-4">
+        <div className="divide-y divide-hairline rounded-control border border-hairline">
           {sections.map((sec) => (
-            <div
-              key={sec.id}
-              className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div className="flex items-center gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
-                <input
-                  type="text"
+            <div key={sec.id} className="space-y-3 p-3.5 bg-canvas-surface">
+              <div className="flex items-center gap-2 border-b border-hairline pb-2.5">
+                <Input
                   value={sec.sectionTitle}
                   onChange={(e) => updateSectionTitle(sec.id, e.target.value)}
-                  placeholder="Custom Section Heading (e.g., Clinical Rotations, Grants)"
-                  className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  placeholder="Section heading"
+                  className="font-medium"
+                  wrapperClassName="flex-1"
                 />
-                <button
-                  type="button"
-                  onClick={() => addEntry(sec.id)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
-                >
-                  <Plus className="h-3.5 w-3.5" />
+                <Button variant="secondary" size="sm" onClick={() => addEntry(sec.id)}>
+                  <Plus size={13} strokeWidth={1.5} />
                   Entry
-                </button>
+                </Button>
                 <button
                   type="button"
                   onClick={() => removeSection(sec.id)}
                   aria-label="Delete custom section"
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                  className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 size={14} strokeWidth={1.5} />
                 </button>
               </div>
 
-              <div className="space-y-3">
+              <div className="divide-y divide-hairline">
                 {sec.entries.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="grid gap-2.5 rounded-xl border border-slate-100 bg-slate-50/50 p-3 sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-950/40"
-                  >
+                  <div key={entry.id} className="grid gap-2.5 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-2">
                     <div className="flex items-center gap-2 sm:col-span-2">
-                      <input
-                        type="text"
+                      <Input
                         value={entry.title}
                         onChange={(e) => updateEntry(sec.id, entry.id, { title: e.target.value })}
-                        placeholder="Entry Title *"
-                        className={inputClass}
+                        placeholder="Entry title *"
+                        wrapperClassName="flex-1"
                       />
                       <button
                         type="button"
                         onClick={() => removeEntry(sec.id, entry.id)}
                         aria-label="Remove entry"
-                        className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                        className="ui-transition inline-flex h-9 w-9 items-center justify-center rounded-control text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 size={14} strokeWidth={1.5} />
                       </button>
                     </div>
-                    <input
-                      type="text"
+                    <Input
                       value={entry.subtitle}
                       onChange={(e) => updateEntry(sec.id, entry.id, { subtitle: e.target.value })}
-                      placeholder="Organization / Subtitle"
-                      className={inputClass}
+                      placeholder="Organization / subtitle"
                     />
-                    <input
-                      type="text"
+                    <Input
                       value={entry.dateRange}
                       onChange={(e) => updateEntry(sec.id, entry.id, { dateRange: e.target.value })}
-                      placeholder="Date / Year"
-                      className={inputClass}
+                      placeholder="Date / year"
                     />
-                    <textarea
+                    <Textarea
                       rows={2}
                       value={entry.description}
                       onChange={(e) => updateEntry(sec.id, entry.id, { description: e.target.value })}
-                      placeholder="Details or description..."
-                      className={`${inputClass} sm:col-span-2`}
+                      placeholder="Details..."
+                      wrapperClassName="sm:col-span-2"
                     />
                   </div>
                 ))}

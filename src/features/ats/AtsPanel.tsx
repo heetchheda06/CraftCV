@@ -105,21 +105,21 @@ export function AtsPanel({
 
   return (
     <div
-      className={`flex h-full flex-col bg-[#F8FAFC] dark:bg-slate-950 ${
-        embedded ? '' : 'border-l border-slate-200 dark:border-slate-800'
+      className={`flex h-full flex-col bg-canvas-subtle ${
+        embedded ? '' : 'border-l border-hairline'
       }`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex items-center justify-between border-b border-hairline bg-canvas-surface px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white shadow-xs">
+          <span className="flex h-8 w-8 items-center justify-center rounded-card bg-accent text-white">
             <ShieldCheck className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
+            <h2 className="font-display text-body font-semibold text-ink-primary">
               CraftCV ATS Check
             </h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-ink-muted">
               100% private client-side screening
             </p>
           </div>
@@ -129,10 +129,10 @@ export function AtsPanel({
           <button
             type="button"
             onClick={() => handlePrintAtsReport()}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="ui-transition inline-flex items-center gap-1 rounded-control border border-hairline bg-canvas-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
             title="Export a 1-page PDF summary of your ATS score and fixes"
           >
-            <FileDown className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <FileDown className="h-3.5 w-3.5 text-accent" />
             <span className="hidden sm:inline">ATS Report</span>
           </button>
           {onClose && (
@@ -140,7 +140,7 @@ export function AtsPanel({
               type="button"
               onClick={onClose}
               aria-label="Close ATS Check panel"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="ui-transition rounded-control p-1.5 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -149,7 +149,7 @@ export function AtsPanel({
       </div>
 
       {/* Sub-navigation tabs */}
-      <div className="grid grid-cols-4 gap-1 border-b border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900">
+      <div className="grid grid-cols-4 gap-1 border-b border-hairline bg-canvas-surface px-3 py-2">
         {(
           [
             { id: 'overview', label: 'Score' },
@@ -167,10 +167,10 @@ export function AtsPanel({
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`rounded-lg py-1.5 text-xs font-semibold ui-transition ${
+            className={`rounded-control py-1.5 text-xs font-medium ui-transition cursor-pointer ${
               activeTab === tab.id
-                ? 'bg-indigo-600 text-white shadow-2xs'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                ? 'bg-accent text-white'
+                : 'text-ink-secondary hover:bg-canvas-subtle'
             }`}
           >
             {tab.label}
@@ -180,26 +180,26 @@ export function AtsPanel({
 
       {/* Body */}
       <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-4">
-        {/* Tooltip / FAQ */}
-        <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        {/* FAQ accordion */}
+        <div className="rounded-card border border-hairline bg-canvas-surface">
           <button
             type="button"
             onClick={() => setFaqOpen((o) => !o)}
             aria-expanded={faqOpen}
-            className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-semibold text-slate-700 dark:text-slate-200"
+            className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-medium text-ink-secondary cursor-pointer"
           >
             <span className="inline-flex items-center gap-1.5">
-              <HelpCircle className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              <HelpCircle className="h-3.5 w-3.5 text-accent" />
               What is an ATS and why does it matter?
             </span>
             {faqOpen ? (
-              <ChevronUp className="h-3.5 w-3.5 text-slate-400" />
+              <ChevronUp className="h-3.5 w-3.5 text-ink-muted" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+              <ChevronDown className="h-3.5 w-3.5 text-ink-muted" />
             )}
           </button>
           {faqOpen && (
-            <p className="border-t border-slate-100 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:text-slate-400">
+            <p className="border-t border-hairline px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
               An Applicant Tracking System (ATS) is software used by hospitals, schools, firms, government agencies, and companies to parse resumes into searchable fields and rank applicants against job criteria. Clean single-column layout, standard headings, and matching keywords ensure a human recruiter actually sees your application.
             </p>
           )}
@@ -217,10 +217,10 @@ export function AtsPanel({
 
         {/* ATS-Safe Mode Banner */}
         {!report.isAtsSafeConfig && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 dark:border-amber-900/60 dark:bg-amber-950/30">
+          <div className="rounded-card border border-amber-200 bg-amber-50/80 p-3.5 dark:border-amber-900/60 dark:bg-amber-950/30">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="space-y-1">
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
                   Formatting can be made safer for strict ATS parsers
                 </p>
@@ -235,7 +235,7 @@ export function AtsPanel({
               <button
                 type="button"
                 onClick={applyAtsSafeMode}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700"
+                className="ui-transition inline-flex items-center gap-1.5 rounded-control bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover cursor-pointer"
               >
                 <Wrench className="h-3.5 w-3.5" />
                 Make ATS-safe
@@ -248,11 +248,11 @@ export function AtsPanel({
           <div className="space-y-4">
             {/* Top 5 Fixes */}
             <section className="space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                 Top Fixes to Gain the Most Points
               </h3>
               {report.topFixes.length === 0 ? (
-                <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-3.5 text-xs text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-200">
+                <div className="rounded-card border border-teal-200 bg-teal-50/60 p-3.5 text-xs text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-200">
                   All core ATS checks passed! Paste a job description in the <strong>Match</strong> tab to tailor keywords further.
                 </div>
               ) : (
@@ -260,18 +260,18 @@ export function AtsPanel({
                   {report.topFixes.map((fix) => (
                     <div
                       key={fix.id}
-                      className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+                      className="flex items-start justify-between gap-3 rounded-card border border-hairline bg-canvas-surface p-3"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                          <span className="text-xs font-medium text-ink-primary">
                             {fix.label}
                           </span>
-                          <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                          <span className="rounded bg-accent-tint px-1.5 py-0.5 text-[10px] font-semibold text-accent">
                             +{fix.potentialGain} pts
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-ink-muted">
                           {fix.message}
                         </p>
                       </div>
@@ -279,7 +279,7 @@ export function AtsPanel({
                         <button
                           type="button"
                           onClick={() => handleFixTarget(fix.fixTarget)}
-                          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+                          className="ui-transition inline-flex shrink-0 items-center gap-1 rounded-control bg-accent-tint px-2.5 py-1.5 text-[11px] font-medium text-accent hover:bg-accent hover:text-white cursor-pointer"
                         >
                           Fix it
                           <ArrowRight className="h-3 w-3" />
@@ -293,7 +293,7 @@ export function AtsPanel({
 
             {/* 7 Weighted Category Breakdown */}
             <section className="space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                 Category Breakdown
               </h3>
               <div className="space-y-2">
@@ -308,31 +308,31 @@ export function AtsPanel({
                   return (
                     <div
                       key={cat.id}
-                      className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+                      className="overflow-hidden rounded-card border border-hairline bg-canvas-surface"
                     >
                       <button
                         type="button"
                         onClick={() => setExpandedCategory(isOpen ? null : cat.id)}
                         aria-expanded={isOpen}
-                        className="w-full px-3.5 py-2.5 text-left"
+                        className="w-full px-3.5 py-2.5 text-left cursor-pointer"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                          <span className="text-xs font-medium text-ink-primary">
                             {cat.label}
                           </span>
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                            <span className="text-xs font-semibold text-ink-secondary">
                               {cat.weight === 0 ? 'Optional' : `${cat.score}%`}
                             </span>
                             {isOpen ? (
-                              <ChevronUp className="h-3.5 w-3.5 text-slate-400" />
+                              <ChevronUp className="h-3.5 w-3.5 text-ink-muted" />
                             ) : (
-                              <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                              <ChevronDown className="h-3.5 w-3.5 text-ink-muted" />
                             )}
                           </div>
                         </div>
                         {cat.weight > 0 && (
-                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                          <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-canvas-subtle">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${barColor}`}
                               style={{ width: `${cat.score}%` }}
@@ -342,7 +342,7 @@ export function AtsPanel({
                       </button>
 
                       {isOpen && (
-                        <div className="space-y-2 border-t border-slate-100 px-3.5 py-3 dark:border-slate-800">
+                        <div className="space-y-2 border-t border-hairline px-3.5 py-3">
                           {cat.rules.map((rule) => (
                             <div
                               key={rule.id}
@@ -351,10 +351,10 @@ export function AtsPanel({
                               <div className="flex items-start gap-2">
                                 {statusIcon(rule.status)}
                                 <div>
-                                  <p className="font-medium text-slate-800 dark:text-slate-100">
+                                  <p className="font-medium text-ink-primary">
                                     {rule.label}
                                   </p>
-                                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  <p className="text-[11px] text-ink-muted">
                                     {rule.message}
                                   </p>
                                 </div>
@@ -363,7 +363,7 @@ export function AtsPanel({
                                 <button
                                   type="button"
                                   onClick={() => handleFixTarget(rule.fixTarget)}
-                                  className="shrink-0 text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                                  className="shrink-0 text-[11px] font-medium text-accent hover:underline cursor-pointer"
                                 >
                                   Fix it
                                 </button>
@@ -388,24 +388,24 @@ export function AtsPanel({
           <div className="space-y-4">
             {/* Weak Verbs */}
             <section className="space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                 Weak-Verb Detector ({report.suggestions.weakVerbs.length})
               </h3>
               {report.suggestions.weakVerbs.length === 0 ? (
-                <p className="rounded-xl border border-slate-200 bg-white p-3 text-xs text-teal-700 dark:border-slate-800 dark:bg-slate-900 dark:text-teal-300">
-                  No passive phrases like “responsible for” or “worked on” detected.
+                <p className="rounded-card border border-hairline bg-canvas-surface p-3 text-xs text-teal-700 dark:text-teal-300">
+                  No passive phrases like "responsible for" or "worked on" detected.
                 </p>
               ) : (
                 <div className="space-y-2">
                   {report.suggestions.weakVerbs.map((item, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-slate-200 bg-white p-3 text-xs dark:border-slate-800 dark:bg-slate-900"
+                      className="rounded-card border border-hairline bg-canvas-surface p-3 text-xs"
                     >
-                      <p className="font-semibold text-slate-900 dark:text-white">
-                        {item.roleLabel} — replace “{item.weakPhrase}”
+                      <p className="font-medium text-ink-primary">
+                        {item.roleLabel} — replace "{item.weakPhrase}"
                       </p>
-                      <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="mt-1 text-[11px] text-ink-muted">
                         {item.originalBullet}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -416,10 +416,10 @@ export function AtsPanel({
                             onClick={() =>
                               replaceWeakVerbInBullet(item.experienceId, item.bulletIndex, verb)
                             }
-                            className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-600 hover:text-white dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+                            className="ui-transition inline-flex items-center gap-1 rounded-control border border-hairline bg-canvas-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:border-accent hover:bg-accent hover:text-white cursor-pointer"
                           >
                             <Sparkles className="h-2.5 w-2.5" />
-                            Use “{verb}”
+                            Use "{verb}"
                           </button>
                         ))}
                       </div>
@@ -431,16 +431,16 @@ export function AtsPanel({
 
             {/* Missing Numbers / Outcomes */}
             <section className="space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                 Bullets Missing Metrics ({report.suggestions.missingMetrics.length})
               </h3>
               {report.suggestions.missingMetrics.length === 0 ? (
-                <p className="rounded-xl border border-slate-200 bg-white p-3 text-xs text-teal-700 dark:border-slate-800 dark:bg-slate-900 dark:text-teal-300">
+                <p className="rounded-card border border-hairline bg-canvas-surface p-3 text-xs text-teal-700 dark:text-teal-300">
                   Great job — your bullets include concrete numbers or measurable outcomes.
                 </p>
               ) : (
                 <div className="space-y-2">
-                  <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-[11px] text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">
+                  <div className="rounded-card border border-hairline bg-accent-tint p-3 text-[11px] text-ink-secondary">
                     <strong>Formula:</strong> Action + Task + Measurable Result
                     <br />
                     <em>Example: {report.suggestions.missingMetrics[0].exampleFormat}</em>
@@ -448,20 +448,20 @@ export function AtsPanel({
                   {report.suggestions.missingMetrics.slice(0, 4).map((m, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs dark:border-slate-800 dark:bg-slate-900"
+                      className="flex items-start justify-between gap-2 rounded-card border border-hairline bg-canvas-surface p-3 text-xs"
                     >
                       <div>
-                        <p className="font-semibold text-slate-800 dark:text-slate-100">
+                        <p className="font-medium text-ink-primary">
                           {m.roleLabel}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="mt-0.5 text-[11px] text-ink-muted">
                           {m.originalBullet}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleFixTarget('experience')}
-                        className="shrink-0 text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                        className="shrink-0 text-[11px] font-medium text-accent hover:underline cursor-pointer"
                       >
                         Edit
                       </button>
@@ -471,30 +471,30 @@ export function AtsPanel({
               )}
             </section>
 
-            {/* Writing Style (First-person, Buzzwords, Long Sentences) */}
+            {/* Writing Style */}
             {report.suggestions.styleFindings.length > 0 && (
               <section className="space-y-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Style &amp; Clarity Checks ({report.suggestions.styleFindings.length})
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  Style & Clarity Checks ({report.suggestions.styleFindings.length})
                 </h3>
                 <div className="space-y-2">
                   {report.suggestions.styleFindings.map((f) => (
                     <div
                       key={f.id}
-                      className="flex items-start justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs dark:border-slate-800 dark:bg-slate-900"
+                      className="flex items-start justify-between gap-2 rounded-card border border-hairline bg-canvas-surface p-3 text-xs"
                     >
                       <div>
-                        <p className="font-semibold text-slate-900 dark:text-white">
+                        <p className="font-medium text-ink-primary">
                           {f.location} · <span className="text-amber-600">{f.matchedText}</span>
                         </p>
-                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="mt-0.5 text-[11px] text-ink-muted">
                           {f.suggestion}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleFixTarget(f.fixTarget)}
-                        className="shrink-0 text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                        className="shrink-0 text-[11px] font-medium text-accent hover:underline cursor-pointer"
                       >
                         Fix it
                       </button>
@@ -507,25 +507,25 @@ export function AtsPanel({
             {/* Missing Domain-Standard Sections */}
             {report.suggestions.missingDomainSections.length > 0 && (
               <section className="space-y-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                   Recommended Sections for Your Profession
                 </h3>
                 <div className="space-y-2">
                   {report.suggestions.missingDomainSections.map((sec) => (
                     <div
                       key={sec.sectionKey}
-                      className="flex items-start justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs dark:border-slate-800 dark:bg-slate-900"
+                      className="flex items-start justify-between gap-2 rounded-card border border-hairline bg-canvas-surface p-3 text-xs"
                     >
                       <div>
-                        <p className="font-semibold text-slate-900 dark:text-white">{sec.label}</p>
-                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="font-medium text-ink-primary">{sec.label}</p>
+                        <p className="mt-0.5 text-[11px] text-ink-muted">
                           {sec.reason}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleFixTarget(sec.sectionKey)}
-                        className="shrink-0 rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+                        className="ui-transition shrink-0 rounded-control bg-accent-tint px-2.5 py-1 text-[11px] font-medium text-accent hover:bg-accent hover:text-white cursor-pointer"
                       >
                         Add
                       </button>

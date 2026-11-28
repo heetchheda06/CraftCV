@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import type { OrderableSectionKey, SectionKey } from '../../../types/resume';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
+import { Button } from '../../ui';
 
 interface SectionFormWrapperProps {
   sectionKey: SectionKey;
@@ -35,39 +36,37 @@ export function SectionFormWrapper({
       : null;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-800">
+    <div className="flex flex-col gap-4">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
-            {title}
-          </h2>
-          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{description}</p>
+          <h2 className="sr-only">{title}</h2>
+          <p className="text-[12px] text-ink-muted max-w-[48ch]">{description}</p>
         </div>
 
         {isOrderable && (
           <button
             type="button"
             onClick={() => toggleSectionVisibility(sectionKey as OrderableSectionKey)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ui-transition ${
+            className={`ui-transition inline-flex shrink-0 items-center gap-1.5 rounded-control border px-2 py-1 text-[12px] font-medium cursor-pointer ${
               isHidden
-                ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-300'
+                : 'border-hairline bg-canvas-surface text-ink-secondary hover:bg-canvas-subtle'
             }`}
             title={
               isHidden
-                ? 'This section is currently hidden on your document. Click to show it.'
-                : 'This section is visible on your document. Click to hide it.'
+                ? 'Section hidden on document. Click to show.'
+                : 'Section visible on document. Click to hide.'
             }
           >
             {isHidden ? (
               <>
-                <EyeOff className="h-3.5 w-3.5" />
-                Hidden on resume
+                <EyeOff size={13} strokeWidth={1.5} />
+                <span>Hidden</span>
               </>
             ) : (
               <>
-                <Eye className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-                Visible on resume
+                <Eye size={13} strokeWidth={1.5} className="text-teal-500" />
+                <span>Visible</span>
               </>
             )}
           </button>
@@ -75,37 +74,37 @@ export function SectionFormWrapper({
       </div>
 
       {isHidden && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
-          This section is currently toggled off for your {activeResume.mode === 'cv' ? 'CV' : 'resume'}. You can still edit it here and enable visibility whenever you’re ready.
+        <div className="rounded-control border border-amber-200/80 bg-amber-50/60 px-3 py-2 text-[12px] text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+          This section is hidden from export. Toggle visibility above whenever you want it included.
         </div>
       )}
 
-      <div className="space-y-4">{children}</div>
+      <div className="space-y-3">{children}</div>
 
-      <div className="flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
-        <button
-          type="button"
+      <div className="flex items-center justify-between border-t border-hairline pt-3">
+        <Button
+          variant="ghost"
+          size="sm"
           disabled={!prevStep}
           onClick={() => prevStep && setActiveStep(prevStep)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-2xs ui-transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft size={14} strokeWidth={1.5} />
           Previous
-        </button>
+        </Button>
 
-        <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
-          Step {currentIndex + 1} of {stepsOrder.length}
+        <span className="text-[12px] text-ink-muted">
+          {currentIndex + 1} / {stepsOrder.length}
         </span>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={!nextStep}
           onClick={() => nextStep && setActiveStep(nextStep)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-xs ui-transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Next
-          <ArrowRight className="h-4 w-4" />
-        </button>
+          <ArrowRight size={14} strokeWidth={1.5} />
+        </Button>
       </div>
     </div>
   );

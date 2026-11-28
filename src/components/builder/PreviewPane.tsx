@@ -198,36 +198,36 @@ export function PreviewPane({
   };
 
   return (
-    <div className="flex h-full flex-col bg-slate-200/70 dark:bg-slate-950">
-      {/* Preview control strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-4 py-2 backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/95">
-        <div className="flex items-center gap-2">
+    <div className="flex h-full flex-col bg-canvas-preview">
+      {/* Calm preview control strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-canvas-surface px-4 py-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={onOpenTemplates}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
           >
             Templates
           </button>
           <button
             type="button"
             onClick={onOpenCustomize}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <SlidersHorizontal size={14} strokeWidth={1.5} />
             Customize
           </button>
           <button
             type="button"
             onClick={onOpenAtsCheck}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50/70 px-2.5 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-300"
+            className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
           >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            ATS Check ({atsScore})
+            <ShieldCheck size={14} strokeWidth={1.5} className="text-accent" />
+            ATS ({atsScore})
           </button>
-          <span className="hidden text-xs text-slate-400 sm:inline">·</span>
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {pageCount} {pageCount === 1 ? 'page' : 'pages'} ({customization.pageSize.toUpperCase()})
+          <span className="hidden text-ink-subtle sm:inline">·</span>
+          <span className="text-[12px] text-ink-muted">
+            {pageCount} {pageCount === 1 ? 'page' : 'pages'} · {customization.pageSize.toUpperCase()}
           </span>
         </div>
 
@@ -237,31 +237,31 @@ export function PreviewPane({
             type="button"
             onClick={() => stepZoom(-0.1)}
             aria-label="Zoom out"
-            className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
           >
-            <ZoomOut className="h-4 w-4" />
+            <ZoomOut size={15} strokeWidth={1.5} />
           </button>
-          <span className="min-w-[46px] text-center text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <span className="min-w-[44px] text-center text-[12px] font-medium text-ink-secondary">
             {zoomPercent}%
           </span>
           <button
             type="button"
             onClick={() => stepZoom(0.1)}
             aria-label="Zoom in"
-            className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
           >
-            <ZoomIn className="h-4 w-4" />
+            <ZoomIn size={15} strokeWidth={1.5} />
           </button>
           <button
             type="button"
             onClick={() => setZoomMode('fit')}
-            className={`ml-1 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium ${
+            className={`ui-transition ml-0.5 inline-flex h-8 items-center gap-1 rounded-control px-2 text-[12px] font-medium cursor-pointer ${
               zoomMode === 'fit'
-                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                ? 'bg-accent-tint text-accent'
+                : 'text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary'
             }`}
           >
-            <Maximize2 className="h-3 w-3" />
+            <Maximize2 size={12} strokeWidth={1.5} />
             Fit
           </button>
         </div>
@@ -269,19 +269,19 @@ export function PreviewPane({
 
       {/* 1-Page Resume Mode overflow reminder */}
       {mode === 'resume' && pageCount > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-200">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/80 bg-amber-50/70 px-4 py-2 text-[12px] text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle size={15} strokeWidth={1.5} className="shrink-0 text-amber-600 dark:text-amber-400" />
             <span>
-              <strong>1-Page Resume Mode:</strong> Content currently spans {pageCount} pages. Trim bullets/margins or switch to multi-page CV mode.
+              <strong>1-Page Resume:</strong> Spans {pageCount} pages. Trim copy or switch to Multi-Page CV.
             </span>
           </div>
           <button
             type="button"
             onClick={() => setDocumentMode('cv')}
-            className="rounded-md bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-700"
+            className="ui-transition rounded-control border border-amber-300 bg-white px-2.5 py-1 text-[12px] font-medium text-amber-800 hover:bg-amber-100/60 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200 cursor-pointer"
           >
-            Switch to CV Mode
+            Switch to CV
           </button>
         </div>
       )}
@@ -300,9 +300,9 @@ export function PreviewPane({
             );
             return (
               <div key={pageIdx} className="flex flex-col items-center gap-1.5">
-                {/* Scaled paper sheet wrapper */}
+                {/* Scaled paper sheet wrapper (gentle shadow, always white) */}
                 <div
-                  className="overflow-hidden rounded-sm bg-white shadow-lg ring-1 ring-slate-900/10"
+                  className="overflow-hidden rounded-[2px] bg-white shadow-sm ring-1 ring-black/8"
                   style={{
                     width: `${pageDims.widthPx * effectiveScale}px`,
                     height: `${pageDims.heightPx * effectiveScale}px`,

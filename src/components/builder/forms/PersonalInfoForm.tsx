@@ -6,6 +6,7 @@ import { personalInfoSchema } from '../../../schemas/resumeSchema';
 import { getDomainPreset } from '../../../data/domains';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import type { PersonalInfo } from '../../../types/resume';
+import { Input } from '../../ui';
 
 export function PersonalInfoForm() {
   const activeResume = useActiveResume();
@@ -27,7 +28,6 @@ export function PersonalInfoForm() {
 
   const lastSyncedJsonRef = useRef<string>(JSON.stringify(activeResume.data.personalInfo));
 
-  // Reset form only on resume switch or external data load (Load Example / Clear / Cloud Merge)
   useEffect(() => {
     const incomingJson = JSON.stringify(activeResume.data.personalInfo);
     if (incomingJson !== lastSyncedJsonRef.current) {
@@ -36,7 +36,6 @@ export function PersonalInfoForm() {
     }
   }, [activeResume.id, activeResume.data.personalInfo, reset]);
 
-  // Live sync every keystroke to Zustand store
   useEffect(() => {
     const subscription = watch((values) => {
       const next: PersonalInfo = {
@@ -76,38 +75,35 @@ export function PersonalInfoForm() {
     reader.readAsDataURL(file);
   };
 
-  const inputClass =
-    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500';
-
   return (
     <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-      {/* Optional Photo Upload */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/50">
+      {/* Compact Photo Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-hairline bg-canvas-subtle/50 p-3">
         <div className="flex items-center gap-3">
           {photoDataUrl ? (
             <img
               src={photoDataUrl}
               alt="Profile preview"
-              className="h-14 w-14 rounded-full border border-slate-200 object-cover dark:border-slate-700"
+              className="h-11 w-11 rounded-full border border-hairline object-cover"
             />
           ) : (
-            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-slate-300 bg-white text-slate-400 dark:border-slate-700 dark:bg-slate-800">
-              <User className="h-6 w-6" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-hairline-strong bg-canvas-surface text-ink-muted">
+              <User size={18} strokeWidth={1.5} />
             </div>
           )}
           <div>
-            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
-              Profile Photo <span className="text-xs font-normal text-slate-500">(Optional)</span>
+            <p className="text-[13px] font-medium text-ink-primary">
+              Photo <span className="text-[12px] font-normal text-ink-muted">(optional)</span>
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Recommended for international CVs or creative portfolios; omit for US/ATS-strict resumes.
+            <p className="text-[12px] text-ink-muted">
+              Skip for strict US ATS resumes.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
-            <Camera className="h-3.5 w-3.5" />
+        <div className="flex items-center gap-1.5">
+          <label className="ui-transition inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary">
+            <Camera size={14} strokeWidth={1.5} />
             {photoDataUrl ? 'Change' : 'Upload'}
             <input
               type="file"
@@ -122,7 +118,7 @@ export function PersonalInfoForm() {
               <button
                 type="button"
                 onClick={() => updateCustomization({ showPhoto: !activeResume.customization.showPhoto })}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="ui-transition h-8 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
               >
                 {activeResume.customization.showPhoto ? 'Shown' : 'Hidden'}
               </button>
@@ -133,134 +129,84 @@ export function PersonalInfoForm() {
                   updateCustomization({ showPhoto: false });
                 }}
                 aria-label="Remove photo"
-                className="rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-400"
+                className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash2 size={14} strokeWidth={1.5} />
               </button>
             </>
           )}
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <label htmlFor="fullName" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Full Name <span className="text-rose-500">*</span>
-          </label>
-          <input
-            id="fullName"
-            type="text"
-            placeholder="e.g., Jordan Taylor"
-            className={inputClass}
-            {...register('fullName')}
-          />
-          {errors.fullName && (
-            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.fullName.message}</p>
-          )}
-        </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Input
+          id="fullName"
+          label={
+            <>
+              Full name <span className="text-red-500">*</span>
+            </>
+          }
+          placeholder="e.g., Jordan Taylor"
+          error={errors.fullName?.message}
+          wrapperClassName="sm:col-span-2"
+          {...register('fullName')}
+        />
 
-        <div className="sm:col-span-2">
-          <label htmlFor="headline" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Professional Title / Headline
-          </label>
-          <input
-            id="headline"
-            type="text"
-            placeholder={preset.placeholders.headline}
-            className={inputClass}
-            {...register('headline')}
-          />
-          {errors.headline && (
-            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.headline.message}</p>
-          )}
-        </div>
+        <Input
+          id="headline"
+          label="Headline / title"
+          placeholder={preset.placeholders.headline}
+          error={errors.headline?.message}
+          wrapperClassName="sm:col-span-2"
+          {...register('headline')}
+        />
 
-        <div>
-          <label htmlFor="email" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Email Address
-          </label>
-          <input
-            id="email"
-            type="email"
-            placeholder="name@example.com"
-            className={inputClass}
-            {...register('email')}
-          />
-          {errors.email && (
-            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.email.message}</p>
-          )}
-        </div>
+        <Input
+          id="email"
+          type="email"
+          label="Email"
+          placeholder="name@example.com"
+          error={errors.email?.message}
+          {...register('email')}
+        />
 
-        <div>
-          <label htmlFor="phone" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Phone Number
-          </label>
-          <input
-            id="phone"
-            type="tel"
-            placeholder="(555) 234-5678"
-            className={inputClass}
-            {...register('phone')}
-          />
-        </div>
+        <Input
+          id="phone"
+          type="tel"
+          label="Phone"
+          placeholder="(555) 234-5678"
+          {...register('phone')}
+        />
 
-        <div>
-          <label htmlFor="location" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            City, State / Country
-          </label>
-          <input
-            id="location"
-            type="text"
-            placeholder="e.g., Chicago, IL"
-            className={inputClass}
-            {...register('location')}
-          />
-        </div>
+        <Input
+          id="location"
+          label="Location"
+          placeholder="Chicago, IL"
+          {...register('location')}
+        />
 
-        <div>
-          <label htmlFor="website" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Website or Portfolio URL
-          </label>
-          <input
-            id="website"
-            type="text"
-            placeholder="e.g., yourportfolio.com"
-            className={inputClass}
-            {...register('website')}
-          />
-          {errors.website && (
-            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.website.message}</p>
-          )}
-        </div>
+        <Input
+          id="website"
+          label="Website / portfolio"
+          placeholder="yourportfolio.com"
+          error={errors.website?.message}
+          {...register('website')}
+        />
 
-        <div>
-          <label htmlFor="linkedin" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            LinkedIn / Professional Profile
-          </label>
-          <input
-            id="linkedin"
-            type="text"
-            placeholder="e.g., linkedin.com/in/yourname"
-            className={inputClass}
-            {...register('linkedin')}
-          />
-        </div>
+        <Input
+          id="linkedin"
+          label="LinkedIn"
+          placeholder="linkedin.com/in/yourname"
+          {...register('linkedin')}
+        />
 
-        <div>
-          <label htmlFor="github" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            GitHub / Secondary Profile <span className="font-normal text-slate-400">(Optional)</span>
-          </label>
-          <input
-            id="github"
-            type="text"
-            placeholder="e.g., github.com/username"
-            className={inputClass}
-            {...register('github')}
-          />
-          {errors.github && (
-            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.github.message}</p>
-          )}
-        </div>
+        <Input
+          id="github"
+          label="GitHub (optional)"
+          placeholder="github.com/username"
+          error={errors.github?.message}
+          {...register('github')}
+        />
       </div>
     </form>
   );

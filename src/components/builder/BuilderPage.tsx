@@ -1,22 +1,35 @@
 import { useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import { Eye, FileEdit, LayoutTemplate, Printer, RotateCcw, ShieldCheck, SlidersHorizontal, Wand2, X } from 'lucide-react';
+import {
+  Check,
+  Eye,
+  EyeOff,
+  FileEdit,
+  LayoutTemplate,
+  Printer,
+  RotateCcw,
+  ShieldCheck,
+  SlidersHorizontal,
+  Wand2,
+  X,
+} from 'lucide-react';
 import { PAGE_DIMENSIONS } from '../../data/customizationOptions';
 import { AtsPanel } from '../../features/ats/AtsPanel';
 import { ExportSafeguardModal } from '../../features/ats/ExportSafeguardModal';
 import { useAtsAnalysis } from '../../features/ats/useAtsAnalysis';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
-import type { SectionKey } from '../../types/resume';
+import type { OrderableSectionKey, SectionKey } from '../../types/resume';
 import { TemplateRenderer } from '../templates/TemplateRenderer';
-import { CustomizePanel } from './CustomizePanel';
+import { AccordionItem, Badge, Button } from '../ui';
 import { AiAnalyzerPanel } from './AiAnalyzerPanel';
+import { CustomizePanel } from './CustomizePanel';
 import { PreviewPane } from './PreviewPane';
 import { ResumeManagerModal } from './ResumeManagerModal';
 import { ResumeStrengthMeter } from './ResumeStrengthMeter';
 import { TemplateGalleryModal } from './TemplateGalleryBar';
 import { TopToolbar } from './TopToolbar';
-import { STEP_METADATA, WizardStepper } from './WizardStepper';
+import { hasSectionContent, STEP_METADATA, WizardStepper } from './WizardStepper';
 import { AwardsForm } from './forms/AwardsForm';
 import { CertificationsForm } from './forms/CertificationsForm';
 import { CustomSectionsForm } from './forms/CustomSectionsForm';
@@ -36,6 +49,7 @@ import { VolunteeringForm } from './forms/VolunteeringForm';
 export function BuilderPage() {
   const activeResume = useActiveResume();
   const activeStep = useResumeStore((s) => s.activeStep);
+  const setActiveStep = useResumeStore((s) => s.setActiveStep);
   const clearActiveResumeData = useResumeStore((s) => s.clearActiveResumeData);
 
   const [mobileTab, setMobileTab] = useState<'edit' | 'preview' | 'ats'>('edit');
@@ -85,8 +99,8 @@ export function BuilderPage() {
     ...activeResume.customization.sectionOrder,
   ];
 
-  const renderActiveForm = () => {
-    switch (activeStep) {
+  const renderFormForSection = (key: SectionKey) => {
+    switch (key) {
       case 'personalInfo':
         return <PersonalInfoForm />;
       case 'summary':
@@ -120,11 +134,10 @@ export function BuilderPage() {
     }
   };
 
-  const currentMeta = STEP_METADATA[activeStep] ?? STEP_METADATA.personalInfo;
   const pageDims = PAGE_DIMENSIONS[activeResume.customization.pageSize];
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#F8FAFC] text-[#0F172A] dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex h-screen flex-col overflow-hidden bg-canvas-page text-ink-primary">
       <TopToolbar
         onDownloadPdf={requestPdfDownload}
         onOpenPrintView={() => setPrintViewOpen(true)}
@@ -137,126 +150,145 @@ export function BuilderPage() {
         atsScore={report.overallScore}
       />
 
-      {/* Mobile Edit / Preview / ATS Switcher */}
-      <div className="no-print flex items-center justify-between border-b border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900 lg:hidden">
-        <div className="grid w-full grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+      {/* Mobile Edit / Preview / ATS Switcher (min 40px tap targets) */}
+      <div className="no-print border-b border-hairline bg-canvas-surface px-3 py-2 lg:hidden">
+        <div className="grid w-full grid-cols-3 gap-1 rounded-control bg-canvas-subtle p-1 border border-hairline">
           <button
             type="button"
             onClick={() => setMobileTab('edit')}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`ui-transition inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[6px] text-[13px] font-medium cursor-pointer ${
               mobileTab === 'edit'
-                ? 'bg-white text-indigo-700 shadow-2xs dark:bg-slate-900 dark:text-indigo-300'
-                : 'text-slate-600 dark:text-slate-300'
+                ? 'bg-canvas-surface text-ink-primary shadow-2xs'
+                : 'text-ink-muted hover:text-ink-primary'
             }`}
           >
-            <FileEdit className="h-3.5 w-3.5" />
+            <FileEdit size={15} strokeWidth={1.5} />
             Edit
           </button>
           <button
             type="button"
             onClick={() => setMobileTab('preview')}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`ui-transition inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[6px] text-[13px] font-medium cursor-pointer ${
               mobileTab === 'preview'
-                ? 'bg-white text-indigo-700 shadow-2xs dark:bg-slate-900 dark:text-indigo-300'
-                : 'text-slate-600 dark:text-slate-300'
+                ? 'bg-canvas-surface text-ink-primary shadow-2xs'
+                : 'text-ink-muted hover:text-ink-primary'
             }`}
           >
-            <Eye className="h-3.5 w-3.5" />
+            <Eye size={15} strokeWidth={1.5} />
             Preview
           </button>
           <button
             type="button"
             onClick={() => setMobileTab('ats')}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`ui-transition inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[6px] text-[13px] font-medium cursor-pointer ${
               mobileTab === 'ats'
-                ? 'bg-white text-teal-700 shadow-2xs dark:bg-slate-900 dark:text-teal-300'
-                : 'text-slate-600 dark:text-slate-300'
+                ? 'bg-canvas-surface text-ink-primary shadow-2xs'
+                : 'text-ink-muted hover:text-ink-primary'
             }`}
           >
-            <ShieldCheck className="h-3.5 w-3.5" />
+            <ShieldCheck size={15} strokeWidth={1.5} />
             ATS ({report.overallScore})
           </button>
         </div>
       </div>
 
-      {/* Main Split Workspace */}
+      {/* Main Workspace */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Left: Guided Form Wizard */}
+        {/* Left: Calm 380-420px Form Column with Accordion Sections */}
         <section
           aria-label="Resume Editor"
-          className={`custom-scrollbar flex-1 overflow-y-auto border-r border-slate-200 bg-[#F8FAFC] p-4 dark:border-slate-800 dark:bg-slate-950 sm:p-6 lg:block lg:max-w-[560px] xl:max-w-[620px] ${
-            mobileTab === 'edit' ? 'block' : 'hidden'
+          className={`custom-scrollbar flex-1 overflow-y-auto border-r border-hairline bg-canvas-page p-4 pb-10 sm:p-5 lg:w-[410px] lg:max-w-[420px] lg:flex-none xl:w-[420px] ${
+            mobileTab === 'edit' ? 'block' : 'hidden lg:block'
           }`}
         >
-          <div className="mx-auto max-w-2xl space-y-4">
+          <div className="space-y-4">
             {/* Mobile quick style buttons */}
-            <div className="flex items-center justify-between gap-2 lg:hidden">
-              <button
-                type="button"
-                onClick={() => setTemplatesOpen(true)}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-              >
-                <LayoutTemplate className="h-3.5 w-3.5 text-indigo-600" />
-                Templates
-              </button>
-              <button
-                type="button"
-                onClick={() => setCustomizeOpen(true)}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-teal-600" />
-                Customize
-              </button>
-              <button
-                type="button"
-                onClick={() => setAiOpen(true)}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
-              >
-                <Wand2 className="h-3.5 w-3.5" />
-                AI Coach
-              </button>
+            <div className="grid grid-cols-3 gap-2 lg:hidden">
+              <Button variant="secondary" size="md" onClick={() => setTemplatesOpen(true)}>
+                <LayoutTemplate size={15} strokeWidth={1.5} />
+                <span>Templates</span>
+              </Button>
+              <Button variant="secondary" size="md" onClick={() => setCustomizeOpen(true)}>
+                <SlidersHorizontal size={15} strokeWidth={1.5} />
+                <span>Customize</span>
+              </Button>
+              <Button variant="secondary" size="md" onClick={() => setAiOpen(true)}>
+                <Wand2 size={15} strokeWidth={1.5} />
+                <span>AI Coach</span>
+              </Button>
             </div>
 
             <ResumeStrengthMeter />
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+            <div className="rounded-card border border-hairline bg-canvas-surface p-4">
               <WizardStepper stepsOrder={stepsOrder} />
 
-              <div className="mt-5">
-                <SectionFormWrapper
-                  sectionKey={activeStep}
-                  title={currentMeta.label}
-                  description={currentMeta.description}
-                  stepsOrder={stepsOrder}
-                >
-                  {renderActiveForm()}
-                </SectionFormWrapper>
+              <div className="mt-3 border-t border-hairline pt-1">
+                {stepsOrder.map((key) => {
+                  const meta = STEP_METADATA[key] ?? STEP_METADATA.personalInfo;
+                  const isOpen = activeStep === key;
+                  const isHidden =
+                    key !== 'personalInfo' &&
+                    activeResume.customization.hiddenSections.includes(key as OrderableSectionKey);
+                  const completed = hasSectionContent(key, activeResume);
+
+                  return (
+                    <AccordionItem
+                      key={key}
+                      title={meta.label}
+                      subtitle={isHidden ? 'Hidden from document' : meta.description}
+                      badge={
+                        isHidden ? (
+                          <Badge tone="neutral">
+                            <EyeOff size={11} strokeWidth={1.5} />
+                            Hidden
+                          </Badge>
+                        ) : completed ? (
+                          <Badge tone="teal">
+                            <Check size={11} strokeWidth={1.75} />
+                          </Badge>
+                        ) : undefined
+                      }
+                      isOpen={isOpen}
+                      onToggle={() => setActiveStep(key)}
+                    >
+                      <SectionFormWrapper
+                        sectionKey={key}
+                        title={meta.label}
+                        description={meta.description}
+                        stepsOrder={stepsOrder}
+                      >
+                        {renderFormForSection(key)}
+                      </SectionFormWrapper>
+                    </AccordionItem>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="flex items-center justify-between px-1 pb-4 text-xs text-slate-400">
-              <span>All changes saved automatically to this browser.</span>
+            <div className="flex items-center justify-between px-1 text-[12px] text-ink-muted">
+              <span>Saved locally in this browser.</span>
               <button
                 type="button"
                 onClick={() => {
                   if (
                     window.confirm(
-                      'Clear all fields in this resume? You can still undo by loading an example or creating a new resume.'
+                      'Clear all fields in this resume? You can still undo by loading an example or creating a new resume.',
                     )
                   ) {
                     clearActiveResumeData();
                   }
                 }}
-                className="inline-flex items-center gap-1 text-slate-400 hover:text-rose-600"
+                className="ui-transition inline-flex items-center gap-1 text-ink-muted hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
               >
-                <RotateCcw className="h-3 w-3" />
+                <RotateCcw size={13} strokeWidth={1.5} />
                 Clear fields
               </button>
             </div>
           </div>
         </section>
 
-        {/* Center/Right: Paginated Live Preview */}
+        {/* Center: Live Preview Canvas (#F5F5F4 light / #090D16 dark) */}
         <section
           aria-label="Live Resume Preview"
           className={`flex-1 overflow-hidden lg:block ${
@@ -273,11 +305,11 @@ export function BuilderPage() {
           />
         </section>
 
-        {/* Desktop Side-by-Side ATS Check Panel */}
+        {/* Right: Desktop Side ATS Panel */}
         {atsOpen && (
           <aside
             aria-label="CraftCV ATS Check"
-            className="hidden h-full w-[390px] shrink-0 overflow-hidden lg:block xl:w-[430px]"
+            className="hidden h-full w-[380px] shrink-0 overflow-hidden lg:block xl:w-[400px]"
           >
             <AtsPanel
               report={report}
@@ -337,39 +369,35 @@ export function BuilderPage() {
 
       {/* Full-Screen Print View Modal */}
       {printViewOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-slate-900/80 backdrop-blur-xs">
-          <div className="flex items-center justify-between border-b border-slate-700 bg-slate-900 px-6 py-3 text-white">
+        <div className="fixed inset-0 z-50 flex flex-col bg-black/70 backdrop-blur-[2px]">
+          <div className="flex items-center justify-between border-b border-hairline bg-canvas-surface px-5 py-3">
             <div>
-              <p className="font-display text-sm font-semibold">
+              <p className="font-display text-[15px] font-semibold text-ink-primary">
                 Print &amp; PDF Preview ({activeResume.customization.pageSize.toUpperCase()})
               </p>
-              <p className="text-xs text-slate-400">
-                Outputs real selectable text — 100% ATS-readable. Choose “Save as PDF” in the print dialog.
+              <p className="text-[12px] text-ink-muted">
+                Selectable text export — choose “Save as PDF” in the print dialog.
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={requestPdfDownload}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
-              >
-                <Printer className="h-4 w-4" />
+              <Button variant="primary" size="md" onClick={requestPdfDownload}>
+                <Printer size={16} strokeWidth={1.5} />
                 Save / Print PDF
-              </button>
+              </Button>
               <button
                 type="button"
                 onClick={() => setPrintViewOpen(false)}
-                className="rounded-xl border border-slate-700 p-2 text-slate-300 hover:bg-slate-800"
                 aria-label="Close print view"
+                className="ui-transition inline-flex h-9 w-9 items-center justify-center rounded-control border border-hairline text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
               >
-                <X className="h-4 w-4" />
+                <X size={16} strokeWidth={1.5} />
               </button>
             </div>
           </div>
 
-          <div className="custom-scrollbar flex-1 overflow-auto p-8">
+          <div className="custom-scrollbar flex-1 overflow-auto bg-canvas-preview p-6 sm:p-8">
             <div
-              className="mx-auto bg-white text-slate-900 shadow-2xl"
+              className="mx-auto bg-white text-slate-900 shadow-sm ring-1 ring-black/5"
               style={{
                 width: `${pageDims.widthPx}px`,
                 minHeight: `${pageDims.heightPx}px`,
