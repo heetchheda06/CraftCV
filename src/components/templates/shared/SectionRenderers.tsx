@@ -1,4 +1,4 @@
-import type { CSSProperties, ComponentType } from 'react';
+import type { CSSProperties, ComponentType, ReactNode } from 'react';
 import {
   FONT_PAIRINGS,
   FONT_SIZE_SCALES,
@@ -466,6 +466,29 @@ export function SharedSectionBody({
   }
 }
 
+export function normalizeExternalUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+export function getProfileLinkLabel(
+  rawUrl: string,
+  fallback: 'Portfolio' | 'LinkedIn'
+): string {
+  const lower = rawUrl.toLowerCase();
+  if (lower.includes('github.com')) return 'GitHub';
+  if (lower.includes('linkedin.com')) return 'LinkedIn';
+  if (lower.includes('gitlab.com')) return 'GitLab';
+  if (lower.includes('behance.net')) return 'Behance';
+  if (lower.includes('dribbble.com')) return 'Dribbble';
+  if (lower.includes('scholar.google')) return 'Google Scholar';
+  if (lower.includes('orcid.org')) return 'ORCID';
+  if (lower.includes('kaggle.com')) return 'Kaggle';
+  if (lower.includes('medium.com')) return 'Medium';
+  return fallback;
+}
+
 export function ContactLine({
   data,
   separator = ' · ',
@@ -474,14 +497,47 @@ export function ContactLine({
   separator?: string;
 }) {
   const { personalInfo } = data;
-  const parts = [
-    personalInfo.email,
-    personalInfo.phone,
-    personalInfo.location,
-    personalInfo.website,
-    personalInfo.linkedin,
-  ].filter((v) => v && v.trim().length > 0);
+  const items: ReactNode[] = [];
 
-  if (parts.length === 0) return null;
-  return <span>{parts.join(separator)}</span>;
+  if (personalInfo.email?.trim()) items.push(personalInfo.email.trim());
+  if (personalInfo.phone?.trim()) items.push(personalInfo.phone.trim());
+  if (personalInfo.location?.trim()) items.push(personalInfo.location.trim());
+  if (personalInfo.website?.trim()) {
+    items.push(
+      <a
+        key="website"
+        href={normalizeExternalUrl(personalInfo.website)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline decoration-current/40 underline-offset-2"
+      >
+        {getProfileLinkLabel(personalInfo.website, 'Portfolio')}
+      </a>
+    );
+  }
+  if (personalInfo.linkedin?.trim()) {
+    items.push(
+      <a
+        key="linkedin"
+        href={normalizeExternalUrl(personalInfo.linkedin)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline decoration-current/40 underline-offset-2"
+      >
+        {getProfileLinkLabel(personalInfo.linkedin, 'LinkedIn')}
+      </a>
+    );
+  }
+
+  if (items.length === 0) return null;
+  return (
+    <span>
+      {items.map((item, idx) => (
+        <span key={idx}>
+          {idx > 0 ? separator : null}
+          {item}
+        </span>
+      ))}
+    </span>
+  );
 }

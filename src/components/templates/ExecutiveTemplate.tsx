@@ -1,8 +1,10 @@
 import {
   DEFAULT_SECTION_HEADINGS,
   SharedSectionBody,
+  getProfileLinkLabel,
   getTemplateTypographyStyles,
   getVisibleOrderedSections,
+  normalizeExternalUrl,
   type TemplateProps,
 } from './shared/SectionRenderers';
 
@@ -12,13 +14,13 @@ export function ExecutiveTemplate({ data, customization }: TemplateProps) {
   const { headingFont, paddingPx, containerStyle } = getTemplateTypographyStyles(customization);
   const sections = getVisibleOrderedSections(data, customization);
 
-  const contactItems = [
-    personalInfo.email,
-    personalInfo.phone,
-    personalInfo.location,
-    personalInfo.website,
-    personalInfo.linkedin,
-  ].filter(Boolean);
+  const hasContact = Boolean(
+    personalInfo.email ||
+      personalInfo.phone ||
+      personalInfo.location ||
+      personalInfo.website ||
+      personalInfo.linkedin
+  );
 
   return (
     <div style={containerStyle}>
@@ -53,11 +55,31 @@ export function ExecutiveTemplate({ data, customization }: TemplateProps) {
           )}
         </div>
 
-        {contactItems.length > 0 && (
+        {hasContact && (
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/20 pt-2.5 text-[0.88em] text-white/90">
-            {contactItems.map((item, idx) => (
-              <span key={idx}>{item}</span>
-            ))}
+            {personalInfo.email && <span>{personalInfo.email}</span>}
+            {personalInfo.phone && <span>{personalInfo.phone}</span>}
+            {personalInfo.location && <span>{personalInfo.location}</span>}
+            {personalInfo.website && (
+              <a
+                href={normalizeExternalUrl(personalInfo.website)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-white/50 underline-offset-2"
+              >
+                {getProfileLinkLabel(personalInfo.website, 'Portfolio')}
+              </a>
+            )}
+            {personalInfo.linkedin && (
+              <a
+                href={normalizeExternalUrl(personalInfo.linkedin)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-white/50 underline-offset-2"
+              >
+                {getProfileLinkLabel(personalInfo.linkedin, 'LinkedIn')}
+              </a>
+            )}
           </div>
         )}
       </header>

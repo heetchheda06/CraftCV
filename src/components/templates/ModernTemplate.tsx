@@ -2,8 +2,10 @@ import { Mail, MapPin, Phone, Globe, Link2 } from 'lucide-react';
 import {
   DEFAULT_SECTION_HEADINGS,
   SharedSectionBody,
+  getProfileLinkLabel,
   getTemplateTypographyStyles,
   getVisibleOrderedSections,
+  normalizeExternalUrl,
   type TemplateProps,
 } from './shared/SectionRenderers';
 
@@ -52,16 +54,26 @@ export function ModernTemplate({ data, customization }: TemplateProps) {
                 </span>
               )}
               {personalInfo.website && (
-                <span className="inline-flex items-center gap-1">
+                <a
+                  href={normalizeExternalUrl(personalInfo.website)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 underline decoration-current/35 underline-offset-2"
+                >
                   <Globe className="h-3 w-3" style={{ color: accentColor }} />
-                  {personalInfo.website}
-                </span>
+                  {getProfileLinkLabel(personalInfo.website, 'Portfolio')}
+                </a>
               )}
               {personalInfo.linkedin && (
-                <span className="inline-flex items-center gap-1">
+                <a
+                  href={normalizeExternalUrl(personalInfo.linkedin)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 underline decoration-current/35 underline-offset-2"
+                >
                   <Link2 className="h-3 w-3" style={{ color: accentColor }} />
-                  {personalInfo.linkedin}
-                </span>
+                  {getProfileLinkLabel(personalInfo.linkedin, 'LinkedIn')}
+                </a>
               )}
             </div>
           </div>

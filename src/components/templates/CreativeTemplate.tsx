@@ -3,8 +3,10 @@ import type { OrderableSectionKey } from '../../types/resume';
 import {
   DEFAULT_SECTION_HEADINGS,
   SharedSectionBody,
+  getProfileLinkLabel,
   getTemplateTypographyStyles,
   getVisibleOrderedSections,
+  normalizeExternalUrl,
   type TemplateProps,
 } from './shared/SectionRenderers';
 
@@ -75,15 +77,29 @@ export function CreativeTemplate({ data, customization }: TemplateProps) {
             </div>
           )}
           {personalInfo.website && (
-            <div className="flex items-start gap-1.5 break-all">
+            <div className="flex items-start gap-1.5">
               <Globe className="mt-0.5 h-3 w-3 shrink-0" style={{ color: accentColor }} />
-              <span>{personalInfo.website}</span>
+              <a
+                href={normalizeExternalUrl(personalInfo.website)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-current/35 underline-offset-2"
+              >
+                {getProfileLinkLabel(personalInfo.website, 'Portfolio')}
+              </a>
             </div>
           )}
           {personalInfo.linkedin && (
-            <div className="flex items-start gap-1.5 break-all">
+            <div className="flex items-start gap-1.5">
               <Link2 className="mt-0.5 h-3 w-3 shrink-0" style={{ color: accentColor }} />
-              <span>{personalInfo.linkedin}</span>
+              <a
+                href={normalizeExternalUrl(personalInfo.linkedin)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-current/35 underline-offset-2"
+              >
+                {getProfileLinkLabel(personalInfo.linkedin, 'LinkedIn')}
+              </a>
             </div>
           )}
         </div>
