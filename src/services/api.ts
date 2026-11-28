@@ -94,6 +94,12 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  googleAuth: (idToken: string) =>
+    apiRequest<AuthResponse>('/api/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ idToken }),
+    }),
+
   me: (token: string) => apiRequest<{ user: AuthUser }>('/api/auth/me', {}, token),
 
   listResumes: (token: string) =>

@@ -3,7 +3,9 @@ import mongoose, { type Document, Schema } from 'mongoose';
 export interface UserDoc extends Document {
   name: string;
   email: string;
-  passwordHash: string;
+  passwordHash?: string;
+  authProvider: 'local' | 'google';
+  googleUid?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -19,7 +21,9 @@ const userSchema = new Schema<UserDoc>(
       trim: true,
       index: true,
     },
-    passwordHash: { type: String, required: true },
+    passwordHash: { type: String, required: false },
+    authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
+    googleUid: { type: String, required: false },
   },
   { timestamps: true }
 );
