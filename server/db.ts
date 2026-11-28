@@ -18,7 +18,7 @@ export async function connectToDatabase(): Promise<boolean> {
   }
 
   try {
-    await mongoose.connect(uri);
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
     isConnected = true;
     lastDbError = null;
     console.log('[FolioCV Server] Connected to MongoDB Atlas');
