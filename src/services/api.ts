@@ -55,19 +55,25 @@ async function apiRequest<T>(
 
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   const text = await res.text();
-  let json: Record<string, unknown> = {};
+  let json: Record<string, unknown> | null = null;
   try {
     json = text ? (JSON.parse(text) as Record<string, unknown>) : {};
   } catch {
-    json = {};
+    json = null;
   }
 
   if (!res.ok) {
     const message =
-      (typeof json.message === 'string' && json.message) ||
-      (typeof json.error === 'string' && json.error) ||
+      (json && typeof json.message === 'string' && json.message) ||
+      (json && typeof json.error === 'string' && json.error) ||
       `Request failed (${res.status})`;
     throw new Error(message);
+  }
+
+  if (!json) {
+    throw new Error(
+      'Received an unexpected response from the server. Please refresh the page and try again.'
+    );
   }
 
   return json as T;

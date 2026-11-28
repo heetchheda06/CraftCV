@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { connectToDatabase, isDatabaseReady } from './db.js';
+import { connectToDatabase, getLastDatabaseError, isDatabaseReady } from './db.js';
 import authRoutes from './routes/auth.js';
 import resumeRoutes from './routes/resumes.js';
 import aiRoutes from './routes/ai.js';
@@ -24,12 +24,16 @@ app.get('/', (_req, res) => {
   res.json({ service: 'FolioCV API', status: 'running', health: '/api/health' });
 });
 
-app.get('/api/health', (_req, res) => {
+app.get('/api/health', async (_req, res) => {
+  if (!isDatabaseReady()) {
+    await connectToDatabase();
+  }
   const aiKey = process.env.AI_API_KEY?.trim();
   const aiConfigured = Boolean(aiKey && aiKey !== 'your-ai-api-key-here');
   res.json({
     ok: true,
     databaseConnected: isDatabaseReady(),
+    databaseError: isDatabaseReady() ? null : getLastDatabaseError(),
     aiConfigured,
     aiProvider: process.env.AI_PROVIDER?.trim() || (aiKey?.startsWith('sk-') ? 'openai' : 'gemini'),
   });

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Cloud, Info, Loader2, Lock, Mail, User, X } from 'lucide-react';
+import { Cloud, Eye, EyeOff, Info, Loader2, Lock, Mail, User, X } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useResumeStore } from '../../store/useResumeStore';
@@ -16,6 +16,7 @@ export function AuthModal() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,15 +32,20 @@ export function AuthModal() {
           ? await api.register({ name: name.trim(), email: email.trim(), password })
           : await api.login({ email: email.trim(), password });
 
+      if (!authRes?.token || !authRes?.user) {
+        throw new Error('Unexpected response from server. Please refresh the page and try again.');
+      }
+
       // Sync local drafts into MongoDB Atlas and load all saved cloud resumes
       const syncRes = await api.syncResumes(authRes.token, resumes);
-      if (syncRes.resumes.length > 0) {
+      if (Array.isArray(syncRes?.resumes) && syncRes.resumes.length > 0) {
         replaceAllResumes(syncRes.resumes);
       }
       setSession(authRes.token, authRes.user);
       setName('');
       setEmail('');
       setPassword('');
+      setShowPassword(false);
     } catch (err) {
       setError((err as Error).message || 'Authentication failed');
     } finally {
@@ -172,14 +178,22 @@ export function AuthModal() {
               <div className="relative">
                 <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className={inputClass}
+                  className={`${inputClass} pr-10`}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
             </div>
 
