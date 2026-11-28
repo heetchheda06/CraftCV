@@ -16,6 +16,114 @@ interface PreviewPaneProps {
   onOpenCustomize: () => void;
 }
 
+interface PageSlice {
+  top: number;
+  height: number;
+}
+
+const SHEET_TOP_PAD_PX = 36;
+const SHEET_BOTTOM_PAD_PX = 36;
+
+/**
+ * Computes clean, non-splitting page slices so section headings never sit
+ * orphaned at the bottom of a page and entry blocks aren't sliced mid-text.
+ */
+function computeSmartPageSlices(
+  container: HTMLElement,
+  pageHeight: number
+): PageSlice[] {
+  const totalHeight = container.scrollHeight;
+  if (totalHeight <= pageHeight) {
+    return [{ top: 0, height: totalHeight }];
+  }
+
+  const rootRect = container.getBoundingClientRect();
+  const units: Array<{ top: number; bottom: number }> = [];
+
+  // Pair every section heading with its first content item so headings never orphan
+  const sections = container.querySelectorAll('section');
+  const handledHeadings = new Set<Element>();
+
+  sections.forEach((sec) => {
+    const heading = sec.querySelector('.resume-section-heading');
+    if (heading) {
+      handledHeadings.add(heading);
+      const headingRect = heading.getBoundingClientRect();
+      const firstContent =
+        sec.querySelector('.resume-entry-block') ??
+        sec.querySelector('li') ??
+        sec.querySelector('p');
+      const bottomRect = firstContent ? firstContent.getBoundingClientRect() : headingRect;
+      units.push({
+        top: Math.max(0, headingRect.top - rootRect.top),
+        bottom: Math.max(0, Math.max(headingRect.bottom, bottomRect.bottom) - rootRect.top),
+      });
+    }
+  });
+
+  // Add individual entry blocks and standalone list items / paragraphs for clean breaks
+  const atomicNodes = container.querySelectorAll(
+    'header, .resume-entry-block, section li, section p'
+  );
+  atomicNodes.forEach((node) => {
+    if (handledHeadings.has(node)) return;
+    // Skip paragraphs/items already enclosed by a .resume-entry-block
+    if (
+      (node.tagName === 'P' || node.tagName === 'LI') &&
+      node.closest('.resume-entry-block')
+    ) {
+      return;
+    }
+    const rect = node.getBoundingClientRect();
+    if (rect.height <= 0) return;
+    units.push({
+      top: Math.max(0, rect.top - rootRect.top),
+      bottom: Math.max(0, rect.bottom - rootRect.top),
+    });
+  });
+
+  units.sort((a, b) => a.top - b.top || a.bottom - b.bottom);
+
+  const slices: PageSlice[] = [];
+  let sliceStart = 0;
+  let maxSliceBottom = pageHeight - SHEET_BOTTOM_PAD_PX;
+  const subsequentUsableHeight = pageHeight - SHEET_TOP_PAD_PX - SHEET_BOTTOM_PAD_PX;
+
+  for (const unit of units) {
+    // Only consider breaking before units that start below the current page start
+    if (unit.top <= sliceStart + 28) continue;
+
+    if (unit.bottom > maxSliceBottom) {
+      const breakY = Math.max(sliceStart + 1, Math.floor(unit.top) - 2);
+      slices.push({
+        top: sliceStart,
+        height: breakY - sliceStart,
+      });
+      sliceStart = breakY;
+      maxSliceBottom = sliceStart + subsequentUsableHeight;
+    }
+  }
+
+  // Fallback guard if remaining content still exceeds one page without unit breaks
+  while (totalHeight - sliceStart > (slices.length === 0 ? pageHeight : pageHeight - SHEET_TOP_PAD_PX)) {
+    const capacity = slices.length === 0 ? pageHeight - SHEET_BOTTOM_PAD_PX : subsequentUsableHeight;
+    slices.push({
+      top: sliceStart,
+      height: capacity,
+    });
+    sliceStart += capacity;
+  }
+
+  if (sliceStart < totalHeight || slices.length === 0) {
+    slices.push({
+      top: sliceStart,
+      height: Math.max(1, totalHeight - sliceStart),
+    });
+  }
+
+  return slices;
+}
+
 export function PreviewPane({
   printRef,
   onOpenTemplates,
@@ -31,7 +139,9 @@ export function PreviewPane({
 
   const [autoFitScale, setAutoFitScale] = useState(0.68);
   const [zoomMode, setZoomMode] = useState<'fit' | number>('fit');
-  const [pageCount, setPageCount] = useState(1);
+  const [pageSlices, setPageSlices] = useState<PageSlice[]>([
+    { top: 0, height: pageDims.heightPx },
+  ]);
 
   // Measure container width for Fit-to-Width scale
   useEffect(() => {
@@ -50,15 +160,13 @@ export function PreviewPane({
     return () => observer.disconnect();
   }, [pageDims.widthPx]);
 
-  // Measure natural document height to compute page count
+  // Compute smart page slices so headings & entries never split awkwardly
   useLayoutEffect(() => {
     const el = measureRef.current;
     if (!el) return;
 
     const measure = () => {
-      const height = el.scrollHeight;
-      const pages = Math.max(1, Math.ceil((height - 8) / pageDims.heightPx));
-      setPageCount(pages);
+      setPageSlices(computeSmartPageSlices(el, pageDims.heightPx));
     };
 
     measure();
@@ -67,6 +175,7 @@ export function PreviewPane({
     return () => observer.disconnect();
   }, [data, customization, mode, pageDims.heightPx, pageDims.widthPx]);
 
+  const pageCount = pageSlices.length;
   const effectiveScale = zoomMode === 'fit' ? autoFitScale : zoomMode;
   const zoomPercent = Math.round(effectiveScale * 100);
 
@@ -162,40 +271,55 @@ export function PreviewPane({
         className="custom-scrollbar flex-1 overflow-auto p-6"
       >
         <div className="mx-auto flex flex-col items-center gap-6">
-          {Array.from({ length: pageCount }).map((_, pageIdx) => (
-            <div key={pageIdx} className="flex flex-col items-center gap-1.5">
-              {/* Scaled paper sheet wrapper */}
-              <div
-                className="overflow-hidden rounded-sm bg-white shadow-lg ring-1 ring-slate-900/10"
-                style={{
-                  width: `${pageDims.widthPx * effectiveScale}px`,
-                  height: `${pageDims.heightPx * effectiveScale}px`,
-                }}
-              >
+          {pageSlices.map((slice, pageIdx) => {
+            const topInset = pageIdx === 0 ? 0 : SHEET_TOP_PAD_PX;
+            const maxVisibleHeight = Math.max(
+              1,
+              Math.min(slice.height, pageDims.heightPx - topInset - (pageIdx === pageCount - 1 ? 0 : SHEET_BOTTOM_PAD_PX))
+            );
+            return (
+              <div key={pageIdx} className="flex flex-col items-center gap-1.5">
+                {/* Scaled paper sheet wrapper */}
                 <div
-                  className="origin-top-left bg-white text-slate-900"
+                  className="overflow-hidden rounded-sm bg-white shadow-lg ring-1 ring-slate-900/10"
                   style={{
-                    width: `${pageDims.widthPx}px`,
-                    height: `${pageDims.heightPx}px`,
-                    transform: `scale(${effectiveScale})`,
-                    overflow: 'hidden',
+                    width: `${pageDims.widthPx * effectiveScale}px`,
+                    height: `${pageDims.heightPx * effectiveScale}px`,
                   }}
                 >
                   <div
+                    className="origin-top-left bg-white text-slate-900"
                     style={{
-                      transform: `translateY(-${pageIdx * pageDims.heightPx}px)`,
-                      minHeight: `${pageDims.heightPx}px`,
+                      width: `${pageDims.widthPx}px`,
+                      height: `${pageDims.heightPx}px`,
+                      transform: `scale(${effectiveScale})`,
+                      paddingTop: `${topInset}px`,
+                      boxSizing: 'border-box',
+                      overflow: 'hidden',
                     }}
                   >
-                    <TemplateRenderer data={data} customization={customization} mode={mode} />
+                    <div
+                      style={{
+                        height: `${maxVisibleHeight}px`,
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <div
+                        style={{
+                          transform: `translateY(-${slice.top}px)`,
+                        }}
+                      >
+                        <TemplateRenderer data={data} customization={customization} mode={mode} />
+                      </div>
+                    </div>
                   </div>
                 </div>
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Page {pageIdx + 1} of {pageCount}
+                </span>
               </div>
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Page {pageIdx + 1} of {pageCount}
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

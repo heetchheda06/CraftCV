@@ -80,18 +80,17 @@ export function ModernTemplate({ data, customization }: TemplateProps) {
           {sections.map((secKey) => (
             <section key={secKey}>
               {secKey !== 'customSections' && (
-                <div className="resume-section-heading mb-2 flex items-center gap-2">
+                <h2
+                  className="resume-section-heading relative mb-2 pl-3 text-[0.98em] font-bold uppercase tracking-wider text-slate-900"
+                  style={{ fontFamily: headingFont }}
+                >
                   <span
-                    className="h-3.5 w-1 rounded-full"
+                    aria-hidden="true"
+                    className="absolute left-0 top-[0.18em] h-[0.95em] w-1 rounded-full"
                     style={{ backgroundColor: accentColor }}
                   />
-                  <h2
-                    className="text-[0.98em] font-bold uppercase tracking-wider text-slate-900"
-                    style={{ fontFamily: headingFont }}
-                  >
-                    {DEFAULT_SECTION_HEADINGS[secKey]}
-                  </h2>
-                </div>
+                  {DEFAULT_SECTION_HEADINGS[secKey]}
+                </h2>
               )}
               <SharedSectionBody
                 sectionKey={secKey}
