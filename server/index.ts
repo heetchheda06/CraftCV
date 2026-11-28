@@ -9,8 +9,20 @@ import aiRoutes from './routes/ai.js';
 const app = express();
 const port = Number(process.env.PORT) || 5000;
 
-const allowedOrigins = process.env.ALLOWED_ORIGIN
+const defaultCorsOrigins = [
+  'https://craftcv.web.app',
+  'https://craftcv.firebaseapp.com',
+  'https://foliocv-6aabf.web.app',
+  'https://foliocv-6aabf.firebaseapp.com',
+  'http://localhost:5173',
+];
+
+const envOrigins = process.env.ALLOWED_ORIGIN
   ? process.env.ALLOWED_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean)
+  : null;
+
+const allowedOrigins = envOrigins
+  ? Array.from(new Set([...defaultCorsOrigins, ...envOrigins]))
   : null;
 
 app.use(

@@ -18,4 +18,4 @@ services:
       - key: AI_API_KEY
         sync: false
       - key: ALLOWED_ORIGIN
-        value: https://foliocv-6aabf.web.app,https://foliocv-6aabf.firebaseapp.com
+        value: https://craftcv.web.app,https://craftcv.firebaseapp.com,https://foliocv-6aabf.web.app,https://foliocv-6aabf.firebaseapp.com

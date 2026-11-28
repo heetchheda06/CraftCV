@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "craftcv",
     "public": "dist",
     "ignore": [
       "firebase.json",
