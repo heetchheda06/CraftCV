@@ -66,8 +66,8 @@ export const STEP_METADATA: Record<SectionKey, StepConfig> = {
   certifications: {
     key: 'certifications',
     label: 'Certifications & Licenses',
-    shortLabel: 'Licenses',
-    description: 'Active professional licenses, board admissions, safety cards, and credentials.',
+    shortLabel: 'Certifications',
+    description: 'Certificates, courses, professional licenses, board admissions, and credentials you achieved.',
   },
   awards: {
     key: 'awards',

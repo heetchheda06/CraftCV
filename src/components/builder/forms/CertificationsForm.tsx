@@ -46,7 +46,7 @@ export function CertificationsForm() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <span className="text-xs text-slate-500 dark:text-slate-400">
-          Professional licenses, board admissions, safety cards &amp; certificates
+          Add all certificates, courses, licenses &amp; credentials you achieved
         </span>
         <button
           type="button"
@@ -54,7 +54,7 @@ export function CertificationsForm() {
           className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700"
         >
           <Plus className="h-3.5 w-3.5" />
-          Add License / Cert
+          Add Certification
         </button>
       </div>
 
@@ -62,11 +62,19 @@ export function CertificationsForm() {
         <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center dark:border-slate-700 dark:bg-slate-900/40">
           <Award className="mx-auto h-8 w-8 text-slate-400" />
           <p className="mt-2 text-sm font-medium text-slate-700 dark:text-slate-200">
-            No certifications or licenses added
+            No certifications added yet
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {preset.placeholders.certificationExample}
           </p>
+          <button
+            type="button"
+            onClick={addItem}
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-800 dark:text-indigo-300"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add your first certificate
+          </button>
         </div>
       ) : (
         <div className="space-y-3">

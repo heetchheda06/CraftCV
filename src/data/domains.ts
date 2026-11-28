@@ -387,6 +387,7 @@ export const DOMAIN_PRESETS: DomainPreset[] = [
       'projects',
       'skills',
       'education',
+      'certifications',
       'awards',
       'languages',
     ],
