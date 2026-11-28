@@ -276,8 +276,20 @@ export function SharedSectionBody({
                 )}
               </div>
               {proj.link && (
-                <p className="text-[0.88em]" style={{ color: variant === 'ats' ? '#334155' : accentColor }}>
-                  {proj.link}
+                <p className="text-[0.88em]">
+                  <a
+                    href={
+                      /^https?:\/\//i.test(proj.link.trim())
+                        ? proj.link.trim()
+                        : `https://${proj.link.trim()}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium underline decoration-current/40 underline-offset-2"
+                    style={{ color: variant === 'ats' ? '#334155' : accentColor }}
+                  >
+                    Project Link
+                  </a>
                 </p>
               )}
               {proj.description && <p className="mt-0.5 text-slate-700">{proj.description}</p>}

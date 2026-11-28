@@ -122,9 +122,12 @@ export function ProjectsForm() {
                       type="text"
                       value={item.link}
                       onChange={(e) => updateItem(item.id, { link: e.target.value })}
-                      placeholder="e.g., portfolio.com/case-study"
+                      placeholder="e.g., https://github.com/username/project"
                       className={inputClass}
                     />
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      Shown cleanly as a clickable “Project Link” on your resume and exported PDF.
+                    </p>
                   </div>
                   <div className="sm:col-span-2">
                     <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
