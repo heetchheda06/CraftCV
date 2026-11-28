@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import { isDatabaseReady } from '../db.js';
+import { connectToDatabase, isDatabaseReady } from '../db.js';
 
 export interface AuthRequest extends Request {
   userId?: string;
@@ -10,12 +10,19 @@ export function getJwtSecret(): string {
   return process.env.JWT_SECRET?.trim() || 'foliocv-dev-secret-change-in-production';
 }
 
-export function requireDatabase(_req: Request, res: Response, next: NextFunction): void {
+export async function requireDatabase(
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  if (!isDatabaseReady()) {
+    await connectToDatabase();
+  }
   if (!isDatabaseReady()) {
     res.status(503).json({
       error: 'Database not configured',
       message:
-        'MongoDB Atlas is not connected. Add your MONGODB_URI to the .env file and restart the server.',
+        'MongoDB Atlas is not connected. Verify MONGODB_URI and ensure 0.0.0.0/0 is allowed in MongoDB Atlas Network Access.',
     });
     return;
   }
