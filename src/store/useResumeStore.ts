@@ -47,6 +47,8 @@ interface ResumeStoreState {
   darkMode: boolean;
   activeStep: SectionKey;
   lastSavedAt: string | null;
+  highlightMatchedKeywords: boolean;
+  atsPageCount: number;
 
   // Multi-resume collection
   resumes: ResumeDocument[];
@@ -56,6 +58,8 @@ interface ResumeStoreState {
   setView: (view: AppView) => void;
   toggleDarkMode: () => void;
   setActiveStep: (step: SectionKey) => void;
+  toggleHighlightKeywords: () => void;
+  setAtsPageCount: (pages: number) => void;
 
   // Actions: Multi-resume management
   selectResume: (id: string) => void;
@@ -84,6 +88,21 @@ interface ResumeStoreState {
   setTemplateId: (templateId: TemplateId) => void;
   reorderSections: (newOrder: OrderableSectionKey[]) => void;
   toggleSectionVisibility: (section: OrderableSectionKey) => void;
+  setJobDescription: (jobDescription: string) => void;
+  applyAtsSafeMode: () => void;
+}
+
+if (typeof window !== 'undefined') {
+  try {
+    if (!window.localStorage.getItem('craftcv:resumes')) {
+      const legacy = window.localStorage.getItem('foliocv-storage-v1');
+      if (legacy) {
+        window.localStorage.setItem('craftcv:resumes', legacy);
+      }
+    }
+  } catch {
+    // Ignore storage access errors
+  }
 }
 
 const initialDoc = createInitialDocument();
@@ -95,6 +114,8 @@ export const useResumeStore = create<ResumeStoreState>()(
       darkMode: false,
       activeStep: 'personalInfo',
       lastSavedAt: initialDoc.updatedAt,
+      highlightMatchedKeywords: false,
+      atsPageCount: 1,
       resumes: [initialDoc],
       activeResumeId: initialDoc.id,
 
@@ -103,6 +124,11 @@ export const useResumeStore = create<ResumeStoreState>()(
       toggleDarkMode: () => set((state) => ({ darkMode: !state.darkMode })),
 
       setActiveStep: (activeStep) => set({ activeStep }),
+
+      toggleHighlightKeywords: () =>
+        set((state) => ({ highlightMatchedKeywords: !state.highlightMatchedKeywords })),
+
+      setAtsPageCount: (atsPageCount) => set({ atsPageCount }),
 
       selectResume: (id) =>
         set((state) => {
@@ -408,9 +434,42 @@ export const useResumeStore = create<ResumeStoreState>()(
           : [...hidden, section];
         get().updateCustomization({ hiddenSections: nextHidden });
       },
+
+      setJobDescription: (jobDescription) => {
+        const now = new Date().toISOString();
+        set((state) => ({
+          resumes: state.resumes.map((r) =>
+            r.id === state.activeResumeId
+              ? { ...r, jobDescription, updatedAt: now }
+              : r
+          ),
+          lastSavedAt: now,
+        }));
+      },
+
+      applyAtsSafeMode: () => {
+        const active = get().resumes.find((r) => r.id === get().activeResumeId);
+        if (!active) return;
+        const coreSections = new Set<OrderableSectionKey>([
+          'summary',
+          'experience',
+          'education',
+          'skills',
+        ]);
+        const nextHidden = active.customization.hiddenSections.filter(
+          (s) => !coreSections.has(s)
+        );
+        get().updateCustomization({
+          templateId: 'ats-plain',
+          fontPairing: 'inter-inter',
+          dateFormat: 'MM/YYYY',
+          showPhoto: false,
+          hiddenSections: nextHidden,
+        });
+      },
     }),
     {
-      name: 'foliocv-storage-v1',
+      name: 'craftcv:resumes',
       partialize: (state) => ({
         view: state.view,
         activeStep: state.activeStep,

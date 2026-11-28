@@ -1,0 +1,41 @@
+{
+  "domain": "government",
+  "skills": [
+    "policy analysis",
+    "grant administration",
+    "public budgeting",
+    "fiscal impact analysis",
+    "regulatory compliance",
+    "legislative briefing",
+    "stakeholder engagement",
+    "public consultation",
+    "program evaluation",
+    "urban planning",
+    "arcgis",
+    "gis",
+    "statutory compliance",
+    "interagency coordination",
+    "procurement",
+    "audit compliance",
+    "community outreach"
+  ],
+  "credentials": [
+    "mpp",
+    "mpa",
+    "certified public manager",
+    "cpm",
+    "security clearance"
+  ],
+  "recommendedSections": [
+    {
+      "key": "certifications",
+      "label": "Certifications & Licenses",
+      "reason": "Public-sector credentials, clearances, or CPM certificates support eligibility screening."
+    },
+    {
+      "key": "publications",
+      "label": "Publications & Research",
+      "reason": "Policy briefs, municipal reports, and legislative memos demonstrate domain authority."
+    }
+  ]
+}

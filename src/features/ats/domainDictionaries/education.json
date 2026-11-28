@@ -1,0 +1,62 @@
+{
+  "domain": "education",
+  "skills": [
+    "curriculum design",
+    "lesson planning",
+    "differentiated instruction",
+    "classroom management",
+    "student assessment",
+    "formative assessment",
+    "iep",
+    "special education",
+    "academic advising",
+    "grant writing",
+    "peer review",
+    "syllabus design",
+    "learning management systems",
+    "canvas",
+    "blackboard",
+    "google classroom",
+    "pedagogy",
+    "mentorship",
+    "thesis supervision",
+    "educational technology",
+    "literacy instruction",
+    "stem education",
+    "student engagement",
+    "rubric design",
+    "research methodology",
+    "qualitative research",
+    "quantitative research"
+  ],
+  "credentials": [
+    "ph.d.",
+    "phd",
+    "ed.d.",
+    "m.ed.",
+    "teaching credential",
+    "teaching license",
+    "tesol",
+    "tefl",
+    "celta",
+    "national board certification",
+    "state teaching certificate"
+  ],
+  "recommendedSections": [
+    {
+      "key": "publications",
+      "label": "Publications & Research",
+      "reason": "Academic search committees look for peer-reviewed articles, monographs, and conference talks."
+    },
+    {
+      "key": "certifications",
+      "label": "Certifications & Licenses",
+      "reason": "State teaching credentials and endorsements are mandatory screening criteria in K-12 hiring."
+    },
+    {
+      "key": "references",
+      "label": "References",
+      "reason": "Academic and teaching applications routinely require named faculty or principal references."
+    }
+  ]
+}

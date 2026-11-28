@@ -1,0 +1,62 @@
+{
+  "domain": "business",
+  "skills": [
+    "financial modeling",
+    "forecasting",
+    "p&l management",
+    "budgeting",
+    "revenue operations",
+    "go-to-market",
+    "demand generation",
+    "customer retention",
+    "account management",
+    "b2b sales",
+    "crm",
+    "salesforce",
+    "hubspot",
+    "tableau",
+    "power bi",
+    "talent acquisition",
+    "employee relations",
+    "performance management",
+    "onboarding",
+    "compensation analysis",
+    "market research",
+    "brand positioning",
+    "seo",
+    "paid media",
+    "kpi reporting",
+    "negotiation",
+    "strategic planning",
+    "risk management",
+    "supply chain",
+    "sap",
+    "quickbooks"
+  ],
+  "credentials": [
+    "mba",
+    "cpa",
+    "cfa",
+    "shrm-cp",
+    "shrm-scp",
+    "phr",
+    "sphr",
+    "pmp",
+    "google analytics",
+    "hubspot certified",
+    "series 7",
+    "series 63"
+  ],
+  "recommendedSections": [
+    {
+      "key": "certifications",
+      "label": "Certifications & Licenses",
+      "reason": "Credentials like CPA, CFA, SHRM-CP, or PMP are top ATS keywords in business and HR."
+    },
+    {
+      "key": "awards",
+      "label": "Achievements & Awards",
+      "reason": "President's Club, quota awards, or leadership honors validate commercial impact."
+    }
+  ]
+}

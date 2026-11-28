@@ -1,0 +1,46 @@
+{
+  "domain": "technology",
+  "skills": [
+    "typescript",
+    "javascript",
+    "python",
+    "react",
+    "node.js",
+    "sql",
+    "postgresql",
+    "mongodb",
+    "aws",
+    "docker",
+    "kubernetes",
+    "ci/cd",
+    "rest api",
+    "graphql",
+    "git",
+    "automated testing",
+    "system design",
+    "cloud infrastructure",
+    "cybersecurity",
+    "accessibility",
+    "wcag",
+    "agile"
+  ],
+  "credentials": [
+    "aws certified",
+    "comptia security+",
+    "comptia network+",
+    "cka",
+    "cissp"
+  ],
+  "recommendedSections": [
+    {
+      "key": "projects",
+      "label": "Projects & Portfolios",
+      "reason": "Selected builds and technical initiatives highlight applied architecture and execution."
+    },
+    {
+      "key": "certifications",
+      "label": "Certifications & Licenses",
+      "reason": "Cloud and security certifications help pass automated recruiter filters."
+    }
+  ]
+}

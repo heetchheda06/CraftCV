@@ -1,4 +1,64 @@
-import type { CSSProperties, ComponentType, ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  type CSSProperties,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
+
+const HighlightKeywordsContext = createContext<string[]>([]);
+
+export function HighlightKeywordsProvider({
+  terms,
+  children,
+}: {
+  terms: string[];
+  children: ReactNode;
+}) {
+  return (
+    <HighlightKeywordsContext.Provider value={terms}>
+      {children}
+    </HighlightKeywordsContext.Provider>
+  );
+}
+
+function HighlightText({ text }: { text: string }) {
+  const terms = useContext(HighlightKeywordsContext);
+  if (!terms || terms.length === 0 || !text) {
+    return <>{text}</>;
+  }
+
+  const escaped = terms
+    .filter((t) => t.trim().length >= 2)
+    .sort((a, b) => b.length - a.length)
+    .slice(0, 30)
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+
+  if (escaped.length === 0) return <>{text}</>;
+
+  const regex = new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi');
+  const parts = text.split(regex);
+  if (parts.length <= 1) return <>{text}</>;
+
+  const lowerSet = new Set(terms.map((t) => t.toLowerCase()));
+
+  return (
+    <>
+      {parts.map((part, idx) =>
+        lowerSet.has(part.toLowerCase()) ? (
+          <mark
+            key={idx}
+            className="rounded bg-teal-100 px-0.5 text-slate-900 print:bg-transparent"
+          >
+            {part}
+          </mark>
+        ) : (
+          <span key={idx}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
 import {
   FONT_PAIRINGS,
   FONT_SIZE_SCALES,
@@ -147,7 +207,11 @@ export function SharedSectionBody({
 
   switch (sectionKey) {
     case 'summary':
-      return <p className="whitespace-pre-line text-slate-700">{data.summary}</p>;
+      return (
+        <p className="whitespace-pre-line text-slate-700">
+          <HighlightText text={data.summary} />
+        </p>
+      );
 
     case 'experience':
       return (
@@ -176,7 +240,7 @@ export function SharedSectionBody({
                       .filter((b) => b.trim())
                       .map((bullet, idx) => (
                         <li key={idx} className="pl-0.5">
-                          {bullet}
+                          <HighlightText text={bullet} />
                         </li>
                       ))}
                   </ul>
@@ -239,7 +303,7 @@ export function SharedSectionBody({
                         border: `1px solid ${accentColor}33`,
                       }}
                     >
-                      {item}
+                      <HighlightText text={item} />
                     </span>
                   ))}
                 </div>
@@ -253,7 +317,11 @@ export function SharedSectionBody({
           {data.skills.map((grp) => (
             <p key={grp.id} className="resume-entry-block text-slate-700">
               {grp.category && <strong className="font-semibold text-slate-900">{grp.category}: </strong>}
-              <span>{grp.items.filter(Boolean).join(variant === 'ats' ? ', ' : ' · ')}</span>
+              <span>
+                <HighlightText
+                  text={grp.items.filter(Boolean).join(variant === 'ats' ? ', ' : ' · ')}
+                />
+              </span>
             </p>
           ))}
         </div>

@@ -122,17 +122,43 @@ npm run preview
 - `GET /api/resumes`, `PUT /api/resumes/:clientId`, `POST /api/resumes/sync`, `DELETE /api/resumes/:clientId`: Cloud persistence so users can sign in anytime to edit saved resumes.
 - `POST /api/ai/analyze`: Server-side proxy to Gemini (`gemini-2.5-flash`) or OpenAI (`gpt-4o-mini`) returning a readiness score, missing section recommendations, 1-click summary rewrite, bullet upgrades, and missing keywords.
 
+### ATS Compatibility Checker & Job Matcher (100% Client-Side)
+
+CraftCV includes a modular, offline-capable ATS engine (`src/features/ats/`) that evaluates resumes locally in the browser without sending data to external servers:
+
+- **Weighted Scoring & Gauge**: Computes an estimated 0–100 ATS score across 7 weighted categories (Contact Info, Section Structure, Keyword Match, Content Quality, Formatting Safety, Length & Density, and Spelling & Consistency) with prioritized Top 5 fixes and `"Fix it"` links that jump directly to the corresponding editor section.
+- **Cross-Domain Job Description Matcher**: Client-side NLP tokenizer, stop-word filter, n-gram extractor, and TF-IDF weighting paired with domain dictionaries across Healthcare, Education, Law, Business, Creative, Skilled Trades, Students, Government, Freelance, Technology, and General professions. Highlights matched terms in live preview (never exported) and offers 1-click keyword insertion.
+- **One-Click ATS-Safe Mode & Plain-Text View**: Switches layout, typography, date format (`MM/YYYY`), and photo settings to an ATS-safe single-column configuration (`ats-plain`), flags parser hazards, and previews exact reading-order plain text.
+- **Smart Writing Suggestions**: Detects weak verbs with domain-tailored replacements, flags bullets lacking measurable outcomes, catches first-person pronouns/buzzwords/long sentences, and recommends missing standard sections for the selected profession.
+- **Export Safeguards & ATS Report**: Warns before PDF export if the estimated ATS score is below 60, sets clean PDF metadata (`Full Name - Resume`), and exports a branded one-page **CraftCV ATS Report** PDF.
+- **Local Score History**: Persists per-resume score snapshots in `localStorage` under `craftcv:ats-history`.
+
+Run unit tests with:
+
+```bash
+npm test
+```
+
 ---
 
 ## Data Schema Overview
 
-Every resume or CV stored in CraftCV follows a single unified `ResumeDocument` schema (`src/types/resume.ts` and validated by `src/schemas/resumeSchema.ts`):
+Every resume or CV stored in CraftCV follows a single unified `ResumeDocument` schema (`src/types/resume.ts` and validated by `src/schemas/resumeSchema.ts`), persisted locally under `craftcv:resumes`:
 
 - **`id`, `name`, `domain`, `mode`**: Document identity, chosen profession preset (`DomainId`), and `'resume' | 'cv'` mode.
 - **`data` (`ResumeData`)**: Structured content across `personalInfo`, `summary`, `experience[]`, `education[]`, `skills[]`, `projects[]`, `certifications[]`, `awards[]`, `languages[]`, `volunteering[]`, `publications[]`, `references[]`, `referencesOnRequest`, `hobbies[]`, and `customSections[]`.
 - **`customization` (`ResumeCustomization`)**: Presentation-only settings (`templateId`, `accentColor`, `fontPairing`, `fontSize`, `lineSpacing`, `margins`, `dateFormat`, `pageSize`, `sectionOrder[]`, `hiddenSections[]`, `showPhoto`).
+- **`jobDescription` (optional `string`)**: Target job posting stored alongside the document for live client-side ATS keyword matching.
 
 Because `data` and `customization` are strictly separated, switching templates or domains never loses user content.
+
+---
+
+## How to Add a New ATS Rule
+
+1. Open the relevant category evaluator in `src/features/ats/rules/` (or add a new category file and register it in `src/features/ats/atsEngine.ts`).
+2. Return an `AtsRuleResult` object with `{ id, category, label, status, weight, earnedPoints, message, fixTarget }` (`status` is `'pass' | 'warning' | 'fail'`).
+3. Adjust category weights in `src/features/ats/config.ts` (`ATS_WEIGHTS_CONFIG`) so weights remain balanced across both `weightWithJd` and `weightWithoutJd` modes.
 
 ---
 

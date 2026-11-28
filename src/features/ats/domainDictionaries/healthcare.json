@@ -1,0 +1,66 @@
+{
+  "domain": "healthcare",
+  "skills": [
+    "patient care",
+    "triage",
+    "electronic health records",
+    "ehr",
+    "epic",
+    "cerner",
+    "meditech",
+    "medication administration",
+    "vital signs",
+    "iv therapy",
+    "ventilator management",
+    "wound care",
+    "infection control",
+    "hipaa compliance",
+    "clinical documentation",
+    "care coordination",
+    "patient education",
+    "phlebotomy",
+    "telemetry",
+    "hemodynamic monitoring",
+    "sepsis protocol",
+    "discharge planning",
+    "interdisciplinary collaboration",
+    "pharmacology",
+    "crrt",
+    "critical care",
+    "emergency medicine",
+    "bedside care"
+  ],
+  "credentials": [
+    "rn",
+    "registered nurse",
+    "bsn",
+    "msn",
+    "lpn",
+    "md",
+    "do",
+    "np",
+    "pa-c",
+    "pharmd",
+    "bls",
+    "acls",
+    "pals",
+    "ccrn",
+    "tncc",
+    "nihss",
+    "cna",
+    "state license",
+    "board certified"
+  ],
+  "recommendedSections": [
+    {
+      "key": "certifications",
+      "label": "Certifications & Licenses",
+      "reason": "Healthcare ATS filters screen first for active state licenses, BLS/ACLS, and specialty boards."
+    },
+    {
+      "key": "publications",
+      "label": "Publications & Research",
+      "reason": "Clinical quality initiatives or publications strengthen medical and nursing CVs."
+    }
+  ]
+}

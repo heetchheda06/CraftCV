@@ -1,0 +1,54 @@
+{
+  "domain": "law",
+  "skills": [
+    "contract drafting",
+    "contract negotiation",
+    "legal research",
+    "litigation",
+    "due diligence",
+    "regulatory compliance",
+    "corporate governance",
+    "mergers and acquisitions",
+    "intellectual property",
+    "data privacy",
+    "gdpr",
+    "ccpa",
+    "risk assessment",
+    "westlaw",
+    "lexisnexis",
+    "ediscovery",
+    "brief writing",
+    "mediation",
+    "arbitration",
+    "depositions",
+    "case management",
+    "statutory interpretation",
+    "employment law",
+    "real estate law",
+    "commercial contracts",
+    "policy drafting"
+  ],
+  "credentials": [
+    "j.d.",
+    "juris doctor",
+    "ll.m.",
+    "bar admission",
+    "state bar",
+    "cipp/us",
+    "cipp/e",
+    "notary public",
+    "certified paralegal"
+  ],
+  "recommendedSections": [
+    {
+      "key": "certifications",
+      "label": "Certifications & Licenses",
+      "reason": "Bar admissions, jurisdictions, and privacy certifications (CIPP) are critical legal filters."
+    },
+    {
+      "key": "publications",
+      "label": "Publications & Research",
+      "reason": "Law review notes, legal briefings, and client alerts highlight analytical depth."
+    }
+  ]
+}

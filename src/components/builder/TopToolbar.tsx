@@ -16,6 +16,7 @@ import {
   Pencil,
   Plus,
   Printer,
+  ShieldCheck,
   Sparkles,
   Sun,
   Trash2,
@@ -35,6 +36,8 @@ interface TopToolbarProps {
   onOpenPrintView: () => void;
   onOpenAiAnalyzer: () => void;
   onOpenResumeManager: () => void;
+  onOpenAtsPanel: () => void;
+  atsScore: number;
 }
 
 export function TopToolbar({
@@ -42,6 +45,8 @@ export function TopToolbar({
   onOpenPrintView,
   onOpenAiAnalyzer,
   onOpenResumeManager,
+  onOpenAtsPanel,
+  atsScore,
 }: TopToolbarProps) {
   const activeResume = useActiveResume();
   const resumes = useResumeStore((s) => s.resumes);
@@ -360,6 +365,23 @@ export function TopToolbar({
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Load example</span>
+          </button>
+
+          {/* ATS Score Badge */}
+          <button
+            type="button"
+            onClick={onOpenAtsPanel}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+              atsScore >= 75
+                ? 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-300'
+                : atsScore >= 50
+                  ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
+                  : 'border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300'
+            }`}
+            title="Open CraftCV ATS Checker & Job Matcher"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>ATS {atsScore}</span>
           </button>
 
           {/* AI Resume Coach button */}

@@ -1,0 +1,46 @@
+{
+  "domain": "creative",
+  "skills": [
+    "brand identity",
+    "typography",
+    "editorial design",
+    "art direction",
+    "packaging design",
+    "print production",
+    "visual storytelling",
+    "figma",
+    "adobe indesign",
+    "adobe illustrator",
+    "adobe photoshop",
+    "after effects",
+    "premiere pro",
+    "layout design",
+    "color theory",
+    "copywriting",
+    "creative direction",
+    "photography",
+    "illustration",
+    "motion graphics",
+    "storyboarding",
+    "wireframing",
+    "design systems"
+  ],
+  "credentials": [
+    "adobe certified professional",
+    "bfa",
+    "mfa",
+    "leed green associate"
+  ],
+  "recommendedSections": [
+    {
+      "key": "projects",
+      "label": "Projects & Portfolios",
+      "reason": "Creative roles rely on featured exhibitions, campaigns, and portfolio case studies."
+    },
+    {
+      "key": "awards",
+      "label": "Achievements & Awards",
+      "reason": "Design annual features, juried exhibitions, and creative awards validate craft."
+    }
+  ]
+}

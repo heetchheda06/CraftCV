@@ -1,0 +1,38 @@
+{
+  "domain": "freelance",
+  "skills": [
+    "client discovery",
+    "proposal writing",
+    "consulting",
+    "workshop facilitation",
+    "account management",
+    "project scoping",
+    "contract negotiation",
+    "brand strategy",
+    "esg strategy",
+    "impact reporting",
+    "stakeholder alignment",
+    "client retention",
+    "retainer management",
+    "invoicing",
+    "vendor coordination"
+  ],
+  "credentials": [
+    "certified management consultant",
+    "cmc",
+    "gri certified",
+    "pmp"
+  ],
+  "recommendedSections": [
+    {
+      "key": "projects",
+      "label": "Projects & Portfolios",
+      "reason": "Featured client engagements prove ROI and scope better than generic job titles."
+    },
+    {
+      "key": "references",
+      "label": "References",
+      "reason": "Client testimonials and retainer references establish immediate credibility."
+    }
+  ]
+}

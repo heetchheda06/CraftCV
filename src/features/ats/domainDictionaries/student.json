@@ -1,0 +1,46 @@
+{
+  "domain": "student",
+  "skills": [
+    "research",
+    "data analysis",
+    "microsoft excel",
+    "statistical analysis",
+    "report writing",
+    "public speaking",
+    "teamwork",
+    "event coordination",
+    "project coordination",
+    "literature review",
+    "survey design",
+    "spss",
+    "tableau",
+    "time management",
+    "leadership",
+    "peer tutoring",
+    "presentation"
+  ],
+  "credentials": [
+    "dean's list",
+    "honors",
+    "citi certification",
+    "first aid",
+    "bloomberg market concepts"
+  ],
+  "recommendedSections": [
+    {
+      "key": "education",
+      "label": "Education",
+      "reason": "For students and fresh graduates, degree, GPA, honors, and coursework are primary signals."
+    },
+    {
+      "key": "projects",
+      "label": "Projects & Portfolios",
+      "reason": "Academic capstones, lab projects, and research studies demonstrate hands-on skills."
+    },
+    {
+      "key": "volunteering",
+      "label": "Volunteering & Service",
+      "reason": "Campus clubs, tutoring, and community roles showcase initiative when work history is short."
+    }
+  ]
+}

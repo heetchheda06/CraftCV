@@ -1,0 +1,40 @@
+{
+  "domain": "general",
+  "skills": [
+    "project management",
+    "communication",
+    "stakeholder management",
+    "process improvement",
+    "budgeting",
+    "scheduling",
+    "client relations",
+    "microsoft excel",
+    "microsoft office",
+    "google workspace",
+    "problem solving",
+    "team leadership",
+    "training",
+    "reporting",
+    "data analysis",
+    "vendor management",
+    "operations",
+    "quality assurance",
+    "time management",
+    "conflict resolution"
+  ],
+  "credentials": [
+    "pmp",
+    "capm",
+    "six sigma",
+    "lean",
+    "first aid",
+    "cpr"
+  ],
+  "recommendedSections": [
+    {
+      "key": "certifications",
+      "label": "Certifications & Licenses",
+      "reason": "Adding verified credentials boosts recruiter and ATS confidence."
+    }
+  ]
+}

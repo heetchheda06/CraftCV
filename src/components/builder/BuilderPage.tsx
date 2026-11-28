@@ -1,7 +1,10 @@
 import { useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import { Eye, FileEdit, LayoutTemplate, Printer, RotateCcw, SlidersHorizontal, Wand2, X } from 'lucide-react';
+import { Eye, FileEdit, LayoutTemplate, Printer, RotateCcw, ShieldCheck, SlidersHorizontal, Wand2, X } from 'lucide-react';
 import { PAGE_DIMENSIONS } from '../../data/customizationOptions';
+import { AtsPanel } from '../../features/ats/AtsPanel';
+import { ExportSafeguardModal } from '../../features/ats/ExportSafeguardModal';
+import { useAtsAnalysis } from '../../features/ats/useAtsAnalysis';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
 import type { SectionKey } from '../../types/resume';
@@ -35,33 +38,46 @@ export function BuilderPage() {
   const activeStep = useResumeStore((s) => s.activeStep);
   const clearActiveResumeData = useResumeStore((s) => s.clearActiveResumeData);
 
-  const [mobileTab, setMobileTab] = useState<'edit' | 'preview'>('edit');
+  const [mobileTab, setMobileTab] = useState<'edit' | 'preview' | 'ats'>('edit');
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [atsOpen, setAtsOpen] = useState(false);
   const [managerOpen, setManagerOpen] = useState(false);
   const [printViewOpen, setPrintViewOpen] = useState(false);
+  const [exportSafeguardOpen, setExportSafeguardOpen] = useState(false);
 
+  const { report, history, isEvaluating } = useAtsAnalysis();
   const printRef = useRef<HTMLDivElement>(null);
+
+  const baseTitle =
+    activeResume.data.personalInfo.fullName?.trim() ||
+    activeResume.name ||
+    'CraftCV';
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle:
-      activeResume.data.personalInfo.fullName?.trim() ||
-      activeResume.name ||
-      'CraftCV-Resume',
+    documentTitle: `${baseTitle} - ${activeResume.mode === 'cv' ? 'CV' : 'Resume'}`,
   });
+
+  const proceedWithPdfExport = () => {
+    if (report.overallScore < 60) {
+      setExportSafeguardOpen(true);
+      return;
+    }
+    handlePrint();
+  };
 
   const requestPdfDownload = () => {
     const { user, openAuthModal } = useAuthStore.getState();
     if (!user) {
       openAuthModal({
         message: 'Please sign in or create an account to download your resume as a PDF.',
-        onAfterAuth: () => handlePrint(),
+        onAfterAuth: () => proceedWithPdfExport(),
       });
       return;
     }
-    handlePrint();
+    proceedWithPdfExport();
   };
 
   const stepsOrder: SectionKey[] = [
@@ -114,34 +130,51 @@ export function BuilderPage() {
         onOpenPrintView={() => setPrintViewOpen(true)}
         onOpenAiAnalyzer={() => setAiOpen(true)}
         onOpenResumeManager={() => setManagerOpen(true)}
+        onOpenAtsPanel={() => {
+          setAtsOpen((prev) => !prev);
+          setMobileTab('ats');
+        }}
+        atsScore={report.overallScore}
       />
 
-      {/* Mobile Edit / Preview Switcher */}
+      {/* Mobile Edit / Preview / ATS Switcher */}
       <div className="no-print flex items-center justify-between border-b border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900 lg:hidden">
-        <div className="grid w-full grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="grid w-full grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
           <button
             type="button"
             onClick={() => setMobileTab('edit')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
               mobileTab === 'edit'
                 ? 'bg-white text-indigo-700 shadow-2xs dark:bg-slate-900 dark:text-indigo-300'
                 : 'text-slate-600 dark:text-slate-300'
             }`}
           >
             <FileEdit className="h-3.5 w-3.5" />
-            Edit Form
+            Edit
           </button>
           <button
             type="button"
             onClick={() => setMobileTab('preview')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
               mobileTab === 'preview'
                 ? 'bg-white text-indigo-700 shadow-2xs dark:bg-slate-900 dark:text-indigo-300'
                 : 'text-slate-600 dark:text-slate-300'
             }`}
           >
             <Eye className="h-3.5 w-3.5" />
-            Live Preview
+            Preview
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab('ats')}
+            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+              mobileTab === 'ats'
+                ? 'bg-white text-teal-700 shadow-2xs dark:bg-slate-900 dark:text-teal-300'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            ATS ({report.overallScore})
           </button>
         </div>
       </div>
@@ -223,7 +256,7 @@ export function BuilderPage() {
           </div>
         </section>
 
-        {/* Right: Paginated Live Preview */}
+        {/* Center/Right: Paginated Live Preview */}
         <section
           aria-label="Live Resume Preview"
           className={`flex-1 overflow-hidden lg:block ${
@@ -234,6 +267,42 @@ export function BuilderPage() {
             printRef={printRef}
             onOpenTemplates={() => setTemplatesOpen(true)}
             onOpenCustomize={() => setCustomizeOpen(true)}
+            onOpenAtsCheck={() => setAtsOpen((prev) => !prev)}
+            atsScore={report.overallScore}
+            highlightedTerms={report.keywordMatch.matched.map((k) => k.term)}
+          />
+        </section>
+
+        {/* Desktop Side-by-Side ATS Check Panel */}
+        {atsOpen && (
+          <aside
+            aria-label="CraftCV ATS Check"
+            className="hidden h-full w-[390px] shrink-0 overflow-hidden lg:block xl:w-[430px]"
+          >
+            <AtsPanel
+              report={report}
+              history={history}
+              isEvaluating={isEvaluating}
+              onClose={() => setAtsOpen(false)}
+              onJumpToCustomize={() => setCustomizeOpen(true)}
+            />
+          </aside>
+        )}
+
+        {/* Mobile ATS Tab */}
+        <section
+          aria-label="CraftCV ATS Check Mobile"
+          className={`flex-1 overflow-hidden lg:hidden ${
+            mobileTab === 'ats' ? 'block' : 'hidden'
+          }`}
+        >
+          <AtsPanel
+            report={report}
+            history={history}
+            isEvaluating={isEvaluating}
+            embedded
+            onClose={() => setMobileTab('edit')}
+            onJumpToCustomize={() => setCustomizeOpen(true)}
           />
         </section>
       </div>
@@ -249,6 +318,22 @@ export function BuilderPage() {
 
       {/* Multi-Resume Manager Modal */}
       <ResumeManagerModal open={managerOpen} onClose={() => setManagerOpen(false)} />
+
+      {/* ATS Export Safeguard Modal */}
+      <ExportSafeguardModal
+        open={exportSafeguardOpen}
+        report={report}
+        onClose={() => setExportSafeguardOpen(false)}
+        onFixNow={() => {
+          setExportSafeguardOpen(false);
+          setAtsOpen(true);
+          setMobileTab('ats');
+        }}
+        onExportAnyway={() => {
+          setExportSafeguardOpen(false);
+          handlePrint();
+        }}
+      />
 
       {/* Full-Screen Print View Modal */}
       {printViewOpen && (

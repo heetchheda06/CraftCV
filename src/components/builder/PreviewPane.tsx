@@ -2,18 +2,23 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Maximize2,
+  ShieldCheck,
   SlidersHorizontal,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
 import { PAGE_DIMENSIONS } from '../../data/customizationOptions';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
+import { HighlightKeywordsProvider } from '../templates/shared/SectionRenderers';
 import { TemplateRenderer } from '../templates/TemplateRenderer';
 
 interface PreviewPaneProps {
   printRef: React.RefObject<HTMLDivElement | null>;
   onOpenTemplates: () => void;
   onOpenCustomize: () => void;
+  onOpenAtsCheck: () => void;
+  atsScore: number;
+  highlightedTerms: string[];
 }
 
 interface PageSlice {
@@ -128,9 +133,14 @@ export function PreviewPane({
   printRef,
   onOpenTemplates,
   onOpenCustomize,
+  onOpenAtsCheck,
+  atsScore,
+  highlightedTerms,
 }: PreviewPaneProps) {
   const activeResume = useActiveResume();
   const setDocumentMode = useResumeStore((s) => s.setDocumentMode);
+  const setAtsPageCount = useResumeStore((s) => s.setAtsPageCount);
+  const highlightMatchedKeywords = useResumeStore((s) => s.highlightMatchedKeywords);
   const { customization, data, mode } = activeResume;
   const pageDims = PAGE_DIMENSIONS[customization.pageSize];
 
@@ -176,6 +186,9 @@ export function PreviewPane({
   }, [data, customization, mode, pageDims.heightPx, pageDims.widthPx]);
 
   const pageCount = pageSlices.length;
+  useEffect(() => {
+    setAtsPageCount(pageCount);
+  }, [pageCount, setAtsPageCount]);
   const effectiveScale = zoomMode === 'fit' ? autoFitScale : zoomMode;
   const zoomPercent = Math.round(effectiveScale * 100);
 
@@ -203,6 +216,14 @@ export function PreviewPane({
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
             Customize
+          </button>
+          <button
+            type="button"
+            onClick={onOpenAtsCheck}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50/70 px-2.5 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-300"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            ATS Check ({atsScore})
           </button>
           <span className="hidden text-xs text-slate-400 sm:inline">·</span>
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -309,7 +330,11 @@ export function PreviewPane({
                           transform: `translateY(-${slice.top}px)`,
                         }}
                       >
-                        <TemplateRenderer data={data} customization={customization} mode={mode} />
+                        <HighlightKeywordsProvider
+                          terms={highlightMatchedKeywords ? highlightedTerms : []}
+                        >
+                          <TemplateRenderer data={data} customization={customization} mode={mode} />
+                        </HighlightKeywordsProvider>
                       </div>
                     </div>
                   </div>

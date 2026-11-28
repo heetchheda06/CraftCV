@@ -209,6 +209,7 @@ export interface ResumeDocument {
   mode: DocumentMode;
   data: ResumeData;
   customization: ResumeCustomization;
+  jobDescription?: string;
   updatedAt: string;
   createdAt: string;
 }

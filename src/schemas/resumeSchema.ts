@@ -215,4 +215,5 @@ export const importedResumeDocumentSchema = z.object({
   mode: z.enum(['resume', 'cv']),
   data: resumeDataSchema,
   customization: resumeCustomizationSchema,
+  jobDescription: z.string().max(10000).optional(),
 });

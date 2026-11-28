@@ -1,0 +1,54 @@
+{
+  "domain": "trades",
+  "skills": [
+    "blueprint reading",
+    "schematic reading",
+    "nec code compliance",
+    "3-phase power",
+    "switchgear",
+    "plc controls",
+    "motor controls",
+    "lockout/tagout",
+    "loto",
+    "preventive maintenance",
+    "troubleshooting",
+    "hvac",
+    "welding",
+    "cnc machining",
+    "carpentry",
+    "plumbing",
+    "pipefitting",
+    "forklift operation",
+    "equipment calibration",
+    "safety inspection",
+    "crew supervision",
+    "material estimation",
+    "hand tools",
+    "power tools",
+    "thermal diagnostics"
+  ],
+  "credentials": [
+    "osha 10",
+    "osha 30",
+    "osha-30",
+    "master electrician",
+    "journeyman",
+    "epa 608",
+    "nfpa 70e",
+    "cdl",
+    "aws certified welder",
+    "apprenticeship"
+  ],
+  "recommendedSections": [
+    {
+      "key": "certifications",
+      "label": "Certifications & Licenses",
+      "reason": "Trade employers screen first for state licenses, OSHA safety cards, and EPA/NFPA credentials."
+    },
+    {
+      "key": "references",
+      "label": "References",
+      "reason": "Foremen and site supervisors often verify reliability through trade references."
+    }
+  ]
+}
