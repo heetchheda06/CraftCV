@@ -9,6 +9,7 @@
     "dev:server": "tsx watch server/index.ts",
     "build": "tsc && tsc -p tsconfig.server.json && vite build",
     "preview": "vite preview",
+    "start": "tsx server/index.ts",
     "start:server": "tsx server/index.ts"
   },
   "devDependencies": {
@@ -20,7 +21,6 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.5",
     "concurrently": "^9.2.1",
-    "tsx": "^4.21.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   },
@@ -43,6 +43,7 @@
     "react-hook-form": "^7.92.0",
     "react-to-print": "^3.3.0",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.21.0",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   }

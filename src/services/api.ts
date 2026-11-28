@@ -37,6 +37,9 @@ export interface HealthStatus {
   aiProvider: string;
 }
 
+const API_BASE =
+  (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/+$/, '') || '';
+
 async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
@@ -50,7 +53,7 @@ async function apiRequest<T>(
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   const text = await res.text();
   let json: Record<string, unknown> = {};
   try {
