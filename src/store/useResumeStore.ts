@@ -71,6 +71,7 @@ interface ResumeStoreState {
   importResume: (doc: Omit<ResumeDocument, 'id' | 'createdAt' | 'updatedAt'>) => string;
   replaceAllResumes: (resumes: ResumeDocument[]) => void;
   mergeCloudResumes: (cloudResumes: ResumeDocument[]) => void;
+  resetForLogout: () => void;
 
   // Actions: Active resume data & config
   setDomainPreset: (domain: DomainId, applyLayoutAndTemplate?: boolean) => void;
@@ -248,6 +249,16 @@ export const useResumeStore = create<ResumeStoreState>()(
             activeResumeId: keepActive ? state.activeResumeId : merged[0].id,
             lastSavedAt: new Date().toISOString(),
           };
+        });
+      },
+
+      resetForLogout: () => {
+        const fresh = createInitialDocument();
+        set({
+          resumes: [fresh],
+          activeResumeId: fresh.id,
+          activeStep: 'personalInfo',
+          lastSavedAt: fresh.updatedAt,
         });
       },
 

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { api, type AuthUser } from '../services/api';
+import { useResumeStore } from './useResumeStore';
 
 export type CloudSyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
 
@@ -72,14 +73,16 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      logout: () =>
+      logout: () => {
+        useResumeStore.getState().resetForLogout();
         set({
           token: null,
           user: null,
           cloudSyncStatus: 'idle',
           cloudError: null,
           lastCloudSyncAt: null,
-        }),
+        });
+      },
 
       setCloudStatus: (cloudSyncStatus, error = null) =>
         set({

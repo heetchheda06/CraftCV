@@ -9,6 +9,7 @@ import { TemplateRenderer } from '../templates/TemplateRenderer';
 import { CustomizePanel } from './CustomizePanel';
 import { AiAnalyzerPanel } from './AiAnalyzerPanel';
 import { PreviewPane } from './PreviewPane';
+import { ResumeManagerModal } from './ResumeManagerModal';
 import { ResumeStrengthMeter } from './ResumeStrengthMeter';
 import { TemplateGalleryModal } from './TemplateGalleryBar';
 import { TopToolbar } from './TopToolbar';
@@ -38,6 +39,7 @@ export function BuilderPage() {
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [managerOpen, setManagerOpen] = useState(false);
   const [printViewOpen, setPrintViewOpen] = useState(false);
 
   const printRef = useRef<HTMLDivElement>(null);
@@ -111,6 +113,7 @@ export function BuilderPage() {
         onDownloadPdf={requestPdfDownload}
         onOpenPrintView={() => setPrintViewOpen(true)}
         onOpenAiAnalyzer={() => setAiOpen(true)}
+        onOpenResumeManager={() => setManagerOpen(true)}
       />
 
       {/* Mobile Edit / Preview Switcher */}
@@ -243,6 +246,9 @@ export function BuilderPage() {
 
       {/* AI Resume Coach Drawer */}
       <AiAnalyzerPanel open={aiOpen} onClose={() => setAiOpen(false)} />
+
+      {/* Multi-Resume Manager Modal */}
+      <ResumeManagerModal open={managerOpen} onClose={() => setManagerOpen(false)} />
 
       {/* Full-Screen Print View Modal */}
       {printViewOpen && (
