@@ -35,6 +35,7 @@ import type { DomainId, TemplateId } from '../../types/resume';
 import { TEMPLATE_REGISTRY } from '../templates/registry';
 import { TemplateRenderer } from '../templates/TemplateRenderer';
 import { Badge, Button } from '../ui';
+import { TiltProfessionCard } from './TiltProfessionCard';
 
 const DOMAIN_ICONS: Record<string, typeof Briefcase> = {
   Briefcase,
@@ -429,26 +430,17 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-8 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {DOMAIN_PRESETS.filter((d) => d.id !== 'general').map((domain) => {
               const Icon = DOMAIN_ICONS[domain.iconName] ?? Briefcase;
               return (
-                <button
+                <TiltProfessionCard
                   key={domain.id}
-                  type="button"
+                  name={domain.name}
+                  tagline={domain.tagline}
+                  icon={Icon}
                   onClick={() => startWithDomain(domain.id)}
-                  className="ui-transition group flex flex-col items-start rounded-card border border-hairline bg-canvas-surface p-4 text-left hover:border-hairline-strong hover:shadow-sm cursor-pointer"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-control bg-accent-tint text-accent">
-                    <Icon size={16} strokeWidth={1.5} />
-                  </span>
-                  <h3 className="mt-3 font-display text-[14px] font-semibold text-ink-primary">
-                    {domain.name}
-                  </h3>
-                  <p className="mt-1 text-[12px] leading-relaxed text-ink-secondary">
-                    {domain.tagline}
-                  </p>
-                </button>
+                />
               );
             })}
           </div>
