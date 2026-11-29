@@ -30,6 +30,7 @@ export function ExperienceForm() {
       endDate: '',
       isCurrent: false,
       bullets: [''],
+      link: '',
     };
     updateSectionData('experience', [newItem, ...items]);
     setExpandedId(newItem.id);
@@ -240,6 +241,15 @@ export function ExperienceForm() {
                       />
                       {COPY.forms.experience.currentCheck}
                     </label>
+
+                    <Input
+                      label={COPY.forms.experience.linkLabel}
+                      value={item.link ?? ''}
+                      onChange={(e) => updateItem(item.id, { link: e.target.value })}
+                      placeholder={COPY.forms.experience.linkPlaceholder}
+                      type="url"
+                      wrapperClassName="sm:col-span-2"
+                    />
 
                     <div className="space-y-2 border-t border-hairline pt-3">
                       <div className="flex items-center justify-between">

@@ -77,6 +77,7 @@ export interface ExperienceItem {
   endDate: string;
   isCurrent: boolean;
   bullets: string[];
+  link?: string;
 }
 
 export interface EducationItem {

@@ -33,6 +33,7 @@ export const experienceItemSchema = z.object({
   endDate: z.string(),
   isCurrent: z.boolean(),
   bullets: z.array(z.string()),
+  link: z.string().optional(),
 });
 
 export const educationItemSchema = z.object({

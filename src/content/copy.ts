@@ -411,6 +411,8 @@ export const COPY = {
       bulletsTitle: 'What you did',
       addBullet: 'Add point',
       removeBulletAria: 'Remove point',
+      linkLabel: 'Project / work link (optional)',
+      linkPlaceholder: 'https://github.com/...',
     },
     actionVerbs: {
       title: (fieldShort: string) => `Strong starting words (${fieldShort})`,

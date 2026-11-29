@@ -822,11 +822,11 @@ export const useResumeStore = create<ResumeStoreState>()(
 );
 
 export function useMaybeActiveResume(): ResumeDocument | null {
-  const resumes = useResumeStore((s) => s.resumes);
-  const activeId = useResumeStore((s) => s.activeResumeId);
-  const activeList = resumes.filter((r) => !r.deletedAt);
-  if (activeList.length === 0) return null;
-  return activeList.find((r) => r.id === activeId) ?? activeList[0] ?? null;
+  return useResumeStore((s) => {
+    const activeList = s.resumes.filter((r) => !r.deletedAt);
+    if (activeList.length === 0) return null;
+    return activeList.find((r) => r.id === s.activeResumeId) ?? activeList[0] ?? null;
+  });
 }
 
 export function useActiveResume(): ResumeDocument {

@@ -234,6 +234,16 @@ export function SharedSectionBody({
                   <span>{exp.organization}</span>
                   {exp.location && <span className="text-slate-500">{exp.location}</span>}
                 </div>
+                {exp.link && (
+                  <a
+                    href={exp.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ fontSize: '0.82em', color: '#6366f1', wordBreak: 'break-all' }}
+                  >
+                    {exp.link}
+                  </a>
+                )}
                 {exp.bullets.some((b) => b.trim()) && (
                   <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-slate-700">
                     {exp.bullets
