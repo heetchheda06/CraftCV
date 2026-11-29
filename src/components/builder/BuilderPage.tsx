@@ -1,20 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import {
+  Award,
+  BookOpen,
+  Briefcase,
   Check,
   Eye,
   EyeOff,
   FileEdit,
   FileText,
   FolderOpen,
+  Globe,
+  GraduationCap,
+  HeartHandshake,
+  Layers,
   LayoutTemplate,
   Plus,
   Printer,
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
+  User,
+  Users,
   Wand2,
+  Wrench,
   X,
+  type LucideIcon,
 } from 'lucide-react';
 import { COPY } from '../../content/copy';
 import { PAGE_DIMENSIONS } from '../../data/customizationOptions';
@@ -30,11 +42,14 @@ import type { OrderableSectionKey, SectionKey } from '../../types/resume';
 import { TemplateRenderer } from '../templates/TemplateRenderer';
 import { AccordionItem, Badge, Button } from '../ui';
 import { AiAnalyzerPanel } from './AiAnalyzerPanel';
+import { BUILDER_TOKENS, SECTION_ICON_GRADIENTS } from './builderTokens';
 import { CustomizePanel } from './CustomizePanel';
 import { FieldPickerModal } from './FieldPickerModal';
+import { MobileDock } from './MobileDock';
 import { PreviewPane } from './PreviewPane';
 import { ResumeManagerModal } from './ResumeManagerModal';
 import { ResumeStrengthMeter } from './ResumeStrengthMeter';
+import { GlassCard, GradientIconTile } from './SharedPrimitives';
 import { TemplateGalleryModal } from './TemplateGalleryBar';
 import { TopToolbar } from './TopToolbar';
 import { hasSectionContent, STEP_METADATA, WizardStepper } from './WizardStepper';
@@ -53,6 +68,23 @@ import { SectionFormWrapper } from './forms/SectionFormWrapper';
 import { SkillsForm } from './forms/SkillsForm';
 import { SummaryForm } from './forms/SummaryForm';
 import { VolunteeringForm } from './forms/VolunteeringForm';
+
+const SECTION_ICONS: Record<SectionKey, LucideIcon> = {
+  personalInfo: User,
+  summary: Sparkles,
+  experience: Briefcase,
+  education: GraduationCap,
+  skills: Wrench,
+  projects: Layers,
+  certifications: ShieldCheck,
+  languages: Globe,
+  awards: Award,
+  publications: BookOpen,
+  volunteering: HeartHandshake,
+  references: Users,
+  hobbies: Sparkles,
+  customSections: FileText,
+};
 
 interface BuilderPageProps {
   onSaveNow: () => void;
@@ -283,7 +315,15 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-canvas-page text-ink-primary">
+    <div
+      className={`relative flex h-screen flex-col overflow-hidden text-slate-900 dark:text-white ${BUILDER_TOKENS.pageBg}`}
+    >
+      {/* Very soft indigo-to-violet mesh + 2 faint orbs */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -left-28 top-12 h-96 w-96 rounded-full bg-indigo-400/10 blur-3xl dark:bg-indigo-500/15" />
+        <div className="absolute -right-24 bottom-8 h-96 w-96 rounded-full bg-violet-400/10 blur-3xl dark:bg-fuchsia-500/10" />
+      </div>
+
       <TopToolbar
         printRef={printRef}
         pageCount={atsPageCount}
@@ -302,54 +342,54 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
         atsScore={report.overallScore}
       />
 
-      {/* Mobile Edit / Preview / ATS Switcher (min 40px tap targets) */}
-      <div className="no-print border-b border-hairline bg-canvas-surface px-3 py-2 lg:hidden">
-        <div className="grid w-full grid-cols-3 gap-1 rounded-control bg-canvas-subtle p-1 border border-hairline">
+      {/* Tablet Edit / Preview Switcher */}
+      <div className="no-print hidden border-b border-white/70 bg-white/70 px-3 py-2 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/75 md:block lg:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-3 gap-1 rounded-xl border border-white/80 bg-white/60 p-1 dark:border-white/10 dark:bg-white/5">
           <button
             type="button"
             onClick={() => setMobileTab('edit')}
-            className={`ui-transition inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[6px] text-[13px] font-medium cursor-pointer ${
+            className={`inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium cursor-pointer ${
               mobileTab === 'edit'
-                ? 'bg-canvas-surface text-ink-primary shadow-2xs'
-                : 'text-ink-muted hover:text-ink-primary'
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
             }`}
           >
-            <FileEdit size={15} strokeWidth={1.5} />
+            <FileEdit size={14} strokeWidth={1.6} />
             {COPY.builder.tabs.edit}
           </button>
           <button
             type="button"
             onClick={() => setMobileTab('preview')}
-            className={`ui-transition inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[6px] text-[13px] font-medium cursor-pointer ${
+            className={`inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium cursor-pointer ${
               mobileTab === 'preview'
-                ? 'bg-canvas-surface text-ink-primary shadow-2xs'
-                : 'text-ink-muted hover:text-ink-primary'
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
             }`}
           >
-            <Eye size={15} strokeWidth={1.5} />
+            <Eye size={14} strokeWidth={1.6} />
             {COPY.builder.tabs.preview}
           </button>
           <button
             type="button"
             onClick={() => setMobileTab('ats')}
-            className={`ui-transition inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[6px] text-[13px] font-medium cursor-pointer ${
+            className={`inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium cursor-pointer ${
               mobileTab === 'ats'
-                ? 'bg-canvas-surface text-ink-primary shadow-2xs'
-                : 'text-ink-muted hover:text-ink-primary'
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
             }`}
           >
-            <ShieldCheck size={15} strokeWidth={1.5} />
+            <ShieldCheck size={14} strokeWidth={1.6} />
             {COPY.builder.tabs.jobReady(report.overallScore)}
           </button>
         </div>
       </div>
 
       {/* Main Workspace */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Left: Form Column with Accordion Sections */}
+      <div className="relative flex flex-1 overflow-hidden">
+        {/* Left: Form Column with Glass Cards */}
         <section
           aria-label={COPY.builder.editorAria}
-          className={`custom-scrollbar flex-1 overflow-y-auto border-r border-hairline bg-canvas-page p-4 pb-10 sm:p-5 lg:w-[410px] lg:max-w-[420px] lg:flex-none xl:w-[420px] ${
+          className={`custom-scrollbar flex-1 overflow-y-auto border-r border-white/70 bg-transparent p-4 pb-24 md:pb-10 sm:p-5 lg:w-[430px] lg:max-w-[440px] lg:flex-none xl:w-[440px] dark:border-white/10 ${
             mobileTab === 'edit' ? 'block' : 'hidden lg:block'
           }`}
         >
@@ -385,10 +425,10 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
               </div>
             )}
 
-            <div className="rounded-card border border-hairline bg-canvas-surface p-4">
+            <GlassCard className="p-4">
               <WizardStepper stepsOrder={stepsOrder} />
 
-              <div className="mt-3 border-t border-hairline pt-1">
+              <div className="mt-4 space-y-2.5">
                 {stepsOrder.map((key) => {
                   const meta = STEP_METADATA[key] ?? STEP_METADATA.personalInfo;
                   const isOpen = activeStep === key;
@@ -396,12 +436,22 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
                     key !== 'personalInfo' &&
                     activeResume.customization.hiddenSections.includes(key as OrderableSectionKey);
                   const completed = hasSectionContent(key, activeResume);
+                  const SectionIcon = SECTION_ICONS[key] ?? FileText;
+                  const iconTheme = SECTION_ICON_GRADIENTS[key] ?? SECTION_ICON_GRADIENTS.personalInfo;
 
                   return (
                     <AccordionItem
                       key={key}
                       title={meta.label}
                       subtitle={isHidden ? COPY.builder.hiddenSubtitle : meta.description}
+                      icon={
+                        <GradientIconTile
+                          icon={SectionIcon}
+                          size="sm"
+                          gradient={iconTheme.gradient}
+                          glow={iconTheme.glow}
+                        />
+                      }
                       badge={
                         isHidden ? (
                           <Badge tone="neutral">
@@ -429,7 +479,7 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
                   );
                 })}
               </div>
-            </div>
+            </GlassCard>
 
             <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[12px] text-ink-muted">
               <span>{COPY.builder.savedOnDevice}</span>
@@ -534,11 +584,18 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
       {/* LinkedIn Import Modal */}
       <LinkedInImportModal open={linkedinImportOpen} onClose={() => setLinkedinImportOpen(false)} />
 
-      {/* Undo Deleted Resume Toast */}
+      <MobileDock
+        mobileTab={mobileTab}
+        atsScore={report.overallScore}
+        onSelectTab={setMobileTab}
+        onDownload={requestPdfDownload}
+      />
+
+      {/* Undo Deleted Resume Toast (Glass Pill Top-Right) */}
       {lastDeletedToast && (
         <div
           role="status"
-          className="fixed bottom-5 left-5 z-50 flex items-center gap-3 rounded-card border border-hairline bg-canvas-surface px-4 py-2.5 text-[13px] text-ink-primary shadow-lg"
+          className="fixed right-5 top-16 z-50 flex items-center gap-3 rounded-full border border-white/80 bg-white/85 px-4 py-2 text-[13px] text-slate-900 shadow-lg backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/90 dark:text-white"
         >
           <span>{COPY.cloud.trash.undoToast(lastDeletedToast.name)}</span>
           <button

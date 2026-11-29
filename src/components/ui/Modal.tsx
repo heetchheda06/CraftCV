@@ -107,16 +107,16 @@ export function Drawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/20 dark:bg-black/45 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-950/30 backdrop-blur-xs transition-opacity dark:bg-black/55"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
-        className={`h-full ${widthClass} border-l border-hairline bg-canvas-surface shadow-lg flex flex-col`}
+        className={`h-full ${widthClass} border-l border-white/70 bg-white/85 backdrop-blur-xl shadow-2xl flex flex-col animate-[slideInRight_0.22s_cubic-bezier(0.22,1,0.36,1)] dark:border-white/10 dark:bg-slate-950/90`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 py-3.5 shrink-0">
+        <div className="flex items-center justify-between gap-3 border-b border-indigo-100/70 px-5 py-3.5 shrink-0 dark:border-white/10">
           <div className="min-w-0">
             <h2 className="font-display text-section font-semibold text-ink-primary truncate">
               {title}

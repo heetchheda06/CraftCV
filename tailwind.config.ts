@@ -73,6 +73,17 @@ const config: Config = {
       boxShadow: {
         'glass-3d': '0 14px 40px -14px rgba(79, 70, 229, 0.2)',
         'glow-indigo': '0 24px 60px -12px rgba(79, 70, 229, 0.35)',
+        'paper-float': '0 30px 60px -20px rgba(99, 102, 241, 0.35)',
+      },
+      keyframes: {
+        shimmer: {
+          '0%': { opacity: '0.55' },
+          '50%': { opacity: '1' },
+          '100%': { opacity: '0.55' },
+        },
+      },
+      animation: {
+        shimmer: 'shimmer 2.2s ease-in-out infinite',
       },
     },
   },

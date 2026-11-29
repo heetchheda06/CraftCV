@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { COPY } from '../../../content/copy';
 import type { OrderableSectionKey, SectionKey } from '../../../types/resume';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
-import { Button } from '../../ui';
+import { STEP_METADATA } from '../WizardStepper';
 
 interface SectionFormWrapperProps {
   sectionKey: SectionKey;
@@ -82,30 +82,30 @@ export function SectionFormWrapper({
 
       <div className="space-y-3">{children}</div>
 
-      <div className="flex items-center justify-between border-t border-hairline pt-3">
-        <Button
-          variant="ghost"
-          size="sm"
+      <div className="sticky bottom-0 z-10 -mx-1 flex items-center justify-between rounded-2xl border border-white/80 bg-white/85 px-3 py-2.5 backdrop-blur-md shadow-[0_-6px_20px_-10px_rgba(79,70,229,0.14)] dark:border-white/10 dark:bg-slate-900/85">
+        <button
+          type="button"
           disabled={!prevStep}
           onClick={() => prevStep && setActiveStep(prevStep)}
+          className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-white/80 bg-white/80 px-3 text-[12px] font-medium text-slate-700 shadow-2xs transition-all hover:bg-white disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60"
         >
-          <ArrowLeft size={14} strokeWidth={1.5} />
+          <ArrowLeft size={14} strokeWidth={1.6} />
           {COPY.common.back}
-        </Button>
+        </button>
 
-        <span className="text-[12px] text-ink-muted">
+        <span className="text-[12px] font-medium text-slate-500 dark:text-slate-400">
           {currentIndex + 1} / {stepsOrder.length}
         </span>
 
-        <Button
-          variant="secondary"
-          size="sm"
+        <button
+          type="button"
           disabled={!nextStep}
           onClick={() => nextStep && setActiveStep(nextStep)}
+          className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-3.5 text-[12px] font-semibold text-white shadow-[0_6px_18px_-4px_rgba(99,102,241,0.5)] transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60"
         >
-          Next
-          <ArrowRight size={14} strokeWidth={1.5} />
-        </Button>
+          {nextStep ? `Next: ${STEP_METADATA[nextStep]?.shortLabel ?? ''}` : 'Done'}
+          <ArrowRight size={14} strokeWidth={1.75} />
+        </button>
       </div>
     </div>
   );

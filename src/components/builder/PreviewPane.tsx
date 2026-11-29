@@ -199,72 +199,74 @@ export function PreviewPane({
   };
 
   return (
-    <div className="flex h-full flex-col bg-canvas-preview">
-      {/* Calm preview control strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-canvas-surface px-4 py-2">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={onOpenTemplates}
-            className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
-          >
-            {COPY.preview.designs}
-          </button>
-          <button
-            type="button"
-            onClick={onOpenCustomize}
-            className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
-          >
-            <SlidersHorizontal size={14} strokeWidth={1.5} />
-            {COPY.preview.style}
-          </button>
-          <button
-            type="button"
-            onClick={onOpenAtsCheck}
-            className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
-          >
-            <ShieldCheck size={14} strokeWidth={1.5} className="text-accent" />
-            {COPY.preview.jobReady(atsScore)}
-          </button>
-          <span className="hidden text-ink-subtle sm:inline">·</span>
-          <span className="text-[12px] text-ink-muted">
-            {COPY.preview.pageCount(pageCount, customization.pageSize.toUpperCase())}
-          </span>
-        </div>
+    <div className="relative flex h-full flex-col bg-gradient-to-br from-slate-100/80 via-indigo-50/40 to-violet-100/50 dark:from-slate-950 dark:via-indigo-950/35 dark:to-slate-950">
+      {/* Floating Glass Pill Toolbar */}
+      <div className="px-4 pt-3 pb-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/75 bg-white/75 px-3.5 py-2 shadow-[0_10px_30px_-14px_rgba(79,70,229,0.2)] backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onOpenTemplates}
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-white/80 bg-white/80 px-2.5 text-[12px] font-medium text-slate-700 hover:bg-indigo-50/80 hover:text-indigo-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60"
+            >
+              {COPY.preview.designs}
+            </button>
+            <button
+              type="button"
+              onClick={onOpenCustomize}
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-white/80 bg-white/80 px-2.5 text-[12px] font-medium text-slate-700 hover:bg-indigo-50/80 hover:text-indigo-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60"
+            >
+              <SlidersHorizontal size={14} strokeWidth={1.6} />
+              {COPY.preview.style}
+            </button>
+            <button
+              type="button"
+              onClick={onOpenAtsCheck}
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-white/80 bg-white/80 px-2.5 text-[12px] font-medium text-slate-700 hover:bg-indigo-50/80 hover:text-indigo-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60"
+            >
+              <ShieldCheck size={14} strokeWidth={1.7} className="text-indigo-600 dark:text-indigo-400" />
+              {COPY.preview.jobReady(atsScore)}
+            </button>
+            <span className="hidden text-slate-300 dark:text-slate-600 sm:inline">·</span>
+            <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[11.5px] font-medium text-slate-600 dark:bg-white/5 dark:text-slate-300">
+              {COPY.preview.pageCount(pageCount, customization.pageSize.toUpperCase())}
+            </span>
+          </div>
 
-        {/* Zoom controls */}
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => stepZoom(-0.1)}
-            aria-label={COPY.preview.zoomOut}
-            className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
-          >
-            <ZoomOut size={15} strokeWidth={1.5} />
-          </button>
-          <span className="min-w-[44px] text-center text-[12px] font-medium text-ink-secondary">
-            {zoomPercent}%
-          </span>
-          <button
-            type="button"
-            onClick={() => stepZoom(0.1)}
-            aria-label={COPY.preview.zoomIn}
-            className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
-          >
-            <ZoomIn size={15} strokeWidth={1.5} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setZoomMode('fit')}
-            className={`ui-transition ml-0.5 inline-flex h-8 items-center gap-1 rounded-control px-2 text-[12px] font-medium cursor-pointer ${
-              zoomMode === 'fit'
-                ? 'bg-accent-tint text-accent'
-                : 'text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary'
-            }`}
-          >
-            <Maximize2 size={12} strokeWidth={1.5} />
-            {COPY.preview.fit}
-          </button>
+          {/* Zoom controls */}
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => stepZoom(-0.1)}
+              aria-label={COPY.preview.zoomOut}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60"
+            >
+              <ZoomOut size={15} strokeWidth={1.6} />
+            </button>
+            <span className="min-w-[44px] text-center text-[12px] font-semibold text-slate-700 dark:text-slate-200">
+              {zoomPercent}%
+            </span>
+            <button
+              type="button"
+              onClick={() => stepZoom(0.1)}
+              aria-label={COPY.preview.zoomIn}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60"
+            >
+              <ZoomIn size={15} strokeWidth={1.6} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomMode('fit')}
+              className={`ml-0.5 inline-flex h-8 items-center gap-1 rounded-xl px-2.5 text-[12px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60 ${
+                zoomMode === 'fit'
+                  ? 'border border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-400/30 dark:bg-indigo-500/20 dark:text-indigo-300'
+                  : 'text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-white/10'
+              }`}
+            >
+              <Maximize2 size={12} strokeWidth={1.75} />
+              {COPY.preview.fit}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -285,11 +287,29 @@ export function PreviewPane({
         </div>
       )}
 
-      {/* Paginated Live Preview Canvas (always print-white paper!) */}
+      {/* Paginated Live Preview Canvas with faint dot grid (always print-white paper!) */}
       <div
         ref={containerRef}
-        className="custom-scrollbar flex-1 overflow-auto p-6"
+        className="custom-scrollbar relative flex-1 overflow-auto p-6"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px)',
+          backgroundSize: '20px 20px',
+        }}
       >
+        {/* Live preview corner chip */}
+        <div className="mb-4 flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/75 px-3 py-1 text-[11.5px] font-medium text-slate-700 shadow-2xs backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            Live preview
+          </span>
+          {!data.personalInfo.fullName?.trim() && (
+            <span className="animate-[shimmer_2.2s_ease-in-out_infinite] rounded-full border border-indigo-200/80 bg-indigo-50/85 px-3 py-1 text-[11.5px] font-medium text-indigo-700 dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-300">
+              Start typing on the left
+            </span>
+          )}
+        </div>
+
         <div className="mx-auto flex flex-col items-center gap-6">
           {pageSlices.map((slice, pageIdx) => {
             const topInset = pageIdx === 0 ? 0 : SHEET_TOP_PAD_PX;
@@ -299,9 +319,9 @@ export function PreviewPane({
             );
             return (
               <div key={pageIdx} className="flex flex-col items-center gap-1.5">
-                {/* Scaled paper sheet wrapper (gentle shadow, always white) */}
+                {/* Scaled paper sheet wrapper (flat & crisp, layered colored shadow + subtle hover lift) */}
                 <div
-                  className="overflow-hidden rounded-[2px] bg-white shadow-sm ring-1 ring-black/8"
+                  className="overflow-hidden rounded-[4px] bg-white shadow-[0_30px_60px_-20px_rgba(99,102,241,0.35)] ring-1 ring-black/8 transition-transform duration-200 hover:-translate-y-0.5"
                   style={{
                     width: `${pageDims.widthPx * effectiveScale}px`,
                     height: `${pageDims.heightPx * effectiveScale}px`,

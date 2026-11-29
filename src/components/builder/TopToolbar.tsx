@@ -21,7 +21,6 @@ import {
   Sun,
   Trash2,
   User,
-  Wand2,
 } from 'lucide-react';
 import { COPY } from '../../content/copy';
 import { DOMAIN_PRESETS } from '../../data/domains';
@@ -31,6 +30,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
 import type { DomainId } from '../../types/resume';
 import { parseImportedResumeJson } from '../../utils/exportJson';
+import { SavingStatus } from './SavingStatus';
 
 interface TopToolbarProps {
   printRef: React.RefObject<HTMLDivElement | null>;
@@ -107,32 +107,12 @@ export function TopToolbar({
     importResume(res.doc);
   };
 
-  const statusText = !authUser
-    ? COPY.cloud.status.guest
-    : cloudSyncStatus === 'syncing'
-      ? COPY.cloud.status.saving
-      : cloudSyncStatus === 'offline'
-        ? COPY.cloud.status.offline
-        : cloudSyncStatus === 'error'
-          ? COPY.cloud.status.error
-          : COPY.cloud.status.saved;
-
-  const statusDotClass = !authUser
-    ? 'bg-ink-subtle'
-    : cloudSyncStatus === 'syncing'
-      ? 'bg-accent animate-pulse'
-      : cloudSyncStatus === 'offline'
-        ? 'bg-amber-500'
-        : cloudSyncStatus === 'error'
-          ? 'bg-red-500'
-          : 'bg-teal-500';
-
   const atsBadgeDot =
     atsScore >= 75
       ? 'bg-emerald-500'
       : atsScore >= 50
-        ? 'bg-amber-500'
-        : 'bg-red-500';
+        ? 'bg-amber-500 animate-pulse'
+        : 'bg-rose-500 animate-pulse';
 
   const closeAllMenus = () => {
     setResumeMenuOpen(false);
@@ -141,20 +121,20 @@ export function TopToolbar({
   };
 
   return (
-    <header className="no-print relative z-30 border-b border-hairline bg-canvas-surface px-3 sm:px-5">
-      <div className="mx-auto flex h-[52px] items-center justify-between gap-2">
+    <header className="no-print sticky top-0 z-30 border-b border-white/70 bg-white/70 px-3 backdrop-blur-xl shadow-[0_8px_28px_-14px_rgba(79,70,229,0.16)] dark:border-white/10 dark:bg-slate-950/75 sm:px-5">
+      <div className="mx-auto flex h-[54px] items-center justify-between gap-2">
         {/* Left: Minimal Brand + Resume Name Switcher */}
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => setView('landing')}
-            className="ui-transition inline-flex items-center gap-2 rounded-control px-1.5 py-1 hover:bg-canvas-subtle cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+            className="inline-flex items-center gap-2 rounded-xl px-1.5 py-1 hover:bg-white/60 dark:hover:bg-white/5 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60"
             title={COPY.toolbar.homeTooltip}
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-control bg-accent text-white">
-              <FileText size={15} strokeWidth={1.5} />
+            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-[0_4px_12px_-3px_rgba(99,102,241,0.55)]">
+              <FileText size={14} strokeWidth={1.75} />
             </span>
-            <span className="hidden font-display text-[15px] font-semibold tracking-tight text-ink-primary sm:inline">
+            <span className="hidden font-display text-[15px] font-bold tracking-tight text-slate-900 dark:text-white sm:inline">
               {COPY.brand}
             </span>
           </button>
@@ -385,15 +365,12 @@ export function TopToolbar({
           <button
             type="button"
             onClick={onSaveNow}
-            className="ui-transition inline-flex h-7 items-center gap-1 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-primary hover:bg-canvas-subtle cursor-pointer"
+            className="inline-flex h-7 items-center gap-1 rounded-xl border border-white/80 bg-white/80 px-2.5 text-[12px] font-semibold text-slate-800 shadow-2xs hover:bg-white cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60 dark:border-white/10 dark:bg-white/5 dark:text-white"
           >
             {COPY.cloud.saveButton}
           </button>
 
-          <span className="hidden items-center gap-1.5 text-[12px] text-ink-muted xl:inline-flex">
-            <span className={`h-1.5 w-1.5 rounded-full ${statusDotClass}`} />
-            {statusText}
-          </span>
+          <SavingStatus signedIn={Boolean(authUser)} cloudSyncStatus={cloudSyncStatus} />
         </div>
 
         {/* Right: Clean Icon Buttons + Field/Mode Popover + Primary Export CTA */}
@@ -531,10 +508,10 @@ export function TopToolbar({
             type="button"
             onClick={onOpenAtsPanel}
             title={COPY.toolbar.jobReadyTooltip}
-            className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-primary hover:bg-canvas-subtle cursor-pointer"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/80 bg-white/75 px-3 text-[12px] font-semibold text-slate-800 shadow-2xs backdrop-blur-md hover:bg-white cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60 dark:border-white/10 dark:bg-white/5 dark:text-white"
           >
             <span className={`h-2 w-2 rounded-full ${atsBadgeDot}`} aria-hidden="true" />
-            <ShieldCheck size={15} strokeWidth={1.5} className="text-ink-secondary" />
+            <ShieldCheck size={14} strokeWidth={1.75} className="text-indigo-600 dark:text-indigo-400" />
             <span>{COPY.toolbar.jobReadyBadge(atsScore)}</span>
           </button>
 
@@ -544,9 +521,9 @@ export function TopToolbar({
             onClick={onOpenAiAnalyzer}
             title={COPY.toolbar.writingHelperTooltip}
             aria-label={COPY.toolbar.writingHelperTooltip}
-            className="ui-transition inline-flex h-8 w-8 sm:w-auto sm:px-2.5 items-center justify-center gap-1.5 rounded-control text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
+            className="inline-flex h-8 w-8 sm:w-auto sm:px-2.5 items-center justify-center gap-1.5 rounded-xl border border-white/70 bg-white/65 text-[12px] font-medium text-slate-700 hover:bg-white hover:text-slate-900 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
           >
-            <Wand2 size={16} strokeWidth={1.5} />
+            <Sparkles size={14} strokeWidth={1.75} className="text-fuchsia-500" />
             <span className="hidden lg:inline">{COPY.toolbar.writingHelper}</span>
           </button>
 

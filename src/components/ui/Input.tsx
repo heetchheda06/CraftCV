@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 import { forwardRef } from 'react';
 
 const CONTROL_BASE =
-  'ui-transition w-full rounded-control border border-hairline bg-canvas-surface text-body text-ink-primary placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:opacity-50';
+  'ui-transition w-full rounded-xl border border-slate-200 bg-white/80 text-body text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-400/20 disabled:opacity-50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400';
 
 export interface FieldWrapperProps {
   label?: ReactNode;
@@ -22,20 +22,24 @@ export function FieldWrapper({
   children,
 }: FieldWrapperProps) {
   return (
-    <div className={`space-y-1 ${className}`}>
+    <div className={`group space-y-1.5 ${className}`}>
       {label && (
         <label
           htmlFor={htmlFor}
-          className="block text-[12px] font-medium text-ink-secondary"
+          className={`block text-[12px] font-medium transition-colors ${
+            error
+              ? 'text-rose-600 dark:text-rose-400'
+              : 'text-slate-600 group-focus-within:text-indigo-600 dark:text-slate-300 dark:group-focus-within:text-indigo-400'
+          }`}
         >
           {label}
         </label>
       )}
       {children}
       {error ? (
-        <p className="text-[12px] text-red-600 dark:text-red-400">{error}</p>
+        <p className="text-[12px] text-rose-600 dark:text-rose-400">{error}</p>
       ) : hint ? (
-        <p className="text-[12px] text-ink-muted">{hint}</p>
+        <p className="text-[12px] text-slate-500 dark:text-slate-400">{hint}</p>
       ) : null}
     </div>
   );

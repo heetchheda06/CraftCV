@@ -78,34 +78,36 @@ export function PersonalInfoForm() {
 
   return (
     <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-      {/* Compact Photo Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-hairline bg-canvas-subtle/50 p-3">
+      {/* Dashed Glass Photo Drop Zone */}
+      <div className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-300/90 bg-white/60 p-3.5 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:bg-indigo-50/40 dark:border-white/15 dark:bg-white/5 dark:hover:border-indigo-400/60">
         <div className="flex items-center gap-3">
           {photoDataUrl ? (
             <img
               src={photoDataUrl}
               alt={COPY.forms.personalInfo.photoAlt}
-              className="h-11 w-11 rounded-full border border-hairline object-cover"
+              className="h-11 w-11 rounded-full border border-white/80 object-cover shadow-sm"
             />
           ) : (
-            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-hairline-strong bg-canvas-surface text-ink-muted">
-              <User size={18} strokeWidth={1.5} />
+            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-indigo-300 bg-white/80 text-indigo-500 dark:border-indigo-400/40 dark:bg-white/5 dark:text-indigo-300">
+              <User size={18} strokeWidth={1.6} />
             </div>
           )}
           <div>
-            <p className="text-[13px] font-medium text-ink-primary">
+            <p className="text-[13px] font-semibold text-slate-900 dark:text-white">
               {COPY.forms.personalInfo.photoLabel}{' '}
-              <span className="text-[12px] font-normal text-ink-muted">({COPY.common.optional})</span>
+              <span className="text-[12px] font-normal text-slate-500 dark:text-slate-400">
+                ({COPY.common.optional})
+              </span>
             </p>
-            <p className="text-[12px] text-ink-muted">
+            <p className="text-[12px] text-slate-500 dark:text-slate-400">
               {COPY.forms.personalInfo.photoHelp}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <label className="ui-transition inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary">
-            <Camera size={14} strokeWidth={1.5} />
+          <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-white/80 bg-white/85 px-3 text-[12px] font-semibold text-slate-800 shadow-2xs transition-all hover:bg-gradient-to-r hover:from-indigo-600 hover:to-violet-600 hover:text-white hover:border-transparent dark:border-white/15 dark:bg-white/10 dark:text-white">
+            <Camera size={14} strokeWidth={1.6} />
             {photoDataUrl ? COPY.forms.personalInfo.changePhoto : COPY.forms.personalInfo.uploadPhoto}
             <input
               type="file"

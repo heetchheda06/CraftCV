@@ -72,10 +72,10 @@ export function TemplateGalleryModal({ open, onClose }: TemplateGalleryModalProp
                 key={tpl.id}
                 type="button"
                 onClick={() => handleSelectTemplate(tpl.id, tpl.name)}
-                className={`ui-transition group flex flex-col overflow-hidden rounded-card border text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 ${
+                className={`group flex flex-col overflow-hidden rounded-3xl border text-left backdrop-blur-md transition-all duration-200 hover:-translate-y-1 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400/60 ${
                   isSelected
-                    ? 'border-accent ring-2 ring-accent/25 bg-accent-tint/30'
-                    : 'border-hairline bg-canvas-surface hover:border-hairline-strong hover:shadow-sm'
+                    ? 'border-indigo-400 bg-indigo-50/70 ring-2 ring-indigo-500/35 shadow-[0_16px_40px_-14px_rgba(99,102,241,0.38)] dark:border-indigo-400/70 dark:bg-indigo-950/40'
+                    : 'border-white/70 bg-white/70 shadow-sm hover:border-indigo-300/80 hover:shadow-[0_14px_34px_-12px_rgba(79,70,229,0.22)] dark:border-white/10 dark:bg-white/5'
                 }`}
                 title={`${tpl.name} — ${tpl.description}`}
               >
