@@ -1,26 +1,43 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   isSignInWithEmailLink,
   onAuthStateChanged,
   signInWithEmailLink,
 } from 'firebase/auth';
 import {
+  fetchAccountMeta,
   fetchAccountResumes,
   permanentlyDeleteAccountResume,
   saveAccountResume,
+  saveLastOpenedResumeId,
 } from '../features/cloud/firestoreResumes';
 import {
   enqueueOfflineOp,
   flushOfflineQueue,
   getOfflineQueue,
 } from '../features/cloud/offlineQueue';
+import {
+  filterGuestResumesForAccountMerge,
+  shouldHideOldEmptyUntitled,
+  sortResumesByUpdatedDesc,
+} from '../features/cloud/resumeLoader';
 import { resolveResumeConflict } from '../features/cloud/syncEngine';
 import { firebaseAuth } from '../lib/firebase';
 import { useAuthStore } from '../store/useAuthStore';
-import { useActiveResume, useResumeStore } from '../store/useResumeStore';
+import { useMaybeActiveResume, useResumeStore } from '../store/useResumeStore';
 import type { ResumeDocument } from '../types/resume';
 
 const MAGIC_EMAIL_KEY = 'craftcv:magic-link-email';
+const HYDRATE_TIMEOUT_MS = 6000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((resolve) => {
+      window.setTimeout(() => resolve(fallback), ms);
+    }),
+  ]);
+}
 
 export function useCloudSync() {
   const user = useAuthStore((s) => s.user);
@@ -28,14 +45,20 @@ export function useCloudSync() {
   const setCloudStatus = useAuthStore((s) => s.setCloudStatus);
   const openAuthModal = useAuthStore((s) => s.openAuthModal);
 
-  const activeResume = useActiveResume();
+  const activeResume = useMaybeActiveResume();
+  const activeResumeId = useResumeStore((s) => s.activeResumeId);
+  const hasHydratedAccount = useResumeStore((s) => s.hasHydratedAccount);
   const replaceAllResumes = useResumeStore((s) => s.replaceAllResumes);
   const addVersionSnapshot = useResumeStore((s) => s.addVersionSnapshot);
+  const setHydratingAccount = useResumeStore((s) => s.setHydratingAccount);
+  const setHasHydratedAccount = useResumeStore((s) => s.setHasHydratedAccount);
 
   const skipNextSaveRef = useRef(true);
   const prevSerializedRef = useRef<string>('');
   const retryAttemptRef = useRef(0);
   const retryTimerRef = useRef<number | null>(null);
+  const inFlightUidRef = useRef<string | null>(null);
+  const [authReady, setAuthReady] = useState(false);
 
   // 1. Handle Firebase Auth session persistence (30+ days) & Magic Link callback
   useEffect(() => {
@@ -69,6 +92,7 @@ export function useCloudSync() {
           },
         });
       }
+      setAuthReady(true);
     });
 
     return () => unsub();
@@ -100,35 +124,78 @@ export function useCloudSync() {
   // 2. Hydrate & merge account resumes + local guest resumes right after sign-in
   useEffect(() => {
     const uid = user?.id;
-    if (!uid) return;
+    if (!uid) {
+      inFlightUidRef.current = null;
+      setHydratingAccount(false);
+      return;
+    }
+    if (!authReady) {
+      setHydratingAccount(true);
+      return;
+    }
+    if (inFlightUidRef.current === uid) return;
+    inFlightUidRef.current = uid;
     let cancelled = false;
 
     const hydrate = async () => {
+      setHydratingAccount(true);
+
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         setCloudStatus('offline');
+        setHydratingAccount(false);
+        setHasHydratedAccount(true);
         return;
       }
 
       try {
         setCloudStatus('syncing');
-        await processOfflineQueue(uid);
+        await withTimeout(processOfflineQueue(uid), HYDRATE_TIMEOUT_MS, undefined);
 
-        const remoteResumes = await fetchAccountResumes(uid);
+        const [remoteResumes, accountMeta] = await Promise.all([
+          withTimeout(fetchAccountResumes(uid), HYDRATE_TIMEOUT_MS, useResumeStore.getState().resumes),
+          withTimeout(fetchAccountMeta(uid), HYDRATE_TIMEOUT_MS, {}),
+        ]);
         if (cancelled) return;
 
-        const localResumes = useResumeStore.getState().resumes;
-        const mergedMap = new Map<string, ResumeDocument>();
-        const toUpload: ResumeDocument[] = [];
+        const nowIso = new Date().toISOString();
+        const runOneTimeCleanup = !accountMeta.emptyCleanupDoneAt;
+        const cleanedRemote: ResumeDocument[] = [];
+        const cleanupUploads: ResumeDocument[] = [];
 
         for (const remote of remoteResumes) {
+          if (runOneTimeCleanup && shouldHideOldEmptyUntitled(remote)) {
+            const hidden: ResumeDocument = {
+              ...remote,
+              deletedAt: nowIso,
+              updatedAt: nowIso,
+              version: (remote.version ?? 1) + 1,
+            };
+            cleanedRemote.push(hidden);
+            cleanupUploads.push(hidden);
+          } else {
+            cleanedRemote.push(remote);
+          }
+        }
+
+        const remoteIds = new Set(cleanedRemote.map((r) => r.id));
+        const localCandidates = filterGuestResumesForAccountMerge(
+          useResumeStore.getState().resumes,
+          remoteIds
+        );
+
+        const mergedMap = new Map<string, ResumeDocument>();
+        const toUpload: ResumeDocument[] = [...cleanupUploads];
+
+        for (const remote of cleanedRemote) {
           mergedMap.set(remote.id, remote);
         }
 
-        for (const local of localResumes) {
+        for (const local of localCandidates) {
           const remote = mergedMap.get(local.id);
           if (!remote) {
-            mergedMap.set(local.id, { ...local, userId: uid });
-            toUpload.push({ ...local, userId: uid });
+            const ownedLocal: ResumeDocument = { ...local, userId: uid };
+            mergedMap.set(local.id, ownedLocal);
+            toUpload.push(ownedLocal);
           } else {
             const { winner, archivedSnapshot } = resolveResumeConflict(local, remote);
             mergedMap.set(local.id, { ...winner, userId: uid });
@@ -141,18 +208,25 @@ export function useCloudSync() {
           }
         }
 
-        const mergedList = Array.from(mergedMap.values()).sort(
-          (a, b) => (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0)
-        );
+        const mergedList = sortResumesByUpdatedDesc(Array.from(mergedMap.values()));
 
-        if (!cancelled && mergedList.length > 0) {
+        if (!cancelled) {
           skipNextSaveRef.current = true;
-          replaceAllResumes(mergedList);
+          replaceAllResumes(mergedList, accountMeta.lastOpenedResumeId);
+          setHasHydratedAccount(true);
+          setHydratingAccount(false);
         }
 
         for (const docToSave of toUpload) {
           if (cancelled) break;
           await saveAccountResume(uid, docToSave);
+        }
+
+        if (runOneTimeCleanup && !cancelled) {
+          const activeChosenId = useResumeStore.getState().activeResumeId || null;
+          await saveLastOpenedResumeId(uid, activeChosenId, {
+            emptyCleanupDoneAt: nowIso,
+          });
         }
 
         if (!cancelled) setCloudStatus('synced');
@@ -162,14 +236,37 @@ export function useCloudSync() {
             typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error'
           );
         }
+      } finally {
+        if (!cancelled) {
+          setHydratingAccount(false);
+          setHasHydratedAccount(true);
+        }
       }
     };
 
     void hydrate();
     return () => {
       cancelled = true;
+      inFlightUidRef.current = null;
+      setHydratingAccount(false);
     };
-  }, [user?.id, replaceAllResumes, addVersionSnapshot, setCloudStatus, processOfflineQueue]);
+  }, [
+    user?.id,
+    authReady,
+    replaceAllResumes,
+    addVersionSnapshot,
+    setCloudStatus,
+    processOfflineQueue,
+    setHydratingAccount,
+    setHasHydratedAccount,
+  ]);
+
+  // 2b. Remember the last opened resume in the user's account
+  useEffect(() => {
+    const uid = user?.id;
+    if (!uid || !hasHydratedAccount || !activeResumeId) return;
+    void saveLastOpenedResumeId(uid, activeResumeId);
+  }, [user?.id, hasHydratedAccount, activeResumeId]);
 
   // 3. Debounced 1-second autosave + exponential backoff retry
   useEffect(() => {
@@ -265,6 +362,7 @@ export function useCloudSync() {
 
   return {
     saveNow: async () => {
+      if (!activeResume) return;
       const uid = useAuthStore.getState().user?.id;
       if (!uid) {
         openAuthModal({ message: 'Create a free account so your resume is never lost' });

@@ -1,7 +1,10 @@
 import mammoth from 'mammoth';
 import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { createWorker } from 'tesseract.js';
 import { COPY } from '../../content/copy';
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -10,46 +13,53 @@ export type FileReadResult =
   | { ok: true; text: ''; isLikelyScan: true; buffer: ArrayBuffer }
   | { ok: false; error: string };
 
-function readPdfInWorker(buffer: ArrayBuffer, signal?: AbortSignal): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./pdfWorker.ts', import.meta.url), {
-      type: 'module',
-    });
-
-    const cleanup = () => {
-      worker.terminate();
-      signal?.removeEventListener('abort', onAbort);
-    };
-
-    const onAbort = () => {
-      cleanup();
-      reject(new Error('Cancelled'));
-    };
-
-    if (signal?.aborted) {
-      cleanup();
-      reject(new Error('Cancelled'));
-      return;
-    }
-    signal?.addEventListener('abort', onAbort);
-
-    worker.onmessage = (e: MessageEvent<{ ok: boolean; text?: string; error?: string }>) => {
-      cleanup();
-      if (e.data.ok) {
-        resolve(e.data.text ?? '');
-      } else {
-        reject(new Error(e.data.error || COPY.resumeImport.readError));
-      }
-    };
-
-    worker.onerror = () => {
-      cleanup();
-      reject(new Error(COPY.resumeImport.readError));
-    };
-
-    const copy = buffer.slice(0);
-    worker.postMessage({ buffer: copy }, [copy]);
+async function readPdfText(buffer: ArrayBuffer, signal?: AbortSignal): Promise<string> {
+  const data = new Uint8Array(buffer.slice(0));
+  const loadingTask = pdfjsLib.getDocument({
+    data,
+    disableAutoFetch: true,
+    disableStream: true,
   });
+
+  const onAbort = () => {
+    void loadingTask.destroy();
+  };
+
+  if (signal?.aborted) {
+    void loadingTask.destroy();
+    throw new Error('Cancelled');
+  }
+  signal?.addEventListener('abort', onAbort);
+
+  try {
+    const pdf = await loadingTask.promise;
+    const pages: string[] = [];
+
+    for (let i = 1; i <= pdf.numPages; i += 1) {
+      if (signal?.aborted) throw new Error('Cancelled');
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      let lastY: number | null = null;
+      let pageText = '';
+
+      for (const item of content.items) {
+        if (!('str' in item)) continue;
+        const y = Array.isArray(item.transform) ? item.transform[5] : null;
+        if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+          pageText += '\n';
+        } else if (pageText && !pageText.endsWith('\n') && !pageText.endsWith(' ')) {
+          pageText += ' ';
+        }
+        pageText += item.str;
+        lastY = y;
+      }
+      pages.push(pageText.trim());
+    }
+
+    return pages.join('\n\n');
+  } finally {
+    signal?.removeEventListener('abort', onAbort);
+  }
 }
 
 export async function readResumeFile(
@@ -89,7 +99,7 @@ export async function readResumeFile(
     }
 
     // PDF
-    const text = await readPdfInWorker(buffer, signal);
+    const text = await readPdfText(buffer, signal);
     if (text.replace(/\s+/g, '').length < 40) {
       return { ok: true, text: '', isLikelyScan: true, buffer };
     }
@@ -107,10 +117,7 @@ export async function extractTextWithOcr(
   signal?: AbortSignal
 ): Promise<string> {
   const data = new Uint8Array(buffer.slice(0));
-  const pdf = await pdfjsLib.getDocument({
-    data,
-    worker: null as unknown as undefined,
-  }).promise;
+  const pdf = await pdfjsLib.getDocument({ data }).promise;
 
   const ocrWorker = await createWorker('eng');
   const pages: string[] = [];

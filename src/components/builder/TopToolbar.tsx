@@ -63,7 +63,9 @@ export function TopToolbar({
 }: TopToolbarProps) {
   const activeResume = useActiveResume();
   const allResumes = useResumeStore((s) => s.resumes);
-  const resumes = allResumes.filter((r) => !r.deletedAt);
+  const resumes = [...allResumes]
+    .filter((r) => !r.deletedAt)
+    .sort((a, b) => (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0));
   const darkMode = useResumeStore((s) => s.darkMode);
   const setView = useResumeStore((s) => s.setView);
   const toggleDarkMode = useResumeStore((s) => s.toggleDarkMode);
@@ -173,6 +175,27 @@ export function TopToolbar({
             >
               <span className="truncate">{activeResume.name}</span>
               <ChevronDown size={14} strokeWidth={1.5} className="shrink-0 text-ink-muted" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const newId = createResume({
+                  name: COPY.toolbar.defaultNewName(resumes.length + 1),
+                  domain: activeResume.domain,
+                  useSampleData: false,
+                });
+                if (authToken) {
+                  const created = useResumeStore
+                    .getState()
+                    .resumes.find((r) => r.id === newId);
+                  if (created) api.upsertResume(authToken, created).catch(() => {});
+                }
+              }}
+              className="ui-transition hidden sm:inline-flex h-8 items-center gap-1 rounded-control border border-hairline px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
+            >
+              <Plus size={13} strokeWidth={1.75} />
+              New resume
             </button>
 
             <button
@@ -320,17 +343,40 @@ export function TopToolbar({
                     })}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setResumeMenuOpen(false);
-                      onOpenResumeManager();
-                    }}
-                    className="ui-transition mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-control border border-hairline py-1.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
-                  >
-                    <FolderOpen size={13} strokeWidth={1.5} />
-                    {COPY.toolbar.manageResumesLabel}
-                  </button>
+                  <div className="mt-2 flex items-center gap-1.5 border-t border-hairline pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newId = createResume({
+                          name: COPY.toolbar.defaultNewName(resumes.length + 1),
+                          domain: activeResume.domain,
+                          useSampleData: false,
+                        });
+                        if (authToken) {
+                          const created = useResumeStore
+                            .getState()
+                            .resumes.find((r) => r.id === newId);
+                          if (created) api.upsertResume(authToken, created).catch(() => {});
+                        }
+                        setResumeMenuOpen(false);
+                      }}
+                      className="ui-transition flex flex-1 items-center justify-center gap-1 rounded-control bg-accent py-1.5 text-[12px] font-medium text-white hover:bg-accent-hover cursor-pointer"
+                    >
+                      <Plus size={13} strokeWidth={1.75} />
+                      New resume
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResumeMenuOpen(false);
+                        onOpenResumeManager();
+                      }}
+                      className="ui-transition flex flex-1 items-center justify-center gap-1.5 rounded-control border border-hairline py-1.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
+                    >
+                      <FolderOpen size={13} strokeWidth={1.5} />
+                      All resumes
+                    </button>
+                  </div>
                 </div>
               </>
             )}

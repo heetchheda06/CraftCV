@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { DEFAULT_SECTION_ORDER } from '../data/customizationOptions';
 import { getDomainPreset } from '../data/domains';
 import { buildResumeDataFromPack, getProfessionPack } from '../data/packs';
+import { pickInitialActiveResume, sanitizeResumeDocument } from '../features/cloud/resumeLoader';
 import { appendVersionSnapshot } from '../features/cloud/syncEngine';
 import {
   createDefaultCustomization,
@@ -28,21 +29,18 @@ function generateId(prefix = 'res'): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function createInitialDocument(): ResumeDocument {
-  const now = new Date().toISOString();
-  return {
-    id: generateId('doc'),
-    name: 'My Professional Resume',
-    domain: 'general',
-    mode: 'resume',
-    data: getSampleResumeData('general'),
-    customization: createDefaultCustomization('general'),
-    version: 1,
-    deletedAt: null,
-    createdAt: now,
-    updatedAt: now,
-  };
-}
+const FALLBACK_EMPTY_DOC: ResumeDocument = {
+  id: '__empty__',
+  name: 'Resume',
+  domain: 'general',
+  mode: 'resume',
+  data: createEmptyResumeData(),
+  customization: createDefaultCustomization('general'),
+  version: 1,
+  deletedAt: null,
+  createdAt: '',
+  updatedAt: '',
+};
 
 export type AppView = 'landing' | 'builder';
 
@@ -61,11 +59,21 @@ interface ResumeStoreState {
   // Multi-resume collection
   resumes: ResumeDocument[];
   activeResumeId: string;
+  lastOpenedResumeId: string | null;
+  isHydratingAccount: boolean;
+  hasHydratedAccount: boolean;
+  requestedResumeId: string | null;
+  routeNotFoundId: string | null;
   versionHistory: Record<string, ResumeVersionSnapshot[]>;
   lastDeletedToast: { id: string; name: string } | null;
 
   // Actions: UI
   setView: (view: AppView) => void;
+  setHydratingAccount: (loading: boolean) => void;
+  setHasHydratedAccount: (done: boolean) => void;
+  setRequestedResumeId: (id: string | null) => void;
+  setRouteNotFoundId: (id: string | null) => void;
+  setLastOpenedResumeId: (id: string | null) => void;
   toggleDarkMode: () => void;
   setActiveStep: (step: SectionKey) => void;
   toggleHighlightKeywords: () => void;
@@ -90,7 +98,7 @@ interface ResumeStoreState {
   restoreResumeVersion: (resumeId: string, snapshot: ResumeVersionSnapshot) => void;
   addVersionSnapshot: (resumeId: string, snapshot: ResumeVersionSnapshot) => void;
   importResume: (doc: Omit<ResumeDocument, 'id' | 'createdAt' | 'updatedAt'>) => string;
-  replaceAllResumes: (resumes: ResumeDocument[]) => void;
+  replaceAllResumes: (resumes: ResumeDocument[], preferredId?: string | null) => void;
   mergeCloudResumes: (cloudResumes: ResumeDocument[]) => void;
   resetForLogout: () => void;
 
@@ -125,26 +133,39 @@ if (typeof window !== 'undefined') {
   }
 }
 
-const initialDoc = createInitialDocument();
-
 export const useResumeStore = create<ResumeStoreState>()(
   persist(
     (set, get) => ({
       view: 'landing',
       darkMode: false,
       activeStep: 'personalInfo',
-      lastSavedAt: initialDoc.updatedAt,
+      lastSavedAt: null,
       highlightMatchedKeywords: false,
       atsPageCount: 1,
       exampleResumeIds: [],
       aiEnabled: true,
       aiConsentGiven: false,
-      resumes: [initialDoc],
-      activeResumeId: initialDoc.id,
+      resumes: [],
+      activeResumeId: '',
+      lastOpenedResumeId: null,
+      isHydratingAccount: false,
+      hasHydratedAccount: false,
+      requestedResumeId: null,
+      routeNotFoundId: null,
       versionHistory: {},
       lastDeletedToast: null,
 
       setView: (view) => set({ view }),
+
+      setHydratingAccount: (isHydratingAccount) => set({ isHydratingAccount }),
+
+      setHasHydratedAccount: (hasHydratedAccount) => set({ hasHydratedAccount }),
+
+      setRequestedResumeId: (requestedResumeId) => set({ requestedResumeId }),
+
+      setRouteNotFoundId: (routeNotFoundId) => set({ routeNotFoundId }),
+
+      setLastOpenedResumeId: (lastOpenedResumeId) => set({ lastOpenedResumeId }),
 
       toggleDarkMode: () => set((state) => ({ darkMode: !state.darkMode })),
 
@@ -163,8 +184,16 @@ export const useResumeStore = create<ResumeStoreState>()(
 
       selectResume: (id) =>
         set((state) => {
-          const exists = state.resumes.some((r) => r.id === id);
-          return exists ? { activeResumeId: id, activeStep: 'personalInfo' } : state;
+          const exists = state.resumes.some((r) => r.id === id && !r.deletedAt);
+          return exists
+            ? {
+              activeResumeId: id,
+              lastOpenedResumeId: id,
+              routeNotFoundId: null,
+              requestedResumeId: null,
+              activeStep: 'personalInfo',
+            }
+            : state;
         }),
 
       createResume: (options) => {
@@ -189,6 +218,9 @@ export const useResumeStore = create<ResumeStoreState>()(
         set((state) => ({
           resumes: [newDoc, ...state.resumes],
           activeResumeId: newId,
+          lastOpenedResumeId: newId,
+          routeNotFoundId: null,
+          requestedResumeId: null,
           activeStep: 'personalInfo',
           lastSavedAt: now,
         }));
@@ -210,6 +242,8 @@ export const useResumeStore = create<ResumeStoreState>()(
         set((state) => ({
           resumes: [copy, ...state.resumes],
           activeResumeId: copyId,
+          lastOpenedResumeId: copyId,
+          routeNotFoundId: null,
           lastSavedAt: now,
         }));
         return copyId;
@@ -241,21 +275,23 @@ export const useResumeStore = create<ResumeStoreState>()(
           const activeRemaining = updatedResumes.filter((r) => !r.deletedAt);
 
           if (activeRemaining.length === 0) {
-            const fresh = createInitialDocument();
             return {
-              resumes: [fresh, ...updatedResumes],
-              activeResumeId: fresh.id,
+              resumes: updatedResumes,
+              activeResumeId: '',
+              lastOpenedResumeId: null,
               activeStep: 'personalInfo',
               lastDeletedToast: { id, name: target.name },
               lastSavedAt: now,
             };
           }
 
+          const fallback = pickInitialActiveResume(activeRemaining);
           const nextActive =
-            state.activeResumeId === id ? activeRemaining[0].id : state.activeResumeId;
+            state.activeResumeId === id ? (fallback?.id ?? '') : state.activeResumeId;
           return {
             resumes: updatedResumes,
             activeResumeId: nextActive,
+            lastOpenedResumeId: nextActive || null,
             lastDeletedToast: { id, name: target.name },
             lastSavedAt: now,
           };
@@ -271,6 +307,8 @@ export const useResumeStore = create<ResumeStoreState>()(
               : r
           ),
           activeResumeId: id,
+          lastOpenedResumeId: id,
+          routeNotFoundId: null,
           lastDeletedToast: null,
           lastSavedAt: now,
         }));
@@ -283,18 +321,21 @@ export const useResumeStore = create<ResumeStoreState>()(
           const remaining = state.resumes.filter((r) => r.id !== id);
           const activeRemaining = remaining.filter((r) => !r.deletedAt);
           if (activeRemaining.length === 0) {
-            const fresh = createInitialDocument();
             return {
-              resumes: [fresh, ...remaining],
-              activeResumeId: fresh.id,
+              resumes: remaining,
+              activeResumeId: '',
+              lastOpenedResumeId: null,
               versionHistory: nextHistory,
               lastDeletedToast: null,
             };
           }
+          const fallback = pickInitialActiveResume(activeRemaining);
+          const nextActive =
+            state.activeResumeId === id ? (fallback?.id ?? '') : state.activeResumeId;
           return {
             resumes: remaining,
-            activeResumeId:
-              state.activeResumeId === id ? activeRemaining[0].id : state.activeResumeId,
+            activeResumeId: nextActive,
+            lastOpenedResumeId: nextActive || null,
             versionHistory: nextHistory,
             lastDeletedToast: null,
           };
@@ -314,15 +355,15 @@ export const useResumeStore = create<ResumeStoreState>()(
             resumes: state.resumes.map((r) =>
               r.id === resumeId
                 ? {
-                    ...r,
-                    name: snapshot.name,
-                    domain: snapshot.domain,
-                    mode: snapshot.mode,
-                    data: snapshot.data,
-                    customization: snapshot.customization,
-                    version: (r.version ?? 1) + 1,
-                    updatedAt: now,
-                  }
+                  ...r,
+                  name: snapshot.name,
+                  domain: snapshot.domain,
+                  mode: snapshot.mode,
+                  data: snapshot.data,
+                  customization: snapshot.customization,
+                  version: (r.version ?? 1) + 1,
+                  updatedAt: now,
+                }
                 : r
             ),
             versionHistory: {
@@ -359,19 +400,34 @@ export const useResumeStore = create<ResumeStoreState>()(
         set((state) => ({
           resumes: [newDoc, ...state.resumes],
           activeResumeId: newId,
+          lastOpenedResumeId: newId,
+          routeNotFoundId: null,
           activeStep: 'personalInfo',
           lastSavedAt: now,
         }));
         return newId;
       },
 
-      replaceAllResumes: (incomingResumes) => {
-        if (incomingResumes.length === 0) return;
+      replaceAllResumes: (incomingResumes, preferredId) => {
+        const sanitized = incomingResumes
+          .filter((r): r is ResumeDocument => Boolean(r && typeof r.id === 'string'))
+          .map((r) => sanitizeResumeDocument(r));
         set((state) => {
-          const keepActive = incomingResumes.some((r) => r.id === state.activeResumeId);
+          const requestedId = state.requestedResumeId;
+          const chosen = pickInitialActiveResume(sanitized, [
+            requestedId,
+            preferredId,
+            state.lastOpenedResumeId,
+          ]);
+          const notFound =
+            requestedId && !sanitized.some((r) => r.id === requestedId && !r.deletedAt)
+              ? requestedId
+              : null;
           return {
-            resumes: incomingResumes,
-            activeResumeId: keepActive ? state.activeResumeId : incomingResumes[0].id,
+            resumes: sanitized,
+            activeResumeId: chosen?.id ?? '',
+            lastOpenedResumeId: chosen?.id ?? null,
+            routeNotFoundId: notFound,
             lastSavedAt: new Date().toISOString(),
           };
         });
@@ -399,22 +455,32 @@ export const useResumeStore = create<ResumeStoreState>()(
           const merged = Array.from(byId.values()).sort(
             (a, b) => (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0)
           );
-          const keepActive = merged.some((r) => r.id === state.activeResumeId);
+          const chosen = pickInitialActiveResume(merged, [
+            state.requestedResumeId,
+            state.lastOpenedResumeId,
+            state.activeResumeId,
+          ]);
           return {
             resumes: merged,
-            activeResumeId: keepActive ? state.activeResumeId : merged[0].id,
+            activeResumeId: chosen?.id ?? '',
+            lastOpenedResumeId: chosen?.id ?? null,
             lastSavedAt: new Date().toISOString(),
           };
         });
       },
 
       resetForLogout: () => {
-        const fresh = createInitialDocument();
         set({
-          resumes: [fresh],
-          activeResumeId: fresh.id,
+          view: 'landing',
+          resumes: [],
+          activeResumeId: '',
+          lastOpenedResumeId: null,
+          isHydratingAccount: false,
+          hasHydratedAccount: false,
+          requestedResumeId: null,
+          routeNotFoundId: null,
           activeStep: 'personalInfo',
-          lastSavedAt: fresh.updatedAt,
+          lastSavedAt: null,
         });
       },
 
@@ -510,14 +576,13 @@ export const useResumeStore = create<ResumeStoreState>()(
             // Ignore storage errors
           }
         }
-        const fresh = createInitialDocument();
-        fresh.data = createEmptyResumeData();
         set({
-          resumes: [fresh],
-          activeResumeId: fresh.id,
+          resumes: [],
+          activeResumeId: '',
+          lastOpenedResumeId: null,
           activeStep: 'personalInfo',
           exampleResumeIds: [],
-          lastSavedAt: fresh.updatedAt,
+          lastSavedAt: null,
         });
       },
 
@@ -582,26 +647,26 @@ export const useResumeStore = create<ResumeStoreState>()(
           const nextResumes = state.resumes.map((r) =>
             r.id === state.activeResumeId
               ? {
-                  ...r,
-                  data: {
-                    ...r.data,
-                    [section]: value,
-                  },
-                  version: nextVersion,
-                  updatedAt: now,
-                }
+                ...r,
+                data: {
+                  ...r.data,
+                  [section]: value,
+                },
+                version: nextVersion,
+                updatedAt: now,
+              }
               : r
           );
           const updated = nextResumes.find((r) => r.id === state.activeResumeId);
           const nextHistory =
             updated && (nextVersion % 3 === 0 || nextVersion <= 2)
               ? {
-                  ...state.versionHistory,
-                  [updated.id]: appendVersionSnapshot(
-                    state.versionHistory[updated.id] ?? [],
-                    updated
-                  ),
-                }
+                ...state.versionHistory,
+                [updated.id]: appendVersionSnapshot(
+                  state.versionHistory[updated.id] ?? [],
+                  updated
+                ),
+              }
               : state.versionHistory;
 
           return {
@@ -628,12 +693,12 @@ export const useResumeStore = create<ResumeStoreState>()(
           const updated = nextResumes.find((r) => r.id === state.activeResumeId);
           const nextHistory = updated
             ? {
-                ...state.versionHistory,
-                [updated.id]: appendVersionSnapshot(
-                  state.versionHistory[updated.id] ?? [],
-                  updated
-                ),
-              }
+              ...state.versionHistory,
+              [updated.id]: appendVersionSnapshot(
+                state.versionHistory[updated.id] ?? [],
+                updated
+              ),
+            }
             : state.versionHistory;
 
           return {
@@ -653,10 +718,10 @@ export const useResumeStore = create<ResumeStoreState>()(
           resumes: state.resumes.map((r) =>
             r.id === state.activeResumeId
               ? {
-                  ...r,
-                  customization: { ...r.customization, ...patch },
-                  updatedAt: now,
-                }
+                ...r,
+                customization: { ...r.customization, ...patch },
+                updatedAt: now,
+              }
               : r
           ),
           lastSavedAt: now,
@@ -722,19 +787,48 @@ export const useResumeStore = create<ResumeStoreState>()(
         darkMode: state.darkMode,
         resumes: state.resumes,
         activeResumeId: state.activeResumeId,
+        lastOpenedResumeId: state.lastOpenedResumeId,
         versionHistory: state.versionHistory,
         lastSavedAt: state.lastSavedAt,
         exampleResumeIds: state.exampleResumeIds,
         aiEnabled: state.aiEnabled,
         aiConsentGiven: state.aiConsentGiven,
       }),
+      merge: (persisted, current) => {
+        const p = (persisted as Partial<ResumeStoreState>) || {};
+        const rawResumes = Array.isArray(p.resumes) ? p.resumes : [];
+        const sanitizedResumes: ResumeDocument[] = rawResumes
+          .filter((r): r is ResumeDocument => Boolean(r && typeof r.id === 'string'))
+          .map((r) => sanitizeResumeDocument(r));
+
+        const activeList = sanitizedResumes.filter((r) => !r.deletedAt);
+        const validActiveId =
+          p.activeResumeId && activeList.some((r) => r.id === p.activeResumeId)
+            ? p.activeResumeId
+            : activeList[0]?.id ?? '';
+
+        return {
+          ...current,
+          ...p,
+          resumes: sanitizedResumes,
+          activeResumeId: validActiveId,
+          lastOpenedResumeId: p.lastOpenedResumeId ?? (validActiveId || null),
+          isHydratingAccount: false,
+          hasHydratedAccount: false,
+        };
+      },
     }
   )
 );
 
-export function useActiveResume(): ResumeDocument {
+export function useMaybeActiveResume(): ResumeDocument | null {
   const resumes = useResumeStore((s) => s.resumes);
   const activeId = useResumeStore((s) => s.activeResumeId);
   const activeList = resumes.filter((r) => !r.deletedAt);
-  return activeList.find((r) => r.id === activeId) ?? activeList[0] ?? resumes[0];
+  if (activeList.length === 0) return null;
+  return activeList.find((r) => r.id === activeId) ?? activeList[0] ?? null;
+}
+
+export function useActiveResume(): ResumeDocument {
+  return useMaybeActiveResume() ?? FALLBACK_EMPTY_DOC;
 }

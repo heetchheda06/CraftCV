@@ -2,12 +2,16 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Strict row-level security: users can only read and write their own resumes and version history
-    match /users/{userId}/resumes/{resumeId} {
+    // Strict row-level security: users can only read and write their own profile, resumes, and version history
+    match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
 
-      match /versions/{versionId} {
+      match /resumes/{resumeId} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
+
+        match /versions/{versionId} {
+          allow read, write: if request.auth != null && request.auth.uid == userId;
+        }
       }
     }
   }

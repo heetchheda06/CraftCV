@@ -13,15 +13,16 @@ interface VersionHistoryModalProps {
   onClose: () => void;
 }
 
+const EMPTY_HISTORY: ResumeVersionSnapshot[] = [];
+
 export function VersionHistoryModal({
   open,
   resumeId,
   onClose,
 }: VersionHistoryModalProps) {
   const user = useAuthStore((s) => s.user);
-  const localHistory = useResumeStore((s) =>
-    resumeId ? s.versionHistory[resumeId] ?? [] : []
-  );
+  const versionHistory = useResumeStore((s) => s.versionHistory);
+  const localHistory = resumeId ? versionHistory[resumeId] ?? EMPTY_HISTORY : EMPTY_HISTORY;
   const restoreResumeVersion = useResumeStore((s) => s.restoreResumeVersion);
 
   const [remoteHistory, setRemoteHistory] = useState<ResumeVersionSnapshot[]>([]);

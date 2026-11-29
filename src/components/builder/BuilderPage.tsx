@@ -5,7 +5,10 @@ import {
   Eye,
   EyeOff,
   FileEdit,
+  FileText,
+  FolderOpen,
   LayoutTemplate,
+  Plus,
   Printer,
   RotateCcw,
   ShieldCheck,
@@ -15,13 +18,14 @@ import {
 } from 'lucide-react';
 import { COPY } from '../../content/copy';
 import { PAGE_DIMENSIONS } from '../../data/customizationOptions';
+import { DOMAIN_PRESETS } from '../../data/domains';
 import { AtsPanel } from '../../features/ats/AtsPanel';
 import { ExportSafeguardModal } from '../../features/ats/ExportSafeguardModal';
 import { useAtsAnalysis } from '../../features/ats/useAtsAnalysis';
 import { LinkedInImportModal } from '../../features/import/LinkedInImportModal';
 import { ResumeImportModal } from '../../features/import/ResumeImportModal';
 import { useAuthStore } from '../../store/useAuthStore';
-import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
+import { useActiveResume, useMaybeActiveResume, useResumeStore } from '../../store/useResumeStore';
 import type { OrderableSectionKey, SectionKey } from '../../types/resume';
 import { TemplateRenderer } from '../templates/TemplateRenderer';
 import { AccordionItem, Badge, Button } from '../ui';
@@ -55,7 +59,13 @@ interface BuilderPageProps {
 }
 
 export function BuilderPage({ onSaveNow }: BuilderPageProps) {
+  const maybeActiveResume = useMaybeActiveResume();
   const activeResume = useActiveResume();
+  const isHydratingAccount = useResumeStore((s) => s.isHydratingAccount);
+  const routeNotFoundId = useResumeStore((s) => s.routeNotFoundId);
+  const setRouteNotFoundId = useResumeStore((s) => s.setRouteNotFoundId);
+  const createResume = useResumeStore((s) => s.createResume);
+  const setView = useResumeStore((s) => s.setView);
   const activeStep = useResumeStore((s) => s.activeStep);
   const setActiveStep = useResumeStore((s) => s.setActiveStep);
   const clearActiveResumeData = useResumeStore((s) => s.clearActiveResumeData);
@@ -160,7 +170,117 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
     }
   };
 
-  const pageDims = PAGE_DIMENSIONS[activeResume.customization.pageSize];
+  const pageDims = PAGE_DIMENSIONS[activeResume.customization?.pageSize] ?? PAGE_DIMENSIONS.letter;
+
+  if (isHydratingAccount) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-canvas-page px-4 text-center">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-tint text-accent animate-pulse">
+          <FileText size={22} strokeWidth={1.75} />
+        </div>
+        <p className="mt-4 font-display text-[17px] font-semibold text-ink-primary">
+          Getting your resume...
+        </p>
+        <p className="mt-1 text-[13px] text-ink-muted">
+          Opening the last resume you worked on.
+        </p>
+      </div>
+    );
+  }
+
+  if (routeNotFoundId) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-canvas-page px-4 text-center">
+        <div className="w-full max-w-md rounded-2xl border border-hairline bg-canvas-surface p-8 shadow-sm">
+          <h1 className="font-display text-[20px] font-semibold text-ink-primary">
+            We couldn&apos;t find that resume
+          </h1>
+          <p className="mt-2 text-[14px] text-ink-secondary">
+            It may have been deleted or moved. Open My resumes to pick another one.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                setRouteNotFoundId(null);
+                setManagerOpen(true);
+              }}
+            >
+              <FolderOpen size={15} strokeWidth={1.75} />
+              My resumes
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => {
+                setRouteNotFoundId(null);
+                if (!maybeActiveResume) setView('landing');
+              }}
+            >
+              {maybeActiveResume ? 'Open latest resume' : 'Back home'}
+            </Button>
+          </div>
+        </div>
+        <ResumeManagerModal open={managerOpen} onClose={() => setManagerOpen(false)} />
+      </div>
+    );
+  }
+
+  if (!maybeActiveResume) {
+    const startFields = DOMAIN_PRESETS.filter((d) => d.id !== 'general');
+    return (
+      <div className="min-h-screen bg-canvas-page px-4 py-10 sm:px-8">
+        <div className="mx-auto max-w-4xl">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-6">
+            <div>
+              <h1 className="font-display text-[24px] font-semibold text-ink-primary">
+                Choose your field
+              </h1>
+              <p className="mt-1 text-[14px] text-ink-secondary">
+                Pick a field to start with helpful examples, or start a blank resume.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="secondary" size="md" onClick={() => setView('landing')}>
+                Back home
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => createResume({ name: 'My Resume', domain: 'general', useSampleData: false })}
+              >
+                <Plus size={15} strokeWidth={1.75} />
+                New resume
+              </Button>
+            </div>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {startFields.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() =>
+                  createResume({
+                    name: `${preset.shortName} Resume`,
+                    domain: preset.id,
+                    useSampleData: true,
+                  })
+                }
+                className="ui-transition flex flex-col items-start rounded-card border border-hairline bg-canvas-surface p-5 text-left hover:border-accent/50 hover:shadow-sm cursor-pointer"
+              >
+                <span className="font-display text-[15px] font-semibold text-ink-primary">
+                  {preset.name}
+                </span>
+                <span className="mt-1 text-[13px] text-ink-muted">{preset.tagline}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-canvas-page text-ink-primary">

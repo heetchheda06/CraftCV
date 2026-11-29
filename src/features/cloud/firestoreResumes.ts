@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   limit,
   orderBy,
@@ -10,7 +11,18 @@ import {
 } from 'firebase/firestore';
 import { firebaseDb } from '../../lib/firebase';
 import type { ResumeDocument, ResumeVersionSnapshot } from '../../types/resume';
+import { sanitizeResumeDocument, sortResumesByUpdatedDesc } from './resumeLoader';
 import { isTrashExpired, MAX_VERSION_SNAPSHOTS } from './syncEngine';
+
+export interface AccountMeta {
+  lastOpenedResumeId?: string | null;
+  emptyCleanupDoneAt?: string | null;
+  updatedAt?: string;
+}
+
+function userDocRef(uid: string) {
+  return doc(firebaseDb, 'users', uid);
+}
 
 function resumesCollection(uid: string) {
   return collection(firebaseDb, 'users', uid, 'resumes');
@@ -39,18 +51,64 @@ export async function fetchAccountResumes(uid: string): Promise<ResumeDocument[]
       await permanentlyDeleteAccountResume(uid, raw.id).catch(() => {});
       continue;
     }
-    results.push({
-      ...raw,
-      id: raw.id || d.id,
-      userId: uid,
-      version: raw.version ?? 1,
-      deletedAt: raw.deletedAt ?? null,
-    });
+    results.push(
+      sanitizeResumeDocument({
+        ...raw,
+        id: raw.id || d.id,
+        userId: uid,
+      })
+    );
   }
 
-  return results.sort(
-    (a, b) => (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0)
-  );
+  return sortResumesByUpdatedDesc(results);
+}
+
+export async function fetchNewestAccountResume(
+  uid: string
+): Promise<ResumeDocument | null> {
+  const q = query(resumesCollection(uid), orderBy('updatedAt', 'desc'), limit(1));
+  const snap = await getDocs(q).catch(() => null);
+  if (!snap || snap.empty) return null;
+  const d = snap.docs[0];
+  const raw = d.data() as ResumeDocument;
+  if (raw.deletedAt) return null;
+  return {
+    ...raw,
+    id: raw.id || d.id,
+    userId: uid,
+    version: raw.version ?? 1,
+    deletedAt: null,
+  };
+}
+
+export async function fetchAccountMeta(uid: string): Promise<AccountMeta> {
+  try {
+    const snap = await getDoc(userDocRef(uid));
+    if (!snap.exists()) return {};
+    return (snap.data() as AccountMeta) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export async function saveLastOpenedResumeId(
+  uid: string,
+  resumeId: string | null,
+  extra?: Partial<AccountMeta>
+): Promise<void> {
+  try {
+    await setDoc(
+      userDocRef(uid),
+      {
+        lastOpenedResumeId: resumeId,
+        updatedAt: new Date().toISOString(),
+        ...extra,
+      },
+      { merge: true }
+    );
+  } catch {
+    // Best-effort account preference write
+  }
 }
 
 export async function saveAccountResume(

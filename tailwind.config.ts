@@ -70,6 +70,10 @@ const config: Config = {
       transitionDuration: {
         ui: '175ms',
       },
+      boxShadow: {
+        'glass-3d': '0 14px 40px -14px rgba(79, 70, 229, 0.2)',
+        'glow-indigo': '0 24px 60px -12px rgba(79, 70, 229, 0.35)',
+      },
     },
   },
 };
