@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, ChevronDown, Lightbulb, Sparkles } from 'lucide-react';
+import { COPY } from '../../../content/copy';
 import type { DomainPreset } from '../../../data/domains';
 
 interface ActionVerbHelperProps {
@@ -31,7 +32,7 @@ export function ActionVerbHelper({ preset, onInsertVerb }: ActionVerbHelperProps
       >
         <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-secondary">
           <Sparkles size={13} strokeWidth={1.5} className="text-accent" />
-          Writing tips &amp; {preset.shortName} action verbs
+          {COPY.forms.actionVerbs.title(preset.shortName)}
         </span>
         <ChevronDown
           size={14}

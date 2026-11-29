@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   DndContext,
   PointerSensor,
@@ -15,7 +16,8 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Eye, EyeOff, GripVertical, RotateCcw } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff, GripVertical, HelpCircle, RotateCcw } from 'lucide-react';
+import { COPY } from '../../content/copy';
 import {
   DATE_FORMAT_OPTIONS,
   FONT_PAIRINGS,
@@ -73,7 +75,7 @@ function SortableSectionRow({
         <button
           type="button"
           className="cursor-grab touch-none rounded p-0.5 text-ink-muted hover:text-ink-primary active:cursor-grabbing"
-          aria-label={`Reorder ${SECTION_LABELS[id]}`}
+          aria-label={COPY.style.moveAria(SECTION_LABELS[id])}
           {...attributes}
           {...listeners}
         >
@@ -87,7 +89,11 @@ function SortableSectionRow({
       <button
         type="button"
         onClick={onToggle}
-        aria-label={isHidden ? `Show ${SECTION_LABELS[id]}` : `Hide ${SECTION_LABELS[id]}`}
+        aria-label={
+          isHidden
+            ? COPY.style.showAria(SECTION_LABELS[id])
+            : COPY.style.hideAria(SECTION_LABELS[id])
+        }
         className={`ui-transition rounded-control p-1.5 cursor-pointer ${
           isHidden
             ? 'text-ink-subtle hover:bg-canvas-subtle hover:text-ink-primary'
@@ -117,6 +123,7 @@ export function CustomizePanel({ open, onClose }: CustomizePanelProps) {
   );
 
   const { customization } = activeResume;
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -141,24 +148,24 @@ export function CustomizePanel({ open, onClose }: CustomizePanelProps) {
     <Drawer
       open={open}
       onClose={onClose}
-      title="Customize"
-      subtitle="Typography, spacing, and section order."
+      title={COPY.style.title}
+      subtitle={COPY.style.subtitle}
       widthClass="w-full max-w-[400px]"
     >
       <div className="space-y-6">
         <div className="flex items-center justify-end">
           <Button variant="ghost" size="sm" onClick={resetDesign}>
             <RotateCcw size={13} strokeWidth={1.5} />
-            Reset defaults
+            {COPY.style.reset}
           </Button>
         </div>
 
         {/* Accent Color */}
         <section className="space-y-2.5 border-t border-hairline pt-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-[13px] font-medium text-ink-primary">Accent color</h3>
+            <h3 className="text-[13px] font-medium text-ink-primary">{COPY.style.accentColor}</h3>
             <label className="inline-flex cursor-pointer items-center gap-1.5 text-[12px] text-ink-muted">
-              <span>Custom</span>
+              <span>{COPY.style.customColor}</span>
               <input
                 type="color"
                 value={customization.accentColor}
@@ -195,9 +202,9 @@ export function CustomizePanel({ open, onClose }: CustomizePanelProps) {
 
         {/* Font Pairing */}
         <section className="space-y-2 border-t border-hairline pt-4">
-          <h3 className="text-[13px] font-medium text-ink-primary">Font pairing</h3>
+          <h3 className="text-[13px] font-medium text-ink-primary">{COPY.style.fontPairing}</h3>
           <div className="grid gap-1.5">
-            {FONT_PAIRINGS.map((pair) => {
+            {FONT_PAIRINGS.slice(0, 4).map((pair) => {
               const selected = customization.fontPairing === pair.id;
               return (
                 <button
@@ -223,10 +230,10 @@ export function CustomizePanel({ open, onClose }: CustomizePanelProps) {
           </div>
         </section>
 
-        {/* Typography & Page Settings */}
-        <section className="grid grid-cols-2 gap-3 border-t border-hairline pt-4">
+        {/* Text size */}
+        <section className="border-t border-hairline pt-4">
           <Select
-            label="Font size"
+            label={COPY.style.fontSize}
             value={customization.fontSize}
             onChange={(e) =>
               updateCustomization({ fontSize: e.target.value as FontSizeOption })
@@ -238,73 +245,97 @@ export function CustomizePanel({ open, onClose }: CustomizePanelProps) {
               </option>
             ))}
           </Select>
+        </section>
 
-          <Select
-            label="Line spacing"
-            value={customization.lineSpacing}
-            onChange={(e) =>
-              updateCustomization({ lineSpacing: e.target.value as LineSpacingOption })
-            }
+        {/* More options (collapsed by default) */}
+        <section className="border-t border-hairline pt-4">
+          <button
+            type="button"
+            onClick={() => setMoreOpen((prev) => !prev)}
+            aria-expanded={moreOpen}
+            className="flex w-full items-center justify-between text-left cursor-pointer"
           >
-            {(Object.keys(LINE_SPACING_SCALES) as LineSpacingOption[]).map((k) => (
-              <option key={k} value={k}>
-                {LINE_SPACING_SCALES[k].label}
-              </option>
-            ))}
-          </Select>
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-primary">
+              {COPY.style.moreOptions}
+              <span title={COPY.style.moreOptionsHelp} className="text-ink-muted">
+                <HelpCircle size={13} strokeWidth={1.5} />
+              </span>
+            </span>
+            <ChevronDown
+              size={15}
+              strokeWidth={1.5}
+              className={`ui-transition text-ink-muted ${moreOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
 
-          <Select
-            label="Margins"
-            value={customization.margins}
-            onChange={(e) =>
-              updateCustomization({ margins: e.target.value as MarginOption })
-            }
-          >
-            {(Object.keys(MARGIN_SCALES) as MarginOption[]).map((k) => (
-              <option key={k} value={k}>
-                {MARGIN_SCALES[k].label}
-              </option>
-            ))}
-          </Select>
+          {moreOpen && (
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <Select
+                label={COPY.style.lineSpacing}
+                value={customization.lineSpacing}
+                onChange={(e) =>
+                  updateCustomization({ lineSpacing: e.target.value as LineSpacingOption })
+                }
+              >
+                {(Object.keys(LINE_SPACING_SCALES) as LineSpacingOption[]).map((k) => (
+                  <option key={k} value={k}>
+                    {LINE_SPACING_SCALES[k].label}
+                  </option>
+                ))}
+              </Select>
 
-          <Select
-            label="Paper size"
-            value={customization.pageSize}
-            onChange={(e) =>
-              updateCustomization({ pageSize: e.target.value as PageSizeOption })
-            }
-          >
-            {(Object.keys(PAGE_DIMENSIONS) as PageSizeOption[]).map((k) => (
-              <option key={k} value={k}>
-                {PAGE_DIMENSIONS[k].label}
-              </option>
-            ))}
-          </Select>
+              <Select
+                label={COPY.style.margins}
+                value={customization.margins}
+                onChange={(e) =>
+                  updateCustomization({ margins: e.target.value as MarginOption })
+                }
+              >
+                {(Object.keys(MARGIN_SCALES) as MarginOption[]).map((k) => (
+                  <option key={k} value={k}>
+                    {MARGIN_SCALES[k].label}
+                  </option>
+                ))}
+              </Select>
 
-          <div className="col-span-2">
-            <Select
-              label="Date format"
-              value={customization.dateFormat}
-              onChange={(e) =>
-                updateCustomization({ dateFormat: e.target.value as DateFormatOption })
-              }
-            >
-              {DATE_FORMAT_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label} ({opt.example})
-                </option>
-              ))}
-            </Select>
-          </div>
+              <Select
+                label={COPY.style.paperSize}
+                value={customization.pageSize}
+                onChange={(e) =>
+                  updateCustomization({ pageSize: e.target.value as PageSizeOption })
+                }
+              >
+                {(Object.keys(PAGE_DIMENSIONS) as PageSizeOption[]).map((k) => (
+                  <option key={k} value={k}>
+                    {PAGE_DIMENSIONS[k].label}
+                  </option>
+                ))}
+              </Select>
+
+              <Select
+                label={COPY.style.dateFormat}
+                value={customization.dateFormat}
+                onChange={(e) =>
+                  updateCustomization({ dateFormat: e.target.value as DateFormatOption })
+                }
+              >
+                {DATE_FORMAT_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label} ({opt.example})
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
         </section>
 
         {/* Section Order & Visibility */}
         <section className="space-y-2 border-t border-hairline pt-4">
-          <div>
-            <h3 className="text-[13px] font-medium text-ink-primary">Section order</h3>
-            <p className="text-[12px] text-ink-muted">
-              Drag to reorder or toggle visibility.
-            </p>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-[13px] font-medium text-ink-primary">{COPY.style.sectionOrder}</h3>
+            <span title={COPY.style.sectionOrderHelp} className="text-ink-muted">
+              <HelpCircle size={13} strokeWidth={1.5} />
+            </span>
           </div>
 
           <DndContext

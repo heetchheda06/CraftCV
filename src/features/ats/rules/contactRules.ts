@@ -1,3 +1,4 @@
+import { COPY } from '../../../content/copy';
 import type { ResumeDocument } from '../../../types/resume';
 import type { AtsRuleResult } from '../types';
 
@@ -16,62 +17,62 @@ export function evaluateContactRules(resume: ResumeDocument): AtsRuleResult[] {
     {
       id: 'contact-name',
       category: 'contact',
-      label: 'Full name present',
+      label: COPY.jobReady.rules.contactName.label,
       status: personalInfo.fullName.trim().length >= 2 ? 'pass' : 'fail',
       weight: 25,
       earnedPoints: personalInfo.fullName.trim().length >= 2 ? 25 : 0,
       message:
         personalInfo.fullName.trim().length >= 2
-          ? 'Your full name is clearly formatted at the top of the document.'
-          : 'Add your full name so ATS parsers can index your candidate profile.',
+          ? COPY.jobReady.rules.contactName.pass
+          : COPY.jobReady.rules.contactName.fail,
       fixTarget: 'personalInfo',
     },
     {
       id: 'contact-email',
       category: 'contact',
-      label: 'Valid email address',
+      label: COPY.jobReady.rules.contactEmail.label,
       status: emailValid ? 'pass' : 'fail',
       weight: 25,
       earnedPoints: emailValid ? 25 : 0,
       message: emailValid
-        ? 'Valid email detected for recruiter outreach.'
-        : 'Provide a valid email address in Personal Info.',
+        ? COPY.jobReady.rules.contactEmail.pass
+        : COPY.jobReady.rules.contactEmail.fail,
       fixTarget: 'personalInfo',
     },
     {
       id: 'contact-phone',
       category: 'contact',
-      label: 'Phone number',
+      label: COPY.jobReady.rules.contactPhone.label,
       status: hasPhone ? 'pass' : 'warning',
       weight: 20,
       earnedPoints: hasPhone ? 20 : 0,
       message: hasPhone
-        ? 'Phone number is present.'
-        : 'Add a phone number—many ATS forms require a phone field.',
+        ? COPY.jobReady.rules.contactPhone.pass
+        : COPY.jobReady.rules.contactPhone.fail,
       fixTarget: 'personalInfo',
     },
     {
       id: 'contact-location',
       category: 'contact',
-      label: 'City / Location',
+      label: COPY.jobReady.rules.contactLocation.label,
       status: hasLocation ? 'pass' : 'warning',
       weight: 15,
       earnedPoints: hasLocation ? 15 : 0,
       message: hasLocation
-        ? 'Location helps match regional and hybrid/on-site job filters.'
-        : 'Include your city and state/country to pass location-based screening.',
+        ? COPY.jobReady.rules.contactLocation.pass
+        : COPY.jobReady.rules.contactLocation.fail,
       fixTarget: 'personalInfo',
     },
     {
       id: 'contact-links',
       category: 'contact',
-      label: 'LinkedIn, portfolio, or profile link',
+      label: COPY.jobReady.rules.contactLinks.label,
       status: hasProfileLink ? 'pass' : 'warning',
       weight: 15,
       earnedPoints: hasProfileLink ? 15 : 0,
       message: hasProfileLink
-        ? 'Professional profile or portfolio link included.'
-        : 'Add a LinkedIn profile, portfolio website, or professional link.',
+        ? COPY.jobReady.rules.contactLinks.pass
+        : COPY.jobReady.rules.contactLinks.fail,
       fixTarget: 'personalInfo',
     },
   ];

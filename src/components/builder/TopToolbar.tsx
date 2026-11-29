@@ -4,55 +4,67 @@ import {
   ChevronDown,
   Cloud,
   CloudOff,
+  Compass,
   Copy,
-  Download,
-  FileJson,
   FileText,
+  FileUp,
   FolderOpen,
+  Link2,
   LogIn,
   LogOut,
   Moon,
   Pencil,
   Plus,
-  Printer,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Sun,
   Trash2,
-  Upload,
   User,
   Wand2,
 } from 'lucide-react';
+import { COPY } from '../../content/copy';
 import { DOMAIN_PRESETS } from '../../data/domains';
+import { DownloadMenu } from '../../features/download/DownloadMenu';
 import { api } from '../../services/api';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
 import type { DomainId } from '../../types/resume';
-import { exportResumeAsJson, parseImportedResumeJson } from '../../utils/exportJson';
-import { Button } from '../ui';
+import { parseImportedResumeJson } from '../../utils/exportJson';
 
 interface TopToolbarProps {
+  printRef: React.RefObject<HTMLDivElement | null>;
+  pageCount: number;
+  onSaveNow: () => void;
   onDownloadPdf: () => void;
   onOpenPrintView: () => void;
   onOpenAiAnalyzer: () => void;
   onOpenResumeManager: () => void;
   onOpenAtsPanel: () => void;
+  onOpenFieldPicker: () => void;
+  onOpenResumeImport: () => void;
+  onOpenLinkedInImport: () => void;
   atsScore: number;
 }
 
 export function TopToolbar({
+  printRef,
+  pageCount,
+  onSaveNow,
   onDownloadPdf,
   onOpenPrintView,
   onOpenAiAnalyzer,
   onOpenResumeManager,
   onOpenAtsPanel,
+  onOpenFieldPicker,
+  onOpenResumeImport,
+  onOpenLinkedInImport,
   atsScore,
 }: TopToolbarProps) {
   const activeResume = useActiveResume();
-  const resumes = useResumeStore((s) => s.resumes);
+  const allResumes = useResumeStore((s) => s.resumes);
+  const resumes = allResumes.filter((r) => !r.deletedAt);
   const darkMode = useResumeStore((s) => s.darkMode);
-  const lastSavedAt = useResumeStore((s) => s.lastSavedAt);
   const setView = useResumeStore((s) => s.setView);
   const toggleDarkMode = useResumeStore((s) => s.toggleDarkMode);
   const selectResume = useResumeStore((s) => s.selectResume);
@@ -73,7 +85,6 @@ export function TopToolbar({
 
   const [resumeMenuOpen, setResumeMenuOpen] = useState(false);
   const [optionsMenuOpen, setOptionsMenuOpen] = useState(false);
-  const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
@@ -92,12 +103,27 @@ export function TopToolbar({
       return;
     }
     importResume(res.doc);
-    setExportMenuOpen(false);
   };
 
-  const savedTimeText = lastSavedAt
-    ? new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : 'Saved';
+  const statusText = !authUser
+    ? COPY.cloud.status.guest
+    : cloudSyncStatus === 'syncing'
+      ? COPY.cloud.status.saving
+      : cloudSyncStatus === 'offline'
+        ? COPY.cloud.status.offline
+        : cloudSyncStatus === 'error'
+          ? COPY.cloud.status.error
+          : COPY.cloud.status.saved;
+
+  const statusDotClass = !authUser
+    ? 'bg-ink-subtle'
+    : cloudSyncStatus === 'syncing'
+      ? 'bg-accent animate-pulse'
+      : cloudSyncStatus === 'offline'
+        ? 'bg-amber-500'
+        : cloudSyncStatus === 'error'
+          ? 'bg-red-500'
+          : 'bg-teal-500';
 
   const atsBadgeDot =
     atsScore >= 75
@@ -109,7 +135,6 @@ export function TopToolbar({
   const closeAllMenus = () => {
     setResumeMenuOpen(false);
     setOptionsMenuOpen(false);
-    setExportMenuOpen(false);
     setUserMenuOpen(false);
   };
 
@@ -122,13 +147,13 @@ export function TopToolbar({
             type="button"
             onClick={() => setView('landing')}
             className="ui-transition inline-flex items-center gap-2 rounded-control px-1.5 py-1 hover:bg-canvas-subtle cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
-            title="Back to CraftCV home"
+            title={COPY.toolbar.homeTooltip}
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-control bg-accent text-white">
               <FileText size={15} strokeWidth={1.5} />
             </span>
             <span className="hidden font-display text-[15px] font-semibold tracking-tight text-ink-primary sm:inline">
-              CraftCV
+              {COPY.brand}
             </span>
           </button>
 
@@ -143,7 +168,7 @@ export function TopToolbar({
                 closeAllMenus();
                 setResumeMenuOpen(next);
               }}
-              title="Switch or rename resume"
+              title={COPY.toolbar.switchTooltip}
               className="ui-transition inline-flex h-8 max-w-[160px] sm:max-w-[220px] items-center gap-1.5 rounded-control px-2 text-[13px] font-medium text-ink-primary hover:bg-canvas-subtle cursor-pointer"
             >
               <span className="truncate">{activeResume.name}</span>
@@ -153,8 +178,8 @@ export function TopToolbar({
             <button
               type="button"
               onClick={onOpenResumeManager}
-              title={`Manage all resumes (${resumes.length})`}
-              aria-label="Manage all resumes"
+              title={COPY.toolbar.manageResumesTooltip(resumes.length)}
+              aria-label={COPY.toolbar.manageResumesLabel}
               className="ui-transition hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
             >
               <FolderOpen size={16} strokeWidth={1.5} />
@@ -166,13 +191,13 @@ export function TopToolbar({
                 <div className="absolute left-0 top-full z-20 mt-1.5 w-72 rounded-card border border-hairline bg-canvas-surface p-2 shadow-lg">
                   <div className="mb-1.5 flex items-center justify-between px-2 py-1">
                     <span className="text-[12px] font-medium text-ink-muted">
-                      Resumes ({resumes.length})
+                      {COPY.toolbar.resumesHeading(resumes.length)}
                     </span>
                     <button
                       type="button"
                       onClick={() => {
                         const newId = createResume({
-                          name: `Resume ${resumes.length + 1}`,
+                          name: COPY.toolbar.defaultNewName(resumes.length + 1),
                           domain: activeResume.domain,
                           useSampleData: false,
                         });
@@ -187,7 +212,7 @@ export function TopToolbar({
                       className="ui-transition inline-flex items-center gap-1 rounded-control bg-accent px-2 py-1 text-[12px] font-medium text-white hover:bg-accent-hover cursor-pointer"
                     >
                       <Plus size={12} strokeWidth={1.75} />
-                      New
+                      {COPY.toolbar.newResume}
                     </button>
                   </div>
 
@@ -251,7 +276,7 @@ export function TopToolbar({
                           <div className="flex items-center gap-0.5">
                             <button
                               type="button"
-                              title="Rename"
+                              title={COPY.common.rename}
                               onClick={() => {
                                 setRenamingId(doc.id);
                                 setRenameDraft(doc.name);
@@ -262,7 +287,7 @@ export function TopToolbar({
                             </button>
                             <button
                               type="button"
-                              title="Duplicate"
+                              title={COPY.common.duplicate}
                               onClick={() => {
                                 const copyId = duplicateResume(doc.id);
                                 if (authToken) {
@@ -278,7 +303,7 @@ export function TopToolbar({
                             </button>
                             <button
                               type="button"
-                              title="Delete"
+                              title={COPY.common.delete}
                               onClick={() => {
                                 deleteResume(doc.id);
                                 if (authToken) {
@@ -304,22 +329,30 @@ export function TopToolbar({
                     className="ui-transition mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-control border border-hairline py-1.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
                   >
                     <FolderOpen size={13} strokeWidth={1.5} />
-                    Manage all resumes
+                    {COPY.toolbar.manageResumesLabel}
                   </button>
                 </div>
               </>
             )}
           </div>
 
-          <span className="hidden items-center gap-1 text-[12px] text-ink-muted xl:inline-flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
-            Saved {savedTimeText}
+          <button
+            type="button"
+            onClick={onSaveNow}
+            className="ui-transition inline-flex h-7 items-center gap-1 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-primary hover:bg-canvas-subtle cursor-pointer"
+          >
+            {COPY.cloud.saveButton}
+          </button>
+
+          <span className="hidden items-center gap-1.5 text-[12px] text-ink-muted xl:inline-flex">
+            <span className={`h-1.5 w-1.5 rounded-full ${statusDotClass}`} />
+            {statusText}
           </span>
         </div>
 
         {/* Right: Clean Icon Buttons + Field/Mode Popover + Primary Export CTA */}
         <div className="flex items-center gap-1.5">
-          {/* Document Setup Popover (Field preset, 1-page vs CV mode, Example data) */}
+          {/* Document Setup Popover */}
           <div className="relative">
             <button
               type="button"
@@ -328,12 +361,12 @@ export function TopToolbar({
                 closeAllMenus();
                 setOptionsMenuOpen(next);
               }}
-              title="Field preset, Resume/CV mode & sample content"
+              title={COPY.toolbar.setupTooltip}
               className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
             >
               <SlidersHorizontal size={14} strokeWidth={1.5} />
               <span className="hidden md:inline">
-                {activeResume.mode === 'cv' ? 'CV' : 'Resume'} ·{' '}
+                {activeResume.mode === 'cv' ? COPY.toolbar.cvShort : COPY.toolbar.resumeShort} ·{' '}
                 {DOMAIN_PRESETS.find((d) => d.id === activeResume.domain)?.shortName ?? 'General'}
               </span>
               <ChevronDown size={13} strokeWidth={1.5} className="text-ink-muted" />
@@ -348,7 +381,7 @@ export function TopToolbar({
                       htmlFor="domain-preset-select"
                       className="mb-1 block text-[12px] font-medium text-ink-secondary"
                     >
-                      Profession preset
+                      {COPY.toolbar.fieldLabel}
                     </label>
                     <select
                       id="domain-preset-select"
@@ -365,10 +398,10 @@ export function TopToolbar({
                   </div>
 
                   <div>
-                    <p className="mb-1 text-[12px] font-medium text-ink-secondary">Format length</p>
+                    <p className="mb-1 text-[12px] font-medium text-ink-secondary">{COPY.toolbar.lengthLabel}</p>
                     <div
                       role="group"
-                      aria-label="Document mode"
+                      aria-label={COPY.toolbar.lengthLabel}
                       className="grid grid-cols-2 gap-1 rounded-control border border-hairline bg-canvas-subtle p-1"
                     >
                       <button
@@ -380,7 +413,7 @@ export function TopToolbar({
                             : 'text-ink-muted hover:text-ink-primary'
                         }`}
                       >
-                        1-Page Resume
+                        {COPY.toolbar.resumeLength}
                       </button>
                       <button
                         type="button"
@@ -391,12 +424,23 @@ export function TopToolbar({
                             : 'text-ink-muted hover:text-ink-primary'
                         }`}
                       >
-                        Multi-Page CV
+                        {COPY.toolbar.cvLength}
                       </button>
                     </div>
                   </div>
 
-                  <div className="border-t border-hairline pt-2.5">
+                  <div className="space-y-1.5 border-t border-hairline pt-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOptionsMenuOpen(false);
+                        onOpenFieldPicker();
+                      }}
+                      className="ui-transition flex w-full items-center justify-center gap-1.5 rounded-control border border-hairline py-1.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
+                    >
+                      <Compass size={14} strokeWidth={1.5} className="text-accent" />
+                      {COPY.fieldPicker.title}
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -406,7 +450,29 @@ export function TopToolbar({
                       className="ui-transition flex w-full items-center justify-center gap-1.5 rounded-control border border-hairline py-1.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
                     >
                       <Sparkles size={14} strokeWidth={1.5} className="text-accent" />
-                      Fill sample content for field
+                      {COPY.toolbar.loadSample}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOptionsMenuOpen(false);
+                        onOpenResumeImport();
+                      }}
+                      className="ui-transition flex w-full items-center justify-center gap-1.5 rounded-control border border-hairline py-1.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
+                    >
+                      <FileUp size={14} strokeWidth={1.5} className="text-accent" />
+                      {COPY.resumeImport.builderButton}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOptionsMenuOpen(false);
+                        onOpenLinkedInImport();
+                      }}
+                      className="ui-transition flex w-full items-center justify-center gap-1.5 rounded-control border border-hairline py-1.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
+                    >
+                      <Link2 size={14} strokeWidth={1.5} className="text-accent" />
+                      {COPY.linkedinImport.button}
                     </button>
                   </div>
                 </div>
@@ -414,31 +480,31 @@ export function TopToolbar({
             )}
           </div>
 
-          {/* ATS Score Badge */}
+          {/* Job-ready Check Badge */}
           <button
             type="button"
             onClick={onOpenAtsPanel}
-            title="Toggle CraftCV ATS Checker & Job Matcher"
+            title={COPY.toolbar.jobReadyTooltip}
             className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-primary hover:bg-canvas-subtle cursor-pointer"
           >
             <span className={`h-2 w-2 rounded-full ${atsBadgeDot}`} aria-hidden="true" />
             <ShieldCheck size={15} strokeWidth={1.5} className="text-ink-secondary" />
-            <span>ATS {atsScore}</span>
+            <span>{COPY.toolbar.jobReadyBadge(atsScore)}</span>
           </button>
 
-          {/* AI Coach Icon Button */}
+          {/* Writing Help Button */}
           <button
             type="button"
             onClick={onOpenAiAnalyzer}
-            title="AI Resume Coach"
-            aria-label="Open AI Resume Coach"
+            title={COPY.toolbar.writingHelperTooltip}
+            aria-label={COPY.toolbar.writingHelperTooltip}
             className="ui-transition inline-flex h-8 w-8 sm:w-auto sm:px-2.5 items-center justify-center gap-1.5 rounded-control text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
           >
             <Wand2 size={16} strokeWidth={1.5} />
-            <span className="hidden lg:inline">AI Coach</span>
+            <span className="hidden lg:inline">{COPY.toolbar.writingHelper}</span>
           </button>
 
-          {/* Cloud Auth Icon Button */}
+          {/* Account Button */}
           {authUser ? (
             <div className="relative">
               <button
@@ -448,8 +514,8 @@ export function TopToolbar({
                   closeAllMenus();
                   setUserMenuOpen(next);
                 }}
-                title={`Signed in as ${authUser.email}`}
-                aria-label="Account menu"
+                title={COPY.toolbar.signedInAs(authUser.email)}
+                aria-label={COPY.toolbar.accountMenuLabel}
                 className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
               >
                 {cloudSyncStatus === 'error' ? (
@@ -474,10 +540,10 @@ export function TopToolbar({
                       <p className="truncate text-[12px] text-ink-muted">{authUser.email}</p>
                       <p className="mt-1 text-[11px] text-teal-600 dark:text-teal-400">
                         {cloudSyncStatus === 'syncing'
-                          ? 'Syncing to cloud...'
+                          ? COPY.toolbar.savingStatus
                           : cloudSyncStatus === 'error'
-                            ? 'Cloud sync paused'
-                            : 'Cloud sync active'}
+                            ? COPY.toolbar.savingPaused
+                            : COPY.toolbar.savingActive}
                       </p>
                     </div>
                     <button
@@ -489,7 +555,7 @@ export function TopToolbar({
                       className="ui-transition mt-1 flex w-full items-center gap-2 rounded-control px-2.5 py-1.5 text-left text-[12px] font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30 cursor-pointer"
                     >
                       <LogOut size={14} strokeWidth={1.5} />
-                      Sign out
+                      {COPY.common.signOut}
                     </button>
                   </div>
                 </>
@@ -499,86 +565,34 @@ export function TopToolbar({
             <button
               type="button"
               onClick={() => openAuthModal()}
-              title="Sign in to sync resumes"
-              aria-label="Sign in"
+              title={COPY.toolbar.signInTooltip}
+              aria-label={COPY.common.signIn}
               className="ui-transition inline-flex h-8 w-8 sm:w-auto sm:px-2.5 items-center justify-center gap-1.5 rounded-control text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
             >
               <LogIn size={16} strokeWidth={1.5} />
-              <span className="hidden lg:inline">Sign in</span>
+              <span className="hidden lg:inline">{COPY.common.signIn}</span>
             </button>
           )}
 
-          {/* Dark / Light Toggle */}
+          {/* Dark / Light Button */}
           <button
             type="button"
             onClick={toggleDarkMode}
-            title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-            aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={darkMode ? COPY.common.lightMode : COPY.common.darkMode}
+            aria-label={darkMode ? COPY.common.lightMode : COPY.common.darkMode}
             className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
           >
             {darkMode ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
           </button>
 
-          {/* Primary Export CTA + More Menu */}
-          <div className="relative flex items-center gap-1 pl-1">
-            <Button variant="primary" size="sm" onClick={onDownloadPdf}>
-              <Download size={15} strokeWidth={1.5} />
-              <span className="hidden sm:inline">Export PDF</span>
-              <span className="sm:hidden">PDF</span>
-            </Button>
-
-            <button
-              type="button"
-              onClick={() => {
-                const next = !exportMenuOpen;
-                closeAllMenus();
-                setExportMenuOpen(next);
-              }}
-              title="Print & JSON backup options"
-              aria-label="More export and import options"
-              className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control border border-hairline bg-canvas-surface text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
-            >
-              <ChevronDown size={14} strokeWidth={1.5} />
-            </button>
-
-            {exportMenuOpen && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={closeAllMenus} />
-                <div className="absolute right-0 top-full z-20 mt-1.5 w-52 rounded-card border border-hairline bg-canvas-surface p-1.5 shadow-lg">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExportMenuOpen(false);
-                      onOpenPrintView();
-                    }}
-                    className="ui-transition flex w-full items-center gap-2 rounded-control px-2.5 py-1.5 text-left text-[13px] text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
-                  >
-                    <Printer size={15} strokeWidth={1.5} />
-                    Print preview
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      exportResumeAsJson(activeResume);
-                      setExportMenuOpen(false);
-                    }}
-                    className="ui-transition flex w-full items-center gap-2 rounded-control px-2.5 py-1.5 text-left text-[13px] text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
-                  >
-                    <FileJson size={15} strokeWidth={1.5} />
-                    Export JSON backup
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="ui-transition flex w-full items-center gap-2 rounded-control px-2.5 py-1.5 text-left text-[13px] text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
-                  >
-                    <Upload size={15} strokeWidth={1.5} />
-                    Import JSON backup
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
+          {/* Primary Download Menu */}
+          <DownloadMenu
+            printRef={printRef}
+            pageCount={pageCount}
+            onDownloadPdf={onDownloadPdf}
+            onOpenPrintView={onOpenPrintView}
+            onTriggerBackupUpload={() => fileInputRef.current?.click()}
+          />
 
           <input
             ref={fileInputRef}

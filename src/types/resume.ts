@@ -204,12 +204,27 @@ export interface ResumeCustomization {
 
 export interface ResumeDocument {
   id: string;
+  userId?: string;
   name: string;
   domain: DomainId;
   mode: DocumentMode;
   data: ResumeData;
   customization: ResumeCustomization;
   jobDescription?: string;
+  version?: number;
+  deletedAt?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+
+export interface ResumeVersionSnapshot {
+  id: string;
+  resumeId: string;
+  version: number;
+  name: string;
+  domain: DomainId;
+  mode: DocumentMode;
+  data: ResumeData;
+  customization: ResumeCustomization;
+  savedAt: string;
 }

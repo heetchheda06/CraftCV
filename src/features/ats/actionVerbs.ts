@@ -1,3 +1,4 @@
+import { COPY } from '../../content/copy';
 import { getDomainPreset } from '../../data/domains';
 import type { DomainId, ResumeData } from '../../types/resume';
 import type {
@@ -137,8 +138,7 @@ export function detectWritingStyleIssues(data: ResumeData): WritingStyleFinding[
         type: 'first-person',
         location,
         matchedText: [...new Set(pronounMatches)].join(', '),
-        suggestion:
-          'Remove first-person pronouns (I, my, we, our) — start directly with an action verb or role title.',
+        suggestion: COPY.jobReady.suggestions.writingStyle.firstPerson,
         fixTarget,
       });
     }
@@ -151,7 +151,7 @@ export function detectWritingStyleIssues(data: ResumeData): WritingStyleFinding[
           type: 'buzzword',
           location,
           matchedText: buzz,
-          suggestion: `Replace vague phrase "${buzz}" with concrete evidence, credentials, or measurable outcomes.`,
+          suggestion: COPY.jobReady.suggestions.writingStyle.buzzword(buzz),
           fixTarget,
         });
         break;
@@ -165,8 +165,7 @@ export function detectWritingStyleIssues(data: ResumeData): WritingStyleFinding[
         type: 'long-sentence',
         location,
         matchedText: `${words.length} words`,
-        suggestion:
-          'Break this into 1–2 crisp lines (under ~28 words) so both ATS parsers and hiring managers scan it quickly.',
+        suggestion: COPY.jobReady.suggestions.writingStyle.longSentence,
         fixTarget,
       });
     }

@@ -1,0 +1,99 @@
+{
+  "id": "trades",
+  "domainId": "trades",
+  "name": "Trades & Skilled Work",
+  "shortName": "Trades",
+  "tagline": "Electricians, mechanics, welders, and technicians",
+  "iconName": "Wrench",
+  "recommendedTemplate": "ats-plain",
+  "recommendedTemplates": ["ats-plain", "classic", "modern"],
+  "recommendedMode": "resume",
+  "accentColor": "#B45309",
+  "sectionOrder": ["summary", "certifications", "experience", "skills", "education", "awards", "languages", "volunteering", "projects", "publications", "references", "hobbies", "customSections"],
+  "visibleSections": ["summary", "certifications", "experience", "skills", "education"],
+  "sampleData": {
+    "personalInfo": {
+      "fullName": "Carlos Mendez",
+      "headline": "Licensed Commercial Electrician",
+      "email": "carlos.mendez@example.com",
+      "phone": "(555) 749-2013",
+      "location": "Phoenix, AZ",
+      "website": "",
+      "linkedin": ""
+    },
+    "summary": "Journeyman electrician with 8 years of experience installing, testing, and repairing commercial wiring, panels, and backup generators safely and on code.",
+    "experience": [
+      {
+        "id": "pack-trd-exp-1",
+        "role": "Lead Commercial Electrician",
+        "organization": "Sunbelt Electrical Services",
+        "location": "Phoenix, AZ",
+        "startDate": "2021-03",
+        "endDate": "",
+        "isCurrent": true,
+        "bullets": [
+          "Installed 480V panels, lighting, and conduit across 16 commercial buildings.",
+          "Completed 100% of city safety inspections on the first visit with zero rework.",
+          "Supervised 3 apprentices on daily blueprint reading and safe lockout steps."
+        ]
+      },
+      {
+        "id": "pack-trd-exp-2",
+        "role": "Maintenance & Service Electrician",
+        "organization": "Desert Ridge Facilities",
+        "location": "Mesa, AZ",
+        "startDate": "2017-08",
+        "endDate": "2021-02",
+        "isCurrent": false,
+        "bullets": [
+          "Diagnosed and fixed motor, breaker, and HVAC wiring faults across 5 warehouses.",
+          "Cut unplanned equipment downtime by 25% with monthly preventive checks.",
+          "Kept accurate repair logs and parts counts in shop inventory."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "pack-trd-edu-1",
+        "degree": "Electrical Apprenticeship (4-Year Program)",
+        "institution": "Arizona JATC Electrical Training",
+        "location": "Phoenix, AZ",
+        "startDate": "2013-09",
+        "endDate": "2017-06",
+        "isCurrent": false,
+        "gpaOrHonors": "8,000+ On-the-Job Hours",
+        "details": "National Electrical Code, Blueprint Reading, Motor Controls"
+      }
+    ],
+    "skills": [
+      {
+        "id": "pack-trd-sk-1",
+        "category": "Trade Skills",
+        "items": ["Panel Wiring", "Conduit Bending", "Blueprint Reading", "Troubleshooting", "Generator Setup"]
+      },
+      {
+        "id": "pack-trd-sk-2",
+        "category": "Safety & Tools",
+        "items": ["Lockout/Tagout", "NEC Code", "Multimeter Testing", "Scissor Lift"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "pack-trd-cert-1",
+        "name": "Journeyman Electrician License",
+        "issuer": "Arizona Registrar of Contractors",
+        "issueDate": "2017-07",
+        "expiryDate": "2027-07",
+        "credentialId": "AZ-ELC-55312"
+      },
+      {
+        "id": "pack-trd-cert-2",
+        "name": "OSHA 30-Hour Construction Safety",
+        "issuer": "OSHA",
+        "issueDate": "2022-05",
+        "expiryDate": "",
+        "credentialId": "OSHA-30-9910"
+      }
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 import { Award, Plus, Trash2 } from 'lucide-react';
+import { COPY } from '../../../content/copy';
 import { getDomainPreset } from '../../../data/domains';
+import { SuggestInput } from '../../../features/suggest/SuggestInput';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import type { CertificationItem } from '../../../types/resume';
 import { Button, EmptyState, Input } from '../../ui';
@@ -43,22 +45,21 @@ export function CertificationsForm() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] text-ink-muted">Certificates, courses &amp; licenses.</span>
+        <span className="text-[12px] text-ink-muted">{COPY.forms.certifications.subtitle}</span>
         <Button variant="primary" size="sm" onClick={addItem}>
           <Plus size={14} strokeWidth={1.5} />
-          Add license
+          {COPY.forms.certifications.addButton}
         </Button>
       </div>
 
       {items.length === 0 ? (
         <EmptyState
           icon={<Award size={16} strokeWidth={1.5} />}
-          title="No certifications added yet"
-          description={preset.placeholders.certificationExample}
+          title={COPY.forms.certifications.emptyTitle}
           action={
             <Button variant="secondary" size="sm" onClick={addItem}>
               <Plus size={14} strokeWidth={1.5} />
-              Add certificate
+              {COPY.forms.certifications.emptyAction}
             </Button>
           }
         />
@@ -68,42 +69,44 @@ export function CertificationsForm() {
             <div key={item.id} className="p-3.5 bg-canvas-surface">
               <div className="flex items-start justify-between gap-2">
                 <div className="grid flex-1 gap-3 sm:grid-cols-2">
-                  <Input
-                    label="Certification or license *"
+                  <SuggestInput
+                    label={`${COPY.forms.certifications.nameLabel} *`}
                     value={item.name}
-                    onChange={(e) => updateItem(item.id, { name: e.target.value })}
+                    onChangeValue={(val) => updateItem(item.id, { name: val })}
+                    category="certification"
+                    domain={activeResume.domain}
                     placeholder={preset.placeholders.certificationExample}
                     wrapperClassName="sm:col-span-2"
                   />
                   <Input
-                    label="Issuing body"
+                    label={COPY.forms.certifications.issuerLabel}
                     value={item.issuer}
                     onChange={(e) => updateItem(item.id, { issuer: e.target.value })}
-                    placeholder="State Licensing Board"
+                    placeholder={COPY.forms.certifications.issuerPlaceholder}
                   />
                   <Input
-                    label="Credential ID"
+                    label={COPY.forms.certifications.idLabel}
                     value={item.credentialId}
                     onChange={(e) => updateItem(item.id, { credentialId: e.target.value })}
-                    placeholder="LIC-298412"
+                    placeholder={COPY.forms.certifications.idPlaceholder}
                   />
                   <Input
-                    label="Issued"
+                    label={COPY.forms.certifications.issuedLabel}
                     value={item.issueDate}
                     onChange={(e) => updateItem(item.id, { issueDate: e.target.value })}
-                    placeholder="2023-05"
+                    placeholder={COPY.forms.certifications.issuedPlaceholder}
                   />
                   <Input
-                    label="Expires (optional)"
+                    label={COPY.forms.certifications.expiresLabel}
                     value={item.expiryDate}
                     onChange={(e) => updateItem(item.id, { expiryDate: e.target.value })}
-                    placeholder="2027-05"
+                    placeholder={COPY.forms.certifications.expiresPlaceholder}
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => removeItem(item.id)}
-                  aria-label="Delete certification"
+                  aria-label={COPY.forms.certifications.deleteAria}
                   className="ui-transition rounded-control p-1.5 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
                 >
                   <Trash2 size={14} strokeWidth={1.5} />

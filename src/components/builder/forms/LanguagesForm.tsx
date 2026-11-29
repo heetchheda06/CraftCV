@@ -1,7 +1,9 @@
 import { Languages, Plus, Trash2 } from 'lucide-react';
+import { COPY } from '../../../content/copy';
+import { SuggestInput } from '../../../features/suggest/SuggestInput';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import type { LanguageItem } from '../../../types/resume';
-import { Button, EmptyState, Input, Select } from '../../ui';
+import { Button, EmptyState, Select } from '../../ui';
 
 function makeId() {
   return `lang-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -46,26 +48,34 @@ export function LanguagesForm() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] text-ink-muted">Spoken &amp; written languages.</span>
+        <span className="text-[12px] text-ink-muted">{COPY.forms.languages.subtitle}</span>
         <Button variant="primary" size="sm" onClick={addItem}>
           <Plus size={14} strokeWidth={1.5} />
-          Add language
+          {COPY.forms.languages.addButton}
         </Button>
       </div>
 
       {items.length === 0 ? (
         <EmptyState
           icon={<Languages size={16} strokeWidth={1.5} />}
-          title="No languages listed"
+          title={COPY.forms.languages.emptyTitle}
+          action={
+            <Button variant="secondary" size="sm" onClick={addItem}>
+              <Plus size={14} strokeWidth={1.5} />
+              {COPY.forms.languages.addButton}
+            </Button>
+          }
         />
       ) : (
         <div className="divide-y divide-hairline rounded-control border border-hairline">
           {items.map((item) => (
             <div key={item.id} className="flex flex-wrap items-center gap-2 p-3 bg-canvas-surface">
-              <Input
+              <SuggestInput
                 value={item.language}
-                onChange={(e) => updateItem(item.id, { language: e.target.value })}
-                placeholder="Spanish"
+                onChangeValue={(val) => updateItem(item.id, { language: val })}
+                category="language"
+                domain={activeResume.domain}
+                placeholder={COPY.forms.languages.placeholder}
                 wrapperClassName="min-w-[140px] flex-1"
               />
               <Select
@@ -75,7 +85,7 @@ export function LanguagesForm() {
                     proficiency: e.target.value as LanguageItem['proficiency'],
                   })
                 }
-                aria-label="Language proficiency"
+                aria-label={COPY.forms.languages.levelAria}
                 wrapperClassName="min-w-[155px]"
               >
                 {PROFICIENCY_LEVELS.map((lvl) => (
@@ -87,7 +97,7 @@ export function LanguagesForm() {
               <button
                 type="button"
                 onClick={() => removeItem(item.id)}
-                aria-label="Remove language"
+                aria-label={COPY.forms.languages.removeAria}
                 className="ui-transition inline-flex h-9 w-9 items-center justify-center rounded-control text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
               >
                 <Trash2 size={14} strokeWidth={1.5} />

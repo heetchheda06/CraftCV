@@ -1,3 +1,4 @@
+import { COPY } from '../../../content/copy';
 import type { ResumeDocument } from '../../../types/resume';
 import {
   bulletStartsWithActionVerb,
@@ -55,7 +56,7 @@ export function evaluateContentRules(resume: ResumeDocument): AtsRuleResult[] {
     {
       id: 'content-action-verbs',
       category: 'content',
-      label: 'Strong action verbs',
+      label: COPY.jobReady.rules.contentVerbs.label,
       status: actionStatus,
       weight: 35,
       earnedPoints:
@@ -64,41 +65,41 @@ export function evaluateContentRules(resume: ResumeDocument): AtsRuleResult[] {
           : Math.round(Math.max(0, actionVerbRatio - weakVerbs.length * 0.1) * 35),
       message:
         allBullets.length === 0
-          ? 'Add descriptive bullet points to your experience entries.'
+          ? COPY.jobReady.rules.contentVerbs.empty
           : weakVerbs.length > 0
-            ? `Found ${weakVerbs.length} weak phrase(s) like "${weakVerbs[0].weakPhrase}". Replace with strong domain action verbs.`
-            : 'Bullets begin with clear, active verbs.',
+            ? COPY.jobReady.rules.contentVerbs.weak(weakVerbs.length, weakVerbs[0].weakPhrase)
+            : COPY.jobReady.rules.contentVerbs.pass,
       fixTarget: 'experience',
     },
     {
       id: 'content-metrics',
       category: 'content',
-      label: 'Quantified outcomes & numbers',
+      label: COPY.jobReady.rules.contentMetrics.label,
       status: metricStatus,
       weight: 40,
       earnedPoints:
         allBullets.length === 0 ? 0 : Math.round(Math.min(1, metricRatio * 1.5) * 40),
       message:
         allBullets.length === 0
-          ? 'Add measurable achievements once you add experience bullets.'
+          ? COPY.jobReady.rules.contentMetrics.empty
           : quantifiedCount === 0
-            ? 'No numbers, percentages, or counts found in bullets. Add measurable impact where possible.'
-            : `${quantifiedCount} of ${allBullets.length} bullets include numbers or measurable outcomes.`,
+            ? COPY.jobReady.rules.contentMetrics.none
+            : COPY.jobReady.rules.contentMetrics.some(quantifiedCount, allBullets.length),
       fixTarget: 'experience',
     },
     {
       id: 'content-bullet-length',
       category: 'content',
-      label: 'Concise 1–2 line bullets',
+      label: COPY.jobReady.rules.contentLength.label,
       status: lengthStatus,
       weight: 25,
       earnedPoints: allBullets.length === 0 ? 0 : Math.round(conciseRatio * 25),
       message:
         allBullets.length === 0
-          ? 'Write 2–4 concise bullets per role.'
+          ? COPY.jobReady.rules.contentLength.empty
           : conciseRatio >= 0.75
-            ? 'Bullets are scannable and appropriately sized (6–30 words).'
-            : 'Some bullets are very short (<6 words) or run over 2 lines (>30 words). Aim for 1–2 crisp lines.',
+            ? COPY.jobReady.rules.contentLength.pass
+            : COPY.jobReady.rules.contentLength.fail,
       fixTarget: 'experience',
     },
   ];

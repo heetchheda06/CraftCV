@@ -1,25 +1,26 @@
 import { z } from 'zod';
+import { COPY } from '../content/copy';
 
 export const personalInfoSchema = z.object({
-  fullName: z.string().min(1, 'Full name is required').max(120, 'Name is too long'),
-  headline: z.string().max(160, 'Headline must be 160 characters or fewer'),
+  fullName: z.string().min(1, COPY.validation.nameRequired).max(120, COPY.validation.nameTooLong),
+  headline: z.string().max(160, COPY.validation.headlineTooLong),
   email: z
     .string()
     .trim()
     .refine((val) => val === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
-      message: 'Please enter a valid email address',
+      message: COPY.validation.emailInvalid,
     }),
-  phone: z.string().max(40, 'Phone number is too long'),
-  location: z.string().max(120, 'Location is too long'),
+  phone: z.string().max(40, COPY.validation.phoneTooLong),
+  location: z.string().max(120, COPY.validation.locationTooLong),
   website: z
     .string()
     .trim()
     .refine(
       (val) => val === '' || /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(val),
-      { message: 'Enter a valid URL (e.g., portfolio.com or https://...)' }
+      { message: COPY.validation.websiteInvalid }
     ),
-  linkedin: z.string().max(200, 'Link is too long'),
-  github: z.string().max(200, 'Link is too long').optional(),
+  linkedin: z.string().max(200, COPY.validation.linkTooLong),
+  github: z.string().max(200, COPY.validation.linkTooLong).optional(),
   photoDataUrl: z.string().optional(),
 });
 

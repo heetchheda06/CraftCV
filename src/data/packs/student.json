@@ -1,0 +1,91 @@
+{
+  "id": "student",
+  "domainId": "student",
+  "name": "Student & Fresher",
+  "shortName": "Student",
+  "tagline": "Graduates, interns, and first-time job seekers",
+  "iconName": "Sparkles",
+  "recommendedTemplate": "fresher",
+  "recommendedTemplates": ["fresher", "modern", "ats-plain"],
+  "recommendedMode": "resume",
+  "accentColor": "#6366F1",
+  "sectionOrder": ["summary", "education", "projects", "experience", "skills", "certifications", "awards", "volunteering", "languages", "hobbies", "publications", "references", "customSections"],
+  "visibleSections": ["summary", "education", "projects", "experience", "skills", "volunteering"],
+  "sampleData": {
+    "personalInfo": {
+      "fullName": "Aiden O'Connor",
+      "headline": "Business & Data Graduate",
+      "email": "aiden.oconnor@example.com",
+      "phone": "(555) 412-6739",
+      "location": "Minneapolis, MN",
+      "website": "",
+      "linkedin": "linkedin.com/in/aidenoconnor"
+    },
+    "summary": "Recent business graduate with hands-on internship and campus leadership experience. Eager to bring strong organization, spreadsheet skills, and clear writing to an entry-level team.",
+    "experience": [
+      {
+        "id": "pack-stu-exp-1",
+        "role": "Summer Operations Intern",
+        "organization": "Twin Cities Logistics",
+        "location": "Minneapolis, MN",
+        "startDate": "2024-05",
+        "endDate": "2024-08",
+        "isCurrent": false,
+        "bullets": [
+          "Updated weekly delivery tracking sheets for 40 regional truck routes.",
+          "Called 25+ partner warehouses weekly to confirm pickup times.",
+          "Built a simple onboarding checklist now used for new summer interns."
+        ]
+      },
+      {
+        "id": "pack-stu-exp-2",
+        "role": "Campus Peer Tutor",
+        "organization": "University Student Center",
+        "location": "Minneapolis, MN",
+        "startDate": "2023-09",
+        "endDate": "2024-05",
+        "isCurrent": false,
+        "bullets": [
+          "Tutored 15 first-year students each week in Excel and business math.",
+          "Ran 4 exam review workshops with an average attendance of 30 students.",
+          "Received a 4.9/5 student feedback score across two semesters."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "pack-stu-edu-1",
+        "degree": "B.S. in Business Administration",
+        "institution": "University of Minnesota",
+        "location": "Minneapolis, MN",
+        "startDate": "2021-09",
+        "endDate": "2025-05",
+        "isCurrent": false,
+        "gpaOrHonors": "3.75 GPA · Dean's List",
+        "details": "Operations, Business Writing, Data Spreadsheets"
+      }
+    ],
+    "skills": [
+      {
+        "id": "pack-stu-sk-1",
+        "category": "Core Skills",
+        "items": ["Microsoft Excel", "Google Sheets", "Report Writing", "Teamwork", "Time Management"]
+      },
+      {
+        "id": "pack-stu-sk-2",
+        "category": "Tools & Soft Skills",
+        "items": ["PowerPoint", "Customer Support", "Research", "Presentations"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "pack-stu-cert-1",
+        "name": "Microsoft Office Specialist: Excel",
+        "issuer": "Microsoft",
+        "issueDate": "2024-03",
+        "expiryDate": "",
+        "credentialId": "MOS-22819"
+      }
+    ]
+  }
+}

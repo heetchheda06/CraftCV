@@ -1,0 +1,91 @@
+{
+  "id": "business",
+  "domainId": "business",
+  "name": "Business & Finance",
+  "shortName": "Business",
+  "tagline": "Managers, analysts, accountants, and operations",
+  "iconName": "TrendingUp",
+  "recommendedTemplate": "executive",
+  "recommendedTemplates": ["executive", "modern", "classic"],
+  "recommendedMode": "resume",
+  "accentColor": "#4F46E5",
+  "sectionOrder": ["summary", "experience", "skills", "education", "certifications", "awards", "projects", "languages", "volunteering", "publications", "references", "hobbies", "customSections"],
+  "visibleSections": ["summary", "experience", "skills", "education", "certifications"],
+  "sampleData": {
+    "personalInfo": {
+      "fullName": "Claire Thornton",
+      "headline": "Operations & Finance Manager",
+      "email": "claire.thornton@example.com",
+      "phone": "(555) 890-3321",
+      "location": "Chicago, IL",
+      "website": "",
+      "linkedin": "linkedin.com/in/clairethornton"
+    },
+    "summary": "Operations and finance leader with 8 years of experience managing budgets, improving daily workflows, and guiding cross-team projects to clear savings.",
+    "experience": [
+      {
+        "id": "pack-biz-exp-1",
+        "role": "Senior Operations Manager",
+        "organization": "Verdant Home Goods",
+        "location": "Chicago, IL",
+        "startDate": "2022-02",
+        "endDate": "",
+        "isCurrent": true,
+        "bullets": [
+          "Managed a $2.1M yearly department budget with less than 2% variance.",
+          "Renegotiated 12 supplier contracts, saving $185,000 in annual shipping costs.",
+          "Led a 7-person operations team supporting 3 regional distribution centers."
+        ]
+      },
+      {
+        "id": "pack-biz-exp-2",
+        "role": "Financial Analyst",
+        "organization": "Harbor & Co. Advisory",
+        "location": "Chicago, IL",
+        "startDate": "2018-09",
+        "endDate": "2022-01",
+        "isCurrent": false,
+        "bullets": [
+          "Built monthly cash-flow forecasts for 15 mid-sized client businesses.",
+          "Cut month-end closing time from 9 days to 5 days with cleaner spreadsheets.",
+          "Presented quarterly cost and revenue reviews to senior leadership."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "pack-biz-edu-1",
+        "degree": "B.S. in Finance & Management",
+        "institution": "University of Illinois Urbana-Champaign",
+        "location": "Champaign, IL",
+        "startDate": "2014-08",
+        "endDate": "2018-05",
+        "isCurrent": false,
+        "gpaOrHonors": "3.8 GPA",
+        "details": "Corporate Finance, Supply Chain Operations"
+      }
+    ],
+    "skills": [
+      {
+        "id": "pack-biz-sk-1",
+        "category": "Finance & Planning",
+        "items": ["Budgeting", "Cash-Flow Forecasting", "Vendor Negotiation", "Cost Reduction", "Financial Reporting"]
+      },
+      {
+        "id": "pack-biz-sk-2",
+        "category": "Tools & Leadership",
+        "items": ["Microsoft Excel", "QuickBooks", "Team Management", "Project Planning"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "pack-biz-cert-1",
+        "name": "Project Management Professional (PMP)",
+        "issuer": "Project Management Institute",
+        "issueDate": "2021-11",
+        "expiryDate": "2027-11",
+        "credentialId": "PMP-309184"
+      }
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 import { FileText } from 'lucide-react';
+import { COPY } from '../../content/copy';
 import type { ResumeDocument } from '../../types/resume';
 import type { AtsAnalysisReport } from './types';
 
@@ -8,7 +9,7 @@ interface AtsReportPrintableProps {
 }
 
 export function AtsReportPrintable({ resume, report }: AtsReportPrintableProps) {
-  const fullName = resume.data.personalInfo.fullName || resume.name || 'Candidate';
+  const fullName = resume.data.personalInfo.fullName || resume.name || COPY.manager.untitled;
 
   return (
     <div className="bg-white p-10 text-[#1C1917]" style={{ width: '794px', fontFamily: 'Inter, sans-serif' }}>
@@ -19,30 +20,30 @@ export function AtsReportPrintable({ resume, report }: AtsReportPrintableProps) 
             <FileText className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-xl font-semibold text-[#1C1917]">CraftCV – ATS Compatibility Report</h1>
+            <h1 className="text-xl font-semibold text-[#1C1917]">{COPY.jobReady.report.heading}</h1>
             <p className="text-xs text-[#78716C]">
-              Candidate: <strong className="text-[#1C1917]">{fullName}</strong> · Mode:{' '}
-              {resume.mode === 'cv' ? 'Multi-Page CV' : '1-Page Resume'} · Generated{' '}
-              {new Date(report.evaluatedAt).toLocaleDateString()}
+              {COPY.jobReady.report.personLabel} <strong className="text-[#1C1917]">{fullName}</strong> ·{' '}
+              {resume.mode === 'cv' ? COPY.jobReady.report.modeCv : COPY.jobReady.report.modeResume} ·{' '}
+              {COPY.jobReady.report.createdLabel} {new Date(report.evaluatedAt).toLocaleDateString()}
             </p>
           </div>
         </div>
         <div className="rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-4 py-2 text-center">
           <p className="text-2xl font-semibold text-[#4F46E5]">{report.overallScore}/100</p>
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6366F1]">
-            Estimated Score
+          <p className="text-[11px] font-medium text-[#6366F1]">
+            {COPY.jobReady.report.scoreLabel}
           </p>
         </div>
       </header>
 
       <p className="mt-3 text-[11px] text-[#A8A29E]">
-        Note: This score is an estimate based on common applicant tracking system parsing and keyword standards; actual employer ATS rules vary.
+        {COPY.jobReady.report.note}
       </p>
 
       {/* Category Breakdown */}
       <section className="mt-5">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#6366F1]">
-          Weighted Category Breakdown
+        <h2 className="mb-2 text-xs font-semibold text-[#6366F1]">
+          {COPY.jobReady.report.breakdownHeading}
         </h2>
         <div className="grid grid-cols-2 gap-2.5">
           {report.categories
@@ -55,7 +56,7 @@ export function AtsReportPrintable({ resume, report }: AtsReportPrintableProps) 
                 <div className="flex items-center justify-between font-medium text-[#1C1917]">
                   <span>{cat.label}</span>
                   <span>
-                    {cat.score}% ({cat.earnedPoints}/{cat.weight} pts)
+                    {COPY.jobReady.report.pointsDetail(cat.score, cat.earnedPoints, cat.weight)}
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11px] text-[#78716C]">{cat.description}</p>
@@ -64,27 +65,27 @@ export function AtsReportPrintable({ resume, report }: AtsReportPrintableProps) 
         </div>
       </section>
 
-      {/* Job Keywords */}
+      {/* Job Match */}
       {report.keywordMatch.hasJobDescription && (
         <section className="mt-5">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#6366F1]">
-            Job Description Keyword Match ({report.keywordMatch.matchPercentage}%)
+          <h2 className="mb-2 text-xs font-semibold text-[#6366F1]">
+            {COPY.jobReady.report.matchHeading(report.keywordMatch.matchPercentage)}
           </h2>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="rounded-lg border border-teal-200 bg-teal-50/50 p-3">
               <p className="font-medium text-teal-900">
-                Matched ({report.keywordMatch.matched.length})
+                {COPY.jobReady.report.matchedLabel(report.keywordMatch.matched.length)}
               </p>
               <p className="mt-1 leading-relaxed text-teal-800">
-                {report.keywordMatch.matched.map((k) => k.term).join(', ') || 'None'}
+                {report.keywordMatch.matched.map((k) => k.term).join(', ') || COPY.jobReady.report.none}
               </p>
             </div>
             <div className="rounded-lg border border-rose-200 bg-rose-50/50 p-3">
               <p className="font-medium text-rose-900">
-                Missing ({report.keywordMatch.missing.length})
+                {COPY.jobReady.report.missingLabel(report.keywordMatch.missing.length)}
               </p>
               <p className="mt-1 leading-relaxed text-rose-800">
-                {report.keywordMatch.missing.map((k) => k.term).join(', ') || 'None'}
+                {report.keywordMatch.missing.map((k) => k.term).join(', ') || COPY.jobReady.report.none}
               </p>
             </div>
           </div>
@@ -93,12 +94,12 @@ export function AtsReportPrintable({ resume, report }: AtsReportPrintableProps) 
 
       {/* Top Prioritized Fixes */}
       <section className="mt-5">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#6366F1]">
-          Top Recommended Improvements
+        <h2 className="mb-2 text-xs font-semibold text-[#6366F1]">
+          {COPY.jobReady.report.fixesHeading}
         </h2>
         {report.topFixes.length === 0 ? (
           <p className="text-xs text-teal-700">
-            No critical issues found — your resume meets all core CraftCV ATS checks.
+            {COPY.jobReady.report.noFixes}
           </p>
         ) : (
           <ul className="space-y-1.5 text-xs">
@@ -108,7 +109,7 @@ export function AtsReportPrintable({ resume, report }: AtsReportPrintableProps) 
                 className="rounded-lg border border-[#E7E5E4] px-3 py-2"
               >
                 <span className="font-medium text-[#1C1917]">
-                  {fix.label} (+{fix.potentialGain} pts est.):{' '}
+                  {fix.label} (+{fix.potentialGain} pts):{' '}
                 </span>
                 <span className="text-[#57534E]">{fix.message}</span>
               </li>
@@ -118,7 +119,7 @@ export function AtsReportPrintable({ resume, report }: AtsReportPrintableProps) 
       </section>
 
       <footer className="mt-8 border-t border-[#E7E5E4] pt-3 text-center text-[10px] text-[#A8A29E]">
-        Generated locally by CraftCV — 100% private client-side ATS analysis
+        {COPY.jobReady.report.footer}
       </footer>
     </div>
   );

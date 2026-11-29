@@ -8,6 +8,7 @@ import {
   Plus,
   Wand2,
 } from 'lucide-react';
+import { COPY } from '../../content/copy';
 import { api, type AiAnalysisResult } from '../../services/api';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
 import type { SectionKey } from '../../types/resume';
@@ -67,7 +68,7 @@ export function AiAnalyzerPanel({ open, onClose }: AiAnalyzerPanelProps) {
       setAnalysis(res.analysis);
       setProviderUsed(res.provider);
     } catch (err) {
-      setError((err as Error).message || 'Could not analyze resume.');
+      setError((err as Error).message || COPY.aiCoach.errorFallback);
     } finally {
       setLoading(false);
     }
@@ -140,25 +141,25 @@ export function AiAnalyzerPanel({ open, onClose }: AiAnalyzerPanelProps) {
     <Drawer
       open={open}
       onClose={onClose}
-      title="AI Resume Coach"
-      subtitle="Gap analysis and one-click bullet improvements."
+      title={COPY.aiCoach.title}
+      subtitle={COPY.aiCoach.subtitle}
       widthClass="w-full max-w-[440px]"
     >
       <div className="space-y-5">
         <div className="space-y-3">
           <Input
-            label="Target role (optional)"
+            label={COPY.aiCoach.roleLabel}
             value={targetRole}
             onChange={(e) => setTargetRole(e.target.value)}
-            placeholder="e.g., Charge Nurse, Science Teacher"
+            placeholder={COPY.aiCoach.rolePlaceholder}
           />
 
           <Textarea
-            label="Job description (optional)"
+            label={COPY.aiCoach.jobPostLabel}
             rows={3}
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
-            placeholder="Paste a job posting to tailor keywords and rewrites..."
+            placeholder={COPY.aiCoach.jobPostPlaceholder}
           />
 
           <Button
@@ -171,12 +172,12 @@ export function AiAnalyzerPanel({ open, onClose }: AiAnalyzerPanelProps) {
             {loading ? (
               <>
                 <Loader2 size={15} strokeWidth={1.5} className="animate-spin" />
-                Analyzing...
+                {COPY.aiCoach.analyzing}
               </>
             ) : (
               <>
                 <Wand2 size={15} strokeWidth={1.5} />
-                {analysis ? 'Re-analyze resume' : 'Analyze resume'}
+                {analysis ? COPY.aiCoach.reanalyze : COPY.aiCoach.analyze}
               </>
             )}
           </Button>
@@ -194,7 +195,7 @@ export function AiAnalyzerPanel({ open, onClose }: AiAnalyzerPanelProps) {
             <div className="flex items-start justify-between gap-3 rounded-card border border-hairline bg-canvas-subtle/60 p-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[13px] font-medium text-ink-primary">AI Readiness</span>
+                  <span className="text-[13px] font-medium text-ink-primary">{COPY.aiCoach.readiness}</span>
                   {providerUsed && <Badge tone="indigo">{providerUsed}</Badge>}
                 </div>
                 <p className="text-[12px] text-ink-secondary leading-relaxed">
@@ -208,7 +209,7 @@ export function AiAnalyzerPanel({ open, onClose }: AiAnalyzerPanelProps) {
 
             {analysis.strengths.length > 0 && (
               <section className="space-y-2 border-t border-hairline pt-4">
-                <h3 className="text-[13px] font-medium text-ink-primary">Working well</h3>
+                <h3 className="text-[13px] font-medium text-ink-primary">{COPY.aiCoach.workingWell}</h3>
                 <ul className="space-y-1.5">
                   {analysis.strengths.map((s, i) => (
                     <li key={i} className="flex items-start gap-2 text-[12px] text-ink-secondary">
@@ -226,7 +227,7 @@ export function AiAnalyzerPanel({ open, onClose }: AiAnalyzerPanelProps) {
 
             {analysis.missingSuggestions.length > 0 && (
               <section className="space-y-2 border-t border-hairline pt-4">
-                <h3 className="text-[13px] font-medium text-ink-primary">Suggested additions</h3>
+                <h3 className="text-[13px] font-medium text-ink-primary">{COPY.aiCoach.suggestedAdditions}</h3>
                 <div className="divide-y divide-hairline">
                   {analysis.missingSuggestions.map((item, i) => (
                     <div key={i} className="py-2.5 first:pt-0 last:pb-0">
@@ -237,7 +238,7 @@ export function AiAnalyzerPanel({ open, onClose }: AiAnalyzerPanelProps) {
                           size="sm"
                           onClick={() => jumpToSection(item.section)}
                         >
-                          Edit
+                          {COPY.common.edit}
                           <ArrowRight size={12} strokeWidth={1.5} />
                         </Button>
                       </div>
@@ -251,15 +252,15 @@ export function AiAnalyzerPanel({ open, onClose }: AiAnalyzerPanelProps) {
             {analysis.summaryRewrite && (
               <section className="space-y-2 border-t border-hairline pt-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-[13px] font-medium text-ink-primary">Summary upgrade</h3>
+                  <h3 className="text-[13px] font-medium text-ink-primary">{COPY.aiCoach.summaryUpgrade}</h3>
                   <Button variant="secondary" size="sm" onClick={handleApplySummary}>
                     {appliedSummary ? (
                       <>
                         <Check size={13} strokeWidth={1.5} />
-                        Applied
+                        {COPY.common.applied}
                       </>
                     ) : (
-                      'Apply'
+                      COPY.common.apply
                     )}
                   </Button>
                 </div>
@@ -271,7 +272,7 @@ export function AiAnalyzerPanel({ open, onClose }: AiAnalyzerPanelProps) {
 
             {analysis.bulletUpgrades.length > 0 && (
               <section className="space-y-2 border-t border-hairline pt-4">
-                <h3 className="text-[13px] font-medium text-ink-primary">Bullet upgrades</h3>
+                <h3 className="text-[13px] font-medium text-ink-primary">{COPY.aiCoach.bulletUpgrades}</h3>
                 <div className="divide-y divide-hairline">
                   {analysis.bulletUpgrades.map((b, i) => (
                     <div key={i} className="space-y-1.5 py-2.5 first:pt-0 last:pb-0">
@@ -290,12 +291,12 @@ export function AiAnalyzerPanel({ open, onClose }: AiAnalyzerPanelProps) {
                           {appliedBullets.has(i) ? (
                             <>
                               <Check size={12} strokeWidth={1.5} />
-                              Applied
+                              {COPY.common.applied}
                             </>
                           ) : b.original ? (
-                            'Replace'
+                            COPY.common.replace
                           ) : (
-                            'Add'
+                            COPY.common.add
                           )}
                         </Button>
                       </div>
@@ -307,7 +308,7 @@ export function AiAnalyzerPanel({ open, onClose }: AiAnalyzerPanelProps) {
 
             {(analysis.recommendedSkills.length > 0 || analysis.atsKeywordsMissing.length > 0) && (
               <section className="space-y-2 border-t border-hairline pt-4">
-                <h3 className="text-[13px] font-medium text-ink-primary">Recommended skills</h3>
+                <h3 className="text-[13px] font-medium text-ink-primary">{COPY.aiCoach.recommendedSkills}</h3>
                 <div className="flex flex-wrap gap-1.5">
                   {[
                     ...new Set([

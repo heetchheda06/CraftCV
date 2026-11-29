@@ -1,0 +1,91 @@
+{
+  "id": "law",
+  "domainId": "law",
+  "name": "Law & Legal Services",
+  "shortName": "Law",
+  "tagline": "Attorneys, paralegals, and compliance staff",
+  "iconName": "Scale",
+  "recommendedTemplate": "classic",
+  "recommendedTemplates": ["classic", "ats-plain", "executive"],
+  "recommendedMode": "cv",
+  "accentColor": "#881337",
+  "sectionOrder": ["summary", "certifications", "experience", "education", "publications", "skills", "awards", "volunteering", "languages", "projects", "references", "hobbies", "customSections"],
+  "visibleSections": ["summary", "certifications", "experience", "education", "skills", "volunteering"],
+  "sampleData": {
+    "personalInfo": {
+      "fullName": "Hannah Lindqvist, Esq.",
+      "headline": "Corporate & Contract Attorney",
+      "email": "hannah.lindqvist@example.com",
+      "phone": "(555) 703-4198",
+      "location": "Boston, MA",
+      "website": "",
+      "linkedin": "linkedin.com/in/hannahlindqvist"
+    },
+    "summary": "Attorney with 5 years of experience drafting commercial agreements, advising teams on compliance, and resolving contract disputes efficiently.",
+    "experience": [
+      {
+        "id": "pack-law-exp-1",
+        "role": "Associate Counsel",
+        "organization": "Beacon Hill Legal Partners",
+        "location": "Boston, MA",
+        "startDate": "2022-01",
+        "endDate": "",
+        "isCurrent": true,
+        "bullets": [
+          "Drafted and negotiated 90+ client and vendor agreements valued up to $8M.",
+          "Cut contract review turnaround from 7 days to 3 days using clear standard templates.",
+          "Advised 14 business clients on employment rules and data privacy policies."
+        ]
+      },
+      {
+        "id": "pack-law-exp-2",
+        "role": "Law Clerk & Junior Associate",
+        "organization": "Commonwealth Civil Law Group",
+        "location": "Cambridge, MA",
+        "startDate": "2020-06",
+        "endDate": "2021-12",
+        "isCurrent": false,
+        "bullets": [
+          "Prepared 40+ legal briefs, discovery requests, and case summaries for partner review.",
+          "Conducted legal research across state statutes and recent court rulings.",
+          "Supported pro bono housing clinic helping 25 local families."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "pack-law-edu-1",
+        "degree": "Juris Doctor (J.D.)",
+        "institution": "Boston University School of Law",
+        "location": "Boston, MA",
+        "startDate": "2017-08",
+        "endDate": "2020-05",
+        "isCurrent": false,
+        "gpaOrHonors": "Cum Laude",
+        "details": "Business Law Concentration, Legal Aid Clinic"
+      }
+    ],
+    "skills": [
+      {
+        "id": "pack-law-sk-1",
+        "category": "Legal Practice",
+        "items": ["Contract Drafting", "Legal Research", "Negotiation", "Risk Review", "Compliance"]
+      },
+      {
+        "id": "pack-law-sk-2",
+        "category": "Tools & Writing",
+        "items": ["Westlaw", "LexisNexis", "Brief Writing", "Client Advising"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "pack-law-cert-1",
+        "name": "Massachusetts State Bar Admission",
+        "issuer": "Massachusetts Board of Bar Overseers",
+        "issueDate": "2020-11",
+        "expiryDate": "",
+        "credentialId": "MA-BAR-70412"
+      }
+    ]
+  }
+}

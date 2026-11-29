@@ -1,0 +1,91 @@
+{
+  "id": "marketing",
+  "domainId": "business",
+  "name": "Marketing & Sales",
+  "shortName": "Marketing",
+  "tagline": "Marketers, account managers, and sales pros",
+  "iconName": "Sparkles",
+  "recommendedTemplate": "modern",
+  "recommendedTemplates": ["modern", "creative", "executive"],
+  "recommendedMode": "resume",
+  "accentColor": "#0D9488",
+  "sectionOrder": ["summary", "experience", "skills", "projects", "education", "certifications", "awards", "languages", "volunteering", "publications", "references", "hobbies", "customSections"],
+  "visibleSections": ["summary", "experience", "skills", "education", "certifications"],
+  "sampleData": {
+    "personalInfo": {
+      "fullName": "Jordan Brooks",
+      "headline": "Digital Marketing & Growth Specialist",
+      "email": "jordan.brooks@example.com",
+      "phone": "(555) 614-7782",
+      "location": "Atlanta, GA",
+      "website": "jordanbrooks.co",
+      "linkedin": "linkedin.com/in/jordanbrooks"
+    },
+    "summary": "Marketing and sales specialist with 5 years of experience growing customer sign-ups, running email campaigns, and building strong client relationships.",
+    "experience": [
+      {
+        "id": "pack-mkt-exp-1",
+        "role": "Growth Marketing Specialist",
+        "organization": "BrightPath Services",
+        "location": "Atlanta, GA",
+        "startDate": "2022-05",
+        "endDate": "",
+        "isCurrent": true,
+        "bullets": [
+          "Grew qualified website leads by 42% in one year through search and email campaigns.",
+          "Managed a $180,000 yearly ad budget while lowering cost per lead by 21%.",
+          "Wrote weekly customer newsletters with an average 34% open rate."
+        ]
+      },
+      {
+        "id": "pack-mkt-exp-2",
+        "role": "Account Coordinator",
+        "organization": "PeachTree Media",
+        "location": "Atlanta, GA",
+        "startDate": "2020-01",
+        "endDate": "2022-04",
+        "isCurrent": false,
+        "bullets": [
+          "Supported 18 small-business client accounts across social media and local ads.",
+          "Helped renew 92% of annual client contracts through clear monthly results reports.",
+          "Coordinated 6 seasonal product launches on time and within budget."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "pack-mkt-edu-1",
+        "degree": "B.B.A. in Marketing",
+        "institution": "University of Georgia",
+        "location": "Athens, GA",
+        "startDate": "2016-08",
+        "endDate": "2019-12",
+        "isCurrent": false,
+        "gpaOrHonors": "3.6 GPA",
+        "details": "Consumer Behavior, Digital Campaigns"
+      }
+    ],
+    "skills": [
+      {
+        "id": "pack-mkt-sk-1",
+        "category": "Marketing & Sales",
+        "items": ["Email Campaigns", "Social Media", "Content Writing", "Client Relations", "Lead Generation"]
+      },
+      {
+        "id": "pack-mkt-sk-2",
+        "category": "Tools",
+        "items": ["Google Analytics", "HubSpot", "Canva", "Meta Ads", "Salesforce"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "pack-mkt-cert-1",
+        "name": "Google Analytics Certification",
+        "issuer": "Google",
+        "issueDate": "2024-01",
+        "expiryDate": "2026-01",
+        "credentialId": "GA-88321"
+      }
+    ]
+  }
+}

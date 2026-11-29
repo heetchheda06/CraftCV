@@ -1,3 +1,4 @@
+import { COPY } from '../../../content/copy';
 import type { AtsRuleResult, KeywordMatchResult } from '../types';
 
 export function evaluateKeywordRules(keywordMatch: KeywordMatchResult): AtsRuleResult[] {
@@ -6,11 +7,11 @@ export function evaluateKeywordRules(keywordMatch: KeywordMatchResult): AtsRuleR
       {
         id: 'keywords-pending-jd',
         category: 'keywords',
-        label: 'Target job description',
+        label: COPY.jobReady.rules.keywordsPending.label,
         status: 'warning',
         weight: 100,
         earnedPoints: 100,
-        message: 'Paste a job description to unlock tailored keyword match scoring.',
+        message: COPY.jobReady.rules.keywordsPending.message,
       },
     ];
   }
@@ -27,14 +28,23 @@ export function evaluateKeywordRules(keywordMatch: KeywordMatchResult): AtsRuleR
     {
       id: 'keywords-match-rate',
       category: 'keywords',
-      label: 'Job description keyword alignment',
+      label: COPY.jobReady.rules.keywordsMatch.label,
       status,
       weight: 100,
       earnedPoints: pct,
       message:
         status === 'pass'
-          ? `Strong ${pct}% match (${keywordMatch.matched.length}/${keywordMatch.totalExtracted} extracted keywords found).`
-          : `Matched ${pct}% (${keywordMatch.matched.length}/${keywordMatch.totalExtracted} keywords). Missing high-impact terms: ${topMissing || 'none'}.`,
+          ? COPY.jobReady.rules.keywordsMatch.pass(
+              pct,
+              keywordMatch.matched.length,
+              keywordMatch.totalExtracted
+            )
+          : COPY.jobReady.rules.keywordsMatch.fail(
+              pct,
+              keywordMatch.matched.length,
+              keywordMatch.totalExtracted,
+              topMissing
+            ),
       fixTarget: 'skills',
     },
   ];

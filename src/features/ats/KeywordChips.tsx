@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Plus, XCircle } from 'lucide-react';
+import { COPY } from '../../content/copy';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
 import type { KeywordMatchItem } from './types';
 
@@ -74,16 +75,16 @@ export function KeywordChips({ matched, missing }: KeywordChipsProps) {
 
   return (
     <div className="space-y-4">
-      {/* Matched Keywords */}
+      {/* Matched Words */}
       <div>
         <div className="mb-2 flex items-center justify-between">
           <span className="text-xs font-medium text-teal-700 dark:text-teal-300">
-            Matched Keywords ({matched.length})
+            {COPY.jobReady.keywordChips.matchedTitle(matched.length)}
           </span>
         </div>
         {matched.length === 0 ? (
           <p className="text-xs text-ink-muted">
-            No extracted job keywords matched yet.
+            {COPY.jobReady.keywordChips.matchedEmpty}
           </p>
         ) : (
           <div className="flex flex-wrap gap-1.5">
@@ -100,18 +101,18 @@ export function KeywordChips({ matched, missing }: KeywordChipsProps) {
         )}
       </div>
 
-      {/* Missing Keywords */}
+      {/* Missing Words */}
       <div>
         <div className="mb-2 flex items-center justify-between">
           <span className="text-xs font-medium text-rose-700 dark:text-rose-300">
-            Missing Keywords ({missing.length})
+            {COPY.jobReady.keywordChips.missingTitle(missing.length)}
           </span>
-          <span className="text-[11px] text-ink-muted">Click to add to resume</span>
+          <span className="text-[11px] text-ink-muted">{COPY.jobReady.keywordChips.missingHint}</span>
         </div>
 
         {missing.length === 0 ? (
           <p className="text-xs text-teal-700 dark:text-teal-300">
-            Great coverage — all top extracted keywords are present!
+            {COPY.jobReady.keywordChips.missingEmpty}
           </p>
         ) : (
           <div className="flex flex-wrap gap-1.5">
@@ -148,10 +149,10 @@ export function KeywordChips({ matched, missing }: KeywordChipsProps) {
         {pendingKeyword && (
           <div className="mt-3 rounded-card border border-hairline bg-accent-tint p-3">
             <p className="text-xs font-medium text-ink-primary">
-              Add "{pendingKeyword}" to which section?
+              {COPY.jobReady.keywordChips.pickerTitle(pendingKeyword)}
             </p>
             <p className="mt-0.5 text-[11px] text-ink-secondary">
-              Only add keywords that genuinely reflect your real skills or experience.
+              {COPY.jobReady.keywordChips.pickerNote}
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
               <button
@@ -159,14 +160,14 @@ export function KeywordChips({ matched, missing }: KeywordChipsProps) {
                 onClick={() => handleConfirmAdd(pendingKeyword, 'skills')}
                 className="ui-transition rounded-control bg-accent px-2.5 py-1.5 text-xs font-medium text-white hover:bg-accent-hover cursor-pointer"
               >
-                Add to Skills
+                {COPY.jobReady.keywordChips.addSkills}
               </button>
               <button
                 type="button"
                 onClick={() => handleConfirmAdd(pendingKeyword, 'summary')}
                 className="ui-transition rounded-control border border-hairline bg-canvas-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
               >
-                Add to Summary
+                {COPY.jobReady.keywordChips.addSummary}
               </button>
               {activeResume.data.experience.length > 0 && (
                 <button
@@ -174,7 +175,7 @@ export function KeywordChips({ matched, missing }: KeywordChipsProps) {
                   onClick={() => handleConfirmAdd(pendingKeyword, 'experience')}
                   className="ui-transition rounded-control border border-hairline bg-canvas-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
                 >
-                  Add Experience Bullet
+                  {COPY.jobReady.keywordChips.addExperience}
                 </button>
               )}
               <button
@@ -182,7 +183,7 @@ export function KeywordChips({ matched, missing }: KeywordChipsProps) {
                 onClick={() => setPendingKeyword(null)}
                 className="ml-auto text-xs font-medium text-ink-muted hover:text-ink-primary cursor-pointer"
               >
-                Cancel
+                {COPY.common.cancel}
               </button>
             </div>
           </div>

@@ -1,4 +1,6 @@
+import { COPY } from '../../../content/copy';
 import { getDomainPreset } from '../../../data/domains';
+import { HelpMeWriteButton } from '../../../features/ai/bulletTools';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import { Textarea } from '../../ui';
 
@@ -16,17 +18,23 @@ export function SummaryForm() {
         id="summary-textarea"
         label={
           <span className="flex items-center justify-between gap-2">
-            <span>Professional summary</span>
-            <span
-              className={`font-normal ${
-                charCount > maxRecommended
-                  ? 'text-amber-600 dark:text-amber-400'
-                  : charCount >= 80
-                    ? 'text-teal-600 dark:text-teal-400'
-                    : 'text-ink-muted'
-              }`}
-            >
-              {charCount} / {maxRecommended} chars
+            <span>{COPY.forms.summary.label}</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`font-normal ${
+                  charCount > maxRecommended
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : charCount >= 80
+                      ? 'text-teal-600 dark:text-teal-400'
+                      : 'text-ink-muted'
+                }`}
+              >
+                {COPY.forms.summary.countLabel(charCount, maxRecommended)}
+              </span>
+              <HelpMeWriteButton
+                currentText={value}
+                onApply={(nextText) => updateSectionData('summary', nextText)}
+              />
             </span>
           </span>
         }
@@ -34,7 +42,7 @@ export function SummaryForm() {
         value={value}
         onChange={(e) => updateSectionData('summary', e.target.value)}
         placeholder={preset.placeholders.summary}
-        hint="Formula: Role + years of experience + 2 core strengths + measurable outcome."
+        hint={COPY.forms.summary.hint}
       />
     </div>
   );

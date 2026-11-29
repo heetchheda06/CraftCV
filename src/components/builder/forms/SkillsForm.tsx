@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { Plus, Sparkles, Trash2, X } from 'lucide-react';
+import { COPY } from '../../../content/copy';
 import { getDomainPreset } from '../../../data/domains';
+import { SuggestInput } from '../../../features/suggest/SuggestInput';
+import {
+  getSuggestedSkillsForTitles,
+  recordSuggestionUsage,
+} from '../../../features/suggest/useSuggestions';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import type { SkillGroup } from '../../../types/resume';
 import { Button, EmptyState, Input } from '../../ui';
@@ -19,7 +25,7 @@ export function SkillsForm() {
   const addGroup = () => {
     const newGroup: SkillGroup = {
       id: makeId(),
-      category: groups.length === 0 ? 'Core Skills' : 'Additional Skills',
+      category: groups.length === 0 ? COPY.forms.skills.defaultCategory : COPY.forms.skills.extraCategory,
       items: [],
     };
     updateSectionData('skills', [...groups, newGroup]);
@@ -65,22 +71,21 @@ export function SkillsForm() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] text-ink-muted">Group skills by area.</span>
+        <span className="text-[12px] text-ink-muted">{COPY.forms.skills.subtitle}</span>
         <Button variant="primary" size="sm" onClick={addGroup}>
           <Plus size={14} strokeWidth={1.5} />
-          Add group
+          {COPY.forms.skills.addButton}
         </Button>
       </div>
 
       {groups.length === 0 ? (
         <EmptyState
           icon={<Sparkles size={16} strokeWidth={1.5} />}
-          title="No skills added yet"
-          description={`Examples: ${preset.placeholders.skillsItems}`}
+          title={COPY.forms.skills.emptyTitle}
           action={
             <Button variant="secondary" size="sm" onClick={addGroup}>
               <Plus size={14} strokeWidth={1.5} />
-              Create skill group
+              {COPY.forms.skills.emptyAction}
             </Button>
           }
         />
@@ -99,7 +104,7 @@ export function SkillsForm() {
                 <button
                   type="button"
                   onClick={() => removeGroup(group.id)}
-                  aria-label="Remove skill category"
+                  aria-label={COPY.forms.skills.removeGroupAria}
                   className="ui-transition inline-flex h-9 w-9 items-center justify-center rounded-control text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
                 >
                   <Trash2 size={14} strokeWidth={1.5} />
@@ -117,7 +122,7 @@ export function SkillsForm() {
                       <button
                         type="button"
                         onClick={() => removeSkillTag(group.id, skill)}
-                        aria-label={`Remove ${skill}`}
+                        aria-label={COPY.forms.skills.removeSkillAria(skill)}
                         className="rounded-full p-0.5 text-ink-muted hover:text-ink-primary cursor-pointer"
                       >
                         <X size={11} strokeWidth={1.5} />
@@ -128,24 +133,69 @@ export function SkillsForm() {
               )}
 
               <div className="flex gap-2">
-                <Input
+                <SuggestInput
                   value={draftInputs[group.id] ?? ''}
-                  onChange={(e) =>
-                    setDraftInputs((prev) => ({ ...prev, [group.id]: e.target.value }))
+                  onChangeValue={(val) =>
+                    setDraftInputs((prev) => ({ ...prev, [group.id]: val }))
                   }
+                  onSelectSuggestion={(val) => {
+                    if (!group.items.includes(val)) {
+                      updateGroup(group.id, { items: [...group.items, val] });
+                    }
+                    setDraftInputs((prev) => ({ ...prev, [group.id]: '' }));
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
                       addSkillTag(group.id);
                     }
                   }}
-                  placeholder="Add skill or comma-separated list, then Enter"
+                  category="skill"
+                  domain={activeResume.domain}
+                  placeholder={COPY.forms.skills.inputPlaceholder}
                   wrapperClassName="flex-1"
                 />
                 <Button variant="secondary" size="md" onClick={() => addSkillTag(group.id)}>
-                  Add
+                  {COPY.common.add}
                 </Button>
               </div>
+
+              {(() => {
+                const titles = [
+                  activeResume.data.personalInfo.headline,
+                  ...activeResume.data.experience.map((e) => e.role),
+                ].filter(Boolean);
+                const allExisting = groups.flatMap((g) => g.items);
+                const chips = getSuggestedSkillsForTitles(
+                  titles,
+                  activeResume.domain,
+                  allExisting
+                );
+                if (chips.length === 0) return null;
+                return (
+                  <div className="space-y-1.5 pt-1">
+                    <span className="block text-[11px] font-medium text-ink-muted">
+                      {COPY.suggest.suggestedForYou}
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {chips.map((chip) => (
+                        <button
+                          key={chip}
+                          type="button"
+                          onClick={() => {
+                            recordSuggestionUsage('skill', chip);
+                            updateGroup(group.id, { items: [...group.items, chip] });
+                          }}
+                          className="ui-transition inline-flex items-center gap-1 rounded-full border border-dashed border-hairline-strong bg-canvas-subtle/60 px-2.5 py-0.5 text-[11px] text-ink-secondary hover:border-accent hover:text-accent cursor-pointer"
+                        >
+                          <Plus size={11} strokeWidth={1.5} />
+                          {chip}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           ))}
         </div>

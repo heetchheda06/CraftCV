@@ -1,3 +1,4 @@
+import { COPY } from '../../../content/copy';
 import type { ResumeDocument } from '../../../types/resume';
 import type { AtsRuleResult } from '../types';
 
@@ -77,37 +78,37 @@ export function evaluateConsistencyRules(resume: ResumeDocument): AtsRuleResult[
     {
       id: 'consistency-dates',
       category: 'consistency',
-      label: 'Consistent date entry formats',
+      label: COPY.jobReady.rules.consistencyDates.label,
       status: datesConsistent ? 'pass' : 'warning',
       weight: 40,
       earnedPoints: datesConsistent ? 40 : 18,
       message: datesConsistent
-        ? 'All dates follow a uniform format.'
-        : 'Mixed date styles detected (e.g., YYYY-MM mixed with text or year-only). Use YYYY-MM consistently.',
+        ? COPY.jobReady.rules.consistencyDates.pass
+        : COPY.jobReady.rules.consistencyDates.fail,
       fixTarget: 'experience',
     },
     {
       id: 'consistency-tense',
       category: 'consistency',
-      label: 'Verb tense matches active vs. past roles',
+      label: COPY.jobReady.rules.consistencyTense.label,
       status: !pastRolePresentTense ? 'pass' : 'warning',
       weight: 30,
       earnedPoints: !pastRolePresentTense ? 30 : 12,
       message: !pastRolePresentTense
-        ? 'Past roles use consistent past-tense phrasing.'
-        : 'A completed past role starts with present tense (e.g., "Lead", "Manage"). Use past tense for prior jobs.',
+        ? COPY.jobReady.rules.consistencyTense.pass
+        : COPY.jobReady.rules.consistencyTense.fail,
       fixTarget: 'experience',
     },
     {
       id: 'consistency-repetition',
       category: 'consistency',
-      label: 'Varied action vocabulary',
+      label: COPY.jobReady.rules.consistencyRepeat.label,
       status: !repeatedVerb ? 'pass' : 'warning',
       weight: 30,
       earnedPoints: !repeatedVerb ? 30 : 14,
       message: !repeatedVerb
-        ? 'Good variety of opening verbs across bullets.'
-        : `The verb "${repeatedVerb[0]}" starts ${repeatedVerb[1]} bullets—vary your phrasing for stronger impact.`,
+        ? COPY.jobReady.rules.consistencyRepeat.pass
+        : COPY.jobReady.rules.consistencyRepeat.fail(repeatedVerb[0], repeatedVerb[1]),
       fixTarget: 'experience',
     },
   ];

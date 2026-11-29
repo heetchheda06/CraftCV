@@ -1,4 +1,5 @@
 import { BookOpen, Plus, Trash2 } from 'lucide-react';
+import { COPY } from '../../../content/copy';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import type { PublicationItem } from '../../../types/resume';
 import { Button, EmptyState, Input } from '../../ui';
@@ -42,17 +43,23 @@ export function PublicationsForm() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] text-ink-muted">Papers, briefs &amp; talks.</span>
+        <span className="text-[12px] text-ink-muted">{COPY.forms.publications.subtitle}</span>
         <Button variant="primary" size="sm" onClick={addItem}>
           <Plus size={14} strokeWidth={1.5} />
-          Add publication
+          {COPY.forms.publications.addButton}
         </Button>
       </div>
 
       {items.length === 0 ? (
         <EmptyState
           icon={<BookOpen size={16} strokeWidth={1.5} />}
-          title="No publications yet"
+          title={COPY.forms.publications.emptyTitle}
+          action={
+            <Button variant="secondary" size="sm" onClick={addItem}>
+              <Plus size={14} strokeWidth={1.5} />
+              {COPY.forms.publications.addButton}
+            </Button>
+          }
         />
       ) : (
         <div className="divide-y divide-hairline rounded-control border border-hairline">
@@ -61,48 +68,48 @@ export function PublicationsForm() {
               <div className="flex items-start justify-between gap-2">
                 <div className="grid flex-1 gap-3 sm:grid-cols-2">
                   <Input
-                    label="Title *"
+                    label={`${COPY.forms.publications.titleLabel} *`}
                     value={item.title}
                     onChange={(e) => updateItem(item.id, { title: e.target.value })}
-                    placeholder="Paper or presentation title"
+                    placeholder={COPY.forms.publications.titlePlaceholder}
                     wrapperClassName="sm:col-span-2"
                   />
                   <Input
-                    label="Authors"
+                    label={COPY.forms.publications.authorsLabel}
                     value={item.authors}
                     onChange={(e) => updateItem(item.id, { authors: e.target.value })}
-                    placeholder="Mercer, J., & Okafor, C."
+                    placeholder={COPY.forms.publications.authorsPlaceholder}
                   />
                   <Input
-                    label="Year"
+                    label={COPY.forms.publications.yearLabel}
                     value={item.year}
                     onChange={(e) => updateItem(item.id, { year: e.target.value })}
-                    placeholder="2024"
+                    placeholder={COPY.forms.publications.yearPlaceholder}
                   />
                   <Input
-                    label="Venue / publisher"
+                    label={COPY.forms.publications.venueLabel}
                     value={item.venue}
                     onChange={(e) => updateItem(item.id, { venue: e.target.value })}
-                    placeholder="Oxford University Press"
+                    placeholder={COPY.forms.publications.venuePlaceholder}
                   />
                   <Input
-                    label="DOI or link"
+                    label={COPY.forms.publications.linkLabel}
                     value={item.linkOrDoi}
                     onChange={(e) => updateItem(item.id, { linkOrDoi: e.target.value })}
-                    placeholder="doi:10.1016/..."
+                    placeholder={COPY.forms.publications.linkPlaceholder}
                   />
                   <Input
-                    label="Brief note (optional)"
+                    label={COPY.forms.publications.noteLabel}
                     value={item.summary}
                     onChange={(e) => updateItem(item.id, { summary: e.target.value })}
-                    placeholder="Key finding or recognition"
+                    placeholder={COPY.forms.publications.notePlaceholder}
                     wrapperClassName="sm:col-span-2"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => removeItem(item.id)}
-                  aria-label="Delete publication"
+                  aria-label={COPY.forms.publications.deleteAria}
                   className="ui-transition rounded-control p-1.5 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
                 >
                   <Trash2 size={14} strokeWidth={1.5} />

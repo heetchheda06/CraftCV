@@ -1,4 +1,5 @@
 import { Check, Lock } from 'lucide-react';
+import { COPY } from '../../content/copy';
 import { TEMPLATE_REGISTRY } from '../templates/registry';
 import { TemplateRenderer } from '../templates/TemplateRenderer';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -22,7 +23,7 @@ export function TemplateGalleryModal({ open, onClose }: TemplateGalleryModalProp
   ) => {
     if (!authUser) {
       openAuthModal({
-        message: `Please sign in first to use the ${tplName} template.`,
+        message: COPY.designs.signInForDesign(tplName),
         onAfterAuth: () => {
           setTemplateId(tplId);
           onClose();
@@ -38,8 +39,8 @@ export function TemplateGalleryModal({ open, onClose }: TemplateGalleryModalProp
     <Modal
       open={open}
       onClose={onClose}
-      title="Templates"
-      subtitle="Switch layouts anytime — your content stays intact."
+      title={COPY.designs.modalTitle}
+      subtitle={COPY.designs.modalSubtitle}
       maxWidthClass="max-w-4xl"
     >
       <div className="space-y-4">
@@ -47,18 +48,18 @@ export function TemplateGalleryModal({ open, onClose }: TemplateGalleryModalProp
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-amber-200/80 bg-amber-50/60 px-3.5 py-2 text-[12px] text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
             <span className="inline-flex items-center gap-1.5 font-medium">
               <Lock size={14} strokeWidth={1.5} />
-              Sign in to apply any template.
+              {COPY.designs.signInBanner}
             </span>
             <Button
               size="sm"
               variant="secondary"
               onClick={() =>
                 openAuthModal({
-                  message: 'Sign in or create an account to unlock all templates.',
+                  message: COPY.designs.signInPrompt,
                 })
               }
             >
-              Sign in
+              {COPY.common.signIn}
             </Button>
           </div>
         )}

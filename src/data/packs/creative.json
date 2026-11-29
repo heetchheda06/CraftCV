@@ -1,0 +1,91 @@
+{
+  "id": "creative",
+  "domainId": "creative",
+  "name": "Design & Creative",
+  "shortName": "Design",
+  "tagline": "Designers, writers, photographers, and artists",
+  "iconName": "Palette",
+  "recommendedTemplate": "creative",
+  "recommendedTemplates": ["creative", "minimal", "modern"],
+  "recommendedMode": "resume",
+  "accentColor": "#6D28D9",
+  "sectionOrder": ["summary", "experience", "projects", "skills", "education", "awards", "certifications", "languages", "volunteering", "publications", "references", "hobbies", "customSections"],
+  "visibleSections": ["summary", "experience", "projects", "skills", "education"],
+  "sampleData": {
+    "personalInfo": {
+      "fullName": "Maya Lin-Vega",
+      "headline": "Brand & Visual Designer",
+      "email": "maya.linvega@example.com",
+      "phone": "(555) 904-5521",
+      "location": "Portland, OR",
+      "website": "mayalinvega.design",
+      "linkedin": "linkedin.com/in/mayalinvega"
+    },
+    "summary": "Visual designer with 5 years of experience shaping brand systems, packaging, and clean web layouts for consumer products and studios.",
+    "experience": [
+      {
+        "id": "pack-cre-exp-1",
+        "role": "Brand Designer",
+        "organization": "Cascadia Studio",
+        "location": "Portland, OR",
+        "startDate": "2022-06",
+        "endDate": "",
+        "isCurrent": true,
+        "bullets": [
+          "Designed logos, color guides, and packaging for 14 regional food and retail brands.",
+          "Lifted client online store sales by 26% with clearer product page layouts.",
+          "Collaborated with writers and photographers on seasonal lookbooks."
+        ]
+      },
+      {
+        "id": "pack-cre-exp-2",
+        "role": "Junior Graphic Designer",
+        "organization": "Alder Press Co.",
+        "location": "Seattle, WA",
+        "startDate": "2020-02",
+        "endDate": "2022-05",
+        "isCurrent": false,
+        "bullets": [
+          "Produced print flyers, event posters, and social graphics for 20+ monthly campaigns.",
+          "Built reusable layout files that cut team design turnaround by 30%.",
+          "Prepared print-ready artwork and checked color proofs with local printers."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "pack-cre-edu-1",
+        "degree": "B.F.A. in Graphic Design",
+        "institution": "Pacific Northwest College of Art",
+        "location": "Portland, OR",
+        "startDate": "2016-09",
+        "endDate": "2019-12",
+        "isCurrent": false,
+        "gpaOrHonors": "Dean's List",
+        "details": "Typography, Print Systems, Brand Identity"
+      }
+    ],
+    "skills": [
+      {
+        "id": "pack-cre-sk-1",
+        "category": "Design",
+        "items": ["Brand Identity", "Typography", "Packaging", "Layout Design", "Print Production"]
+      },
+      {
+        "id": "pack-cre-sk-2",
+        "category": "Tools",
+        "items": ["Figma", "Adobe Illustrator", "Photoshop", "InDesign"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "pack-cre-cert-1",
+        "name": "Adobe Certified Professional — Visual Design",
+        "issuer": "Adobe",
+        "issueDate": "2022-03",
+        "expiryDate": "",
+        "credentialId": "ACP-44902"
+      }
+    ]
+  }
+}

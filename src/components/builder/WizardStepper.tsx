@@ -1,3 +1,4 @@
+import { COPY } from '../../content/copy';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
 import type { OrderableSectionKey, SectionKey } from '../../types/resume';
 
@@ -9,90 +10,20 @@ export interface StepConfig {
 }
 
 export const STEP_METADATA: Record<SectionKey, StepConfig> = {
-  personalInfo: {
-    key: 'personalInfo',
-    label: 'Personal Information',
-    shortLabel: 'Personal',
-    description: 'Name, headline, contact links, and optional photo.',
-  },
-  summary: {
-    key: 'summary',
-    label: 'Summary / Objective',
-    shortLabel: 'Summary',
-    description: 'Brief overview of your focus and experience.',
-  },
-  experience: {
-    key: 'experience',
-    label: 'Work Experience',
-    shortLabel: 'Experience',
-    description: 'Roles, internships, teaching, or practice.',
-  },
-  education: {
-    key: 'education',
-    label: 'Education',
-    shortLabel: 'Education',
-    description: 'Degrees, diplomas, and academic honors.',
-  },
-  skills: {
-    key: 'skills',
-    label: 'Skills & Competencies',
-    shortLabel: 'Skills',
-    description: 'Core skills, tools, or specialties.',
-  },
-  projects: {
-    key: 'projects',
-    label: 'Projects & Portfolios',
-    shortLabel: 'Projects',
-    description: 'Key initiatives, case studies, or portfolios.',
-  },
-  certifications: {
-    key: 'certifications',
-    label: 'Certifications & Licenses',
-    shortLabel: 'Licenses',
-    description: 'Licenses, certificates, and credentials.',
-  },
-  awards: {
-    key: 'awards',
-    label: 'Achievements & Awards',
-    shortLabel: 'Awards',
-    description: 'Honors, scholarships, and recognitions.',
-  },
-  languages: {
-    key: 'languages',
-    label: 'Languages',
-    shortLabel: 'Languages',
-    description: 'Languages and fluency levels.',
-  },
-  volunteering: {
-    key: 'volunteering',
-    label: 'Volunteering & Service',
-    shortLabel: 'Volunteer',
-    description: 'Community and pro bono involvement.',
-  },
-  publications: {
-    key: 'publications',
-    label: 'Publications & Research',
-    shortLabel: 'Research',
-    description: 'Articles, papers, talks, and briefs.',
-  },
-  references: {
-    key: 'references',
-    label: 'References',
-    shortLabel: 'References',
-    description: 'Contacts or available-upon-request note.',
-  },
-  hobbies: {
-    key: 'hobbies',
-    label: 'Interests & Hobbies',
-    shortLabel: 'Hobbies',
-    description: 'Optional personal interests.',
-  },
-  customSections: {
-    key: 'customSections',
-    label: 'Custom Sections',
-    shortLabel: 'Custom',
-    description: 'Additional custom headings.',
-  },
+  personalInfo: { key: 'personalInfo', ...COPY.steps.personalInfo },
+  summary: { key: 'summary', ...COPY.steps.summary },
+  experience: { key: 'experience', ...COPY.steps.experience },
+  education: { key: 'education', ...COPY.steps.education },
+  skills: { key: 'skills', ...COPY.steps.skills },
+  projects: { key: 'projects', ...COPY.steps.projects },
+  certifications: { key: 'certifications', ...COPY.steps.certifications },
+  awards: { key: 'awards', ...COPY.steps.awards },
+  languages: { key: 'languages', ...COPY.steps.languages },
+  volunteering: { key: 'volunteering', ...COPY.steps.volunteering },
+  publications: { key: 'publications', ...COPY.steps.publications },
+  references: { key: 'references', ...COPY.steps.references },
+  hobbies: { key: 'hobbies', ...COPY.steps.hobbies },
+  customSections: { key: 'customSections', ...COPY.steps.customSections },
 };
 
 export function hasSectionContent(

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Coffee, X } from 'lucide-react';
+import { COPY } from '../../../content/copy';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import { Button, EmptyState, Input } from '../../ui';
 
@@ -41,19 +42,18 @@ export function HobbiesForm() {
               addHobby();
             }
           }}
-          placeholder="Add interest (e.g., Marathon Running, Ceramics)"
+          placeholder={COPY.forms.hobbies.placeholder}
           wrapperClassName="flex-1"
         />
         <Button variant="primary" size="md" onClick={addHobby}>
-          Add
+          {COPY.common.add}
         </Button>
       </div>
 
       {hobbies.length === 0 ? (
         <EmptyState
           icon={<Coffee size={16} strokeWidth={1.5} />}
-          title="No hobbies added"
-          description="Optional interests for entry-level or creative CVs."
+          title={COPY.forms.hobbies.emptyTitle}
         />
       ) : (
         <div className="flex flex-wrap gap-1.5">
@@ -66,7 +66,7 @@ export function HobbiesForm() {
               <button
                 type="button"
                 onClick={() => removeHobby(hobby)}
-                aria-label={`Remove ${hobby}`}
+                aria-label={COPY.forms.hobbies.removeAria(hobby)}
                 className="rounded-full p-0.5 text-ink-muted hover:text-ink-primary cursor-pointer"
               >
                 <X size={12} strokeWidth={1.5} />

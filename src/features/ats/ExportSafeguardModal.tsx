@@ -1,5 +1,6 @@
 import { AlertTriangle, Download, ShieldCheck } from 'lucide-react';
 import { Button, Modal } from '../../components/ui';
+import { COPY } from '../../content/copy';
 import type { AtsAnalysisReport } from './types';
 
 interface ExportSafeguardModalProps {
@@ -26,10 +27,10 @@ export function ExportSafeguardModal({
           <span className="flex h-7 w-7 items-center justify-center rounded-control bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
             <AlertTriangle className="h-4 w-4" />
           </span>
-          ATS Score Is {report.overallScore}/100 (Est.)
+          {COPY.jobReady.exportSafeguard.title(report.overallScore)}
         </span>
       }
-      subtitle="A few quick fixes can boost automated screening results"
+      subtitle={COPY.jobReady.exportSafeguard.subtitle}
       maxWidthClass="max-w-md"
       footer={
         <>
@@ -39,7 +40,7 @@ export function ExportSafeguardModal({
             onClick={onExportAnyway}
           >
             <Download className="h-3.5 w-3.5" />
-            Export anyway
+            {COPY.jobReady.exportSafeguard.downloadAnyway}
           </Button>
           <Button
             variant="primary"
@@ -47,15 +48,15 @@ export function ExportSafeguardModal({
             onClick={onFixNow}
           >
             <ShieldCheck className="h-3.5 w-3.5" />
-            Fix now
+            {COPY.jobReady.exportSafeguard.fixNow}
           </Button>
         </>
       }
     >
       {report.topFixes.length > 0 && (
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-            Top Issues Detected
+          <p className="text-[12px] font-medium text-ink-muted">
+            {COPY.jobReady.exportSafeguard.topIssues}
           </p>
           <ul className="space-y-1.5">
             {report.topFixes.slice(0, 3).map((fix) => (

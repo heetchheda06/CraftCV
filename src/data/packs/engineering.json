@@ -1,0 +1,91 @@
+{
+  "id": "engineering",
+  "domainId": "trades",
+  "name": "Engineering (Civil / Mech / Elec)",
+  "shortName": "Engineering",
+  "tagline": "Civil, mechanical, and electrical engineers",
+  "iconName": "Compass",
+  "recommendedTemplate": "classic",
+  "recommendedTemplates": ["classic", "modern", "ats-plain"],
+  "recommendedMode": "resume",
+  "accentColor": "#334155",
+  "sectionOrder": ["summary", "certifications", "experience", "education", "skills", "projects", "awards", "languages", "volunteering", "publications", "references", "hobbies", "customSections"],
+  "visibleSections": ["summary", "certifications", "experience", "education", "skills"],
+  "sampleData": {
+    "personalInfo": {
+      "fullName": "David Kowalski, P.E.",
+      "headline": "Civil & Structural Project Engineer",
+      "email": "david.kowalski@example.com",
+      "phone": "(555) 318-6420",
+      "location": "Pittsburgh, PA",
+      "website": "",
+      "linkedin": "linkedin.com/in/davidkowalskipe"
+    },
+    "summary": "Licensed civil engineer with 6 years of experience designing bridge repairs, site grading, and drainage plans on schedule and under budget.",
+    "experience": [
+      {
+        "id": "pack-eng-exp-1",
+        "role": "Civil Project Engineer",
+        "organization": "Three Rivers Engineering",
+        "location": "Pittsburgh, PA",
+        "startDate": "2021-07",
+        "endDate": "",
+        "isCurrent": true,
+        "bullets": [
+          "Designed stormwater drainage and grading plans for 11 municipal road projects.",
+          "Led weekly site inspections across 4 active construction sites with zero safety fines.",
+          "Cut material waste by 14% through clearer steel and concrete quantity estimates."
+        ]
+      },
+      {
+        "id": "pack-eng-exp-2",
+        "role": "Field & CAD Engineer",
+        "organization": "Keystone Infrastructure",
+        "location": "Harrisburg, PA",
+        "startDate": "2019-01",
+        "endDate": "2021-06",
+        "isCurrent": false,
+        "bullets": [
+          "Drafted 60+ AutoCAD Civil 3D drawings for water main and culvert replacements.",
+          "Prepared permit packets for state environmental and highway reviews.",
+          "Coordinated soil testing schedules with 3 outside testing labs."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "pack-eng-edu-1",
+        "degree": "B.S. in Civil Engineering",
+        "institution": "Pennsylvania State University",
+        "location": "University Park, PA",
+        "startDate": "2014-08",
+        "endDate": "2018-12",
+        "isCurrent": false,
+        "gpaOrHonors": "3.6 GPA",
+        "details": "Structural Analysis, Hydraulics, Surveying"
+      }
+    ],
+    "skills": [
+      {
+        "id": "pack-eng-sk-1",
+        "category": "Engineering",
+        "items": ["Site Grading", "Structural Review", "Stormwater Design", "Cost Estimating", "Field Inspection"]
+      },
+      {
+        "id": "pack-eng-sk-2",
+        "category": "Software",
+        "items": ["AutoCAD Civil 3D", "Revit", "HEC-RAS", "Microsoft Project"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "pack-eng-cert-1",
+        "name": "Professional Engineer (PE) License",
+        "issuer": "Pennsylvania State Registration Board",
+        "issueDate": "2023-04",
+        "expiryDate": "2027-09",
+        "credentialId": "PE-091284"
+      }
+    ]
+  }
+}

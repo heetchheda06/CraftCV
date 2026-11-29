@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckCircle2, ShieldAlert, TrendingUp } from 'lucide-react';
+import { COPY } from '../../content/copy';
 import type { AtsScoreSnapshot } from './types';
 
 interface ScoreGaugeProps {
@@ -19,10 +20,10 @@ export function ScoreGauge({ score, band, history, isEvaluating }: ScoreGaugePro
 
   const bandLabel =
     band === 'strong'
-      ? 'Strong Match'
+      ? COPY.jobReady.gauge.bands.strong
       : band === 'fair'
-        ? 'Needs Polish'
-        : 'High Risk';
+        ? COPY.jobReady.gauge.bands.fair
+        : COPY.jobReady.gauge.bands.low;
 
   const badgeStyle =
     band === 'strong'
@@ -54,7 +55,7 @@ export function ScoreGauge({ score, band, history, isEvaluating }: ScoreGaugePro
       <div className="flex items-center gap-4">
         <div
           role="meter"
-          aria-label="Estimated ATS compatibility score"
+          aria-label={COPY.jobReady.gauge.ariaLabel}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={clamped}
@@ -87,8 +88,8 @@ export function ScoreGauge({ score, band, history, isEvaluating }: ScoreGaugePro
             <span className="font-display text-2xl font-semibold text-ink-primary">
               {clamped}
             </span>
-            <span className="text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-              / 100 est.
+            <span className="text-[10px] font-medium text-ink-muted">
+              {COPY.jobReady.gauge.outOf}
             </span>
           </div>
         </div>
@@ -102,27 +103,25 @@ export function ScoreGauge({ score, band, history, isEvaluating }: ScoreGaugePro
               {bandLabel}
             </span>
             {isEvaluating && (
-              <span className="text-[11px] font-medium text-ink-muted">Updating...</span>
+              <span className="text-[11px] font-medium text-ink-muted">{COPY.common.updating}</span>
             )}
           </div>
 
           <p className="text-xs leading-relaxed text-ink-secondary">
-            Estimated ATS readability &amp; screening score. Real employer ATS filters vary by company.
+            {COPY.jobReady.gauge.note}
           </p>
 
           {sparkPoints && (
             <div className="flex items-center justify-between gap-2 rounded-control bg-canvas-subtle px-2.5 py-1.5">
               <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink-secondary">
                 <TrendingUp className="h-3.5 w-3.5 text-accent" />
-                <span>
-                  Trend ({delta >= 0 ? `+${delta}` : delta} pts)
-                </span>
+                <span>{COPY.jobReady.gauge.trend(delta)}</span>
               </div>
               <svg
                 width="120"
                 height="28"
                 viewBox="0 0 120 28"
-                aria-label="ATS score history trend"
+                aria-label={COPY.jobReady.gauge.trendAria}
                 className="overflow-visible"
               >
                 <polyline

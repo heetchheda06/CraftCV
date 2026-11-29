@@ -1,4 +1,5 @@
 import { Layers, Plus, Trash2 } from 'lucide-react';
+import { COPY } from '../../../content/copy';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import type { CustomSection, CustomSectionEntry } from '../../../types/resume';
 import { Button, EmptyState, Input, Textarea } from '../../ui';
@@ -15,7 +16,7 @@ export function CustomSectionsForm() {
   const addSection = () => {
     const newSec: CustomSection = {
       id: makeId('csec'),
-      sectionTitle: 'Additional Information',
+      sectionTitle: COPY.forms.customSections.defaultTitle,
       entries: [
         {
           id: makeId('cent'),
@@ -83,18 +84,23 @@ export function CustomSectionsForm() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] text-ink-muted">Rotations, grants, speaking, or patents.</span>
+        <span className="text-[12px] text-ink-muted">{COPY.forms.customSections.subtitle}</span>
         <Button variant="primary" size="sm" onClick={addSection}>
           <Plus size={14} strokeWidth={1.5} />
-          Add section
+          {COPY.forms.customSections.addButton}
         </Button>
       </div>
 
       {sections.length === 0 ? (
         <EmptyState
           icon={<Layers size={16} strokeWidth={1.5} />}
-          title="No custom sections"
-          description="Add any domain-specific heading and entries."
+          title={COPY.forms.customSections.emptyTitle}
+          action={
+            <Button variant="secondary" size="sm" onClick={addSection}>
+              <Plus size={14} strokeWidth={1.5} />
+              {COPY.forms.customSections.addButton}
+            </Button>
+          }
         />
       ) : (
         <div className="divide-y divide-hairline rounded-control border border-hairline">
@@ -104,18 +110,18 @@ export function CustomSectionsForm() {
                 <Input
                   value={sec.sectionTitle}
                   onChange={(e) => updateSectionTitle(sec.id, e.target.value)}
-                  placeholder="Section heading"
+                  placeholder={COPY.forms.customSections.headingPlaceholder}
                   className="font-medium"
                   wrapperClassName="flex-1"
                 />
                 <Button variant="secondary" size="sm" onClick={() => addEntry(sec.id)}>
                   <Plus size={13} strokeWidth={1.5} />
-                  Entry
+                  {COPY.forms.customSections.addEntry}
                 </Button>
                 <button
                   type="button"
                   onClick={() => removeSection(sec.id)}
-                  aria-label="Delete custom section"
+                  aria-label={COPY.forms.customSections.deleteSectionAria}
                   className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
                 >
                   <Trash2 size={14} strokeWidth={1.5} />
@@ -129,13 +135,13 @@ export function CustomSectionsForm() {
                       <Input
                         value={entry.title}
                         onChange={(e) => updateEntry(sec.id, entry.id, { title: e.target.value })}
-                        placeholder="Entry title *"
+                        placeholder={`${COPY.forms.customSections.entryTitlePlaceholder} *`}
                         wrapperClassName="flex-1"
                       />
                       <button
                         type="button"
                         onClick={() => removeEntry(sec.id, entry.id)}
-                        aria-label="Remove entry"
+                        aria-label={COPY.forms.customSections.removeEntryAria}
                         className="ui-transition inline-flex h-9 w-9 items-center justify-center rounded-control text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
                       >
                         <Trash2 size={14} strokeWidth={1.5} />

@@ -1,3 +1,4 @@
+import { COPY } from '../content/copy';
 import type { ResumeData } from '../types/resume';
 
 export interface StrengthCheckItem {
@@ -11,7 +12,7 @@ export interface StrengthCheckItem {
 
 export interface ResumeStrengthResult {
   score: number;
-  level: 'Getting Started' | 'Good Foundation' | 'Strong' | 'Standout';
+  level: string;
   checks: StrengthCheckItem[];
 }
 
@@ -43,92 +44,92 @@ export function calculateResumeStrength(data: ResumeData): ResumeStrengthResult 
   const checks: StrengthCheckItem[] = [
     {
       id: 'name',
-      label: 'Full name added',
+      label: COPY.progress.checks.name.label,
       passed: hasName,
       points: 10,
-      tip: 'Add your full name in Personal Info.',
+      tip: COPY.progress.checks.name.tip,
       targetSection: 'personalInfo',
     },
     {
       id: 'contact',
-      label: 'Email + phone or location provided',
+      label: COPY.progress.checks.contact.label,
       passed: hasContact,
       points: 10,
-      tip: 'Ensure recruiters can reach you via email and phone/location.',
+      tip: COPY.progress.checks.contact.tip,
       targetSection: 'personalInfo',
     },
     {
       id: 'headline',
-      label: 'Professional title / headline',
+      label: COPY.progress.checks.headline.label,
       passed: hasHeadline,
       points: 10,
-      tip: 'Add a clear role title below your name.',
+      tip: COPY.progress.checks.headline.tip,
       targetSection: 'personalInfo',
     },
     {
       id: 'summary',
-      label: 'Impactful summary (80+ chars)',
+      label: COPY.progress.checks.summary.label,
       passed: hasGoodSummary,
       points: 15,
-      tip: 'Write a 2–4 sentence summary highlighting your core value.',
+      tip: COPY.progress.checks.summary.tip,
       targetSection: 'summary',
     },
     {
       id: 'experience',
-      label: 'At least 1 experience or role entry',
+      label: COPY.progress.checks.experience.label,
       passed: hasExperience,
       points: 15,
-      tip: 'Add work history, internships, or clinical/teaching placements.',
+      tip: COPY.progress.checks.experience.tip,
       targetSection: 'experience',
     },
     {
       id: 'bullets',
-      label: 'Detailed achievement bullets (2+)',
+      label: COPY.progress.checks.bullets.label,
       passed: hasDetailedBullets,
       points: 10,
-      tip: 'Include at least two descriptive bullet points under an experience entry.',
+      tip: COPY.progress.checks.bullets.tip,
       targetSection: 'experience',
     },
     {
       id: 'metrics',
-      label: 'Quantified results (numbers, %, $)',
+      label: COPY.progress.checks.metrics.label,
       passed: hasMetrics,
       points: 10,
-      tip: 'Add numbers (e.g., "20%", "15 clients", "30 patients/day") to prove impact.',
+      tip: COPY.progress.checks.metrics.tip,
       targetSection: 'experience',
     },
     {
       id: 'education',
-      label: 'Education or training listed',
+      label: COPY.progress.checks.education.label,
       passed: hasEducation,
       points: 10,
-      tip: 'Include your highest degree, diploma, apprenticeship, or coursework.',
+      tip: COPY.progress.checks.education.tip,
       targetSection: 'education',
     },
     {
       id: 'skills',
-      label: '4+ relevant skills listed',
+      label: COPY.progress.checks.skills.label,
       passed: hasSkills,
       points: 5,
-      tip: 'Add at least 4 core skills or competencies.',
+      tip: COPY.progress.checks.skills.tip,
       targetSection: 'skills',
     },
     {
       id: 'extras',
-      label: 'Credentials, projects, or awards',
+      label: COPY.progress.checks.extras.label,
       passed: hasExtras,
       points: 5,
-      tip: 'Stand out with a certification, license, project, award, or publication.',
+      tip: COPY.progress.checks.extras.tip,
       targetSection: 'certifications',
     },
   ];
 
   const score = checks.reduce((acc, item) => acc + (item.passed ? item.points : 0), 0);
 
-  let level: ResumeStrengthResult['level'] = 'Getting Started';
-  if (score >= 85) level = 'Standout';
-  else if (score >= 65) level = 'Strong';
-  else if (score >= 40) level = 'Good Foundation';
+  let level: string = COPY.progress.levels.start;
+  if (score >= 85) level = COPY.progress.levels.standout;
+  else if (score >= 65) level = COPY.progress.levels.strong;
+  else if (score >= 40) level = COPY.progress.levels.good;
 
   return { score, level, checks };
 }

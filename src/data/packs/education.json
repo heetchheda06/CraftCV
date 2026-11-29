@@ -1,0 +1,91 @@
+{
+  "id": "education",
+  "domainId": "education",
+  "name": "Teaching & Academia",
+  "shortName": "Teaching",
+  "tagline": "Teachers, professors, tutors, and school leaders",
+  "iconName": "GraduationCap",
+  "recommendedTemplate": "academic",
+  "recommendedTemplates": ["academic", "classic", "modern"],
+  "recommendedMode": "cv",
+  "accentColor": "#1E3A8A",
+  "sectionOrder": ["summary", "education", "certifications", "experience", "publications", "skills", "awards", "volunteering", "languages", "projects", "references", "hobbies", "customSections"],
+  "visibleSections": ["summary", "education", "certifications", "experience", "skills", "awards"],
+  "sampleData": {
+    "personalInfo": {
+      "fullName": "Samuel Okafor, M.Ed.",
+      "headline": "High School Science & Biology Teacher",
+      "email": "samuel.okafor@example.com",
+      "phone": "(555) 472-1934",
+      "location": "Columbus, OH",
+      "website": "",
+      "linkedin": "linkedin.com/in/samuelokafor"
+    },
+    "summary": "Dedicated educator with 7 years of classroom experience teaching biology and general science. Focused on hands-on labs, inclusive lesson plans, and helping every student build confidence.",
+    "experience": [
+      {
+        "id": "pack-edu-exp-1",
+        "role": "Science Teacher & Department Lead",
+        "organization": "Oakridge Public High School",
+        "location": "Columbus, OH",
+        "startDate": "2021-08",
+        "endDate": "",
+        "isCurrent": true,
+        "bullets": [
+          "Taught 5 daily biology classes for 135 students across grades 9 through 12.",
+          "Raised state science exam pass rates from 74% to 89% over three school years.",
+          "Designed weekly lab guides adopted by 6 teachers across the science team."
+        ]
+      },
+      {
+        "id": "pack-edu-exp-2",
+        "role": "Middle School Science Teacher",
+        "organization": "Westfield Academy",
+        "location": "Dayton, OH",
+        "startDate": "2018-08",
+        "endDate": "2021-06",
+        "isCurrent": false,
+        "bullets": [
+          "Created hands-on weekly science projects for 110 seventh- and eighth-grade students.",
+          "Held after-school tutoring twice weekly, helping 28 struggling readers catch up.",
+          "Partnered with parents through monthly progress notes and family science nights."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "pack-edu-edu-1",
+        "degree": "Master of Education (M.Ed.) in Curriculum",
+        "institution": "Ohio State University",
+        "location": "Columbus, OH",
+        "startDate": "2016-08",
+        "endDate": "2018-05",
+        "isCurrent": false,
+        "gpaOrHonors": "3.9 GPA",
+        "details": "Focus on inclusive classroom methods and science labs"
+      }
+    ],
+    "skills": [
+      {
+        "id": "pack-edu-sk-1",
+        "category": "Teaching",
+        "items": ["Lesson Planning", "Classroom Management", "Lab Instruction", "Student Assessment", "Differentiated Learning"]
+      },
+      {
+        "id": "pack-edu-sk-2",
+        "category": "School Tools",
+        "items": ["Google Classroom", "Canvas", "Parent Communication", "IEP Support"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "pack-edu-cert-1",
+        "name": "Ohio State Teaching License (Grades 7–12 Science)",
+        "issuer": "Ohio Department of Education",
+        "issueDate": "2018-06",
+        "expiryDate": "2028-06",
+        "credentialId": "OH-TCH-22914"
+      }
+    ]
+  }
+}

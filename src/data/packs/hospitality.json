@@ -1,0 +1,91 @@
+{
+  "id": "hospitality",
+  "domainId": "general",
+  "name": "Hospitality & Retail",
+  "shortName": "Hospitality",
+  "tagline": "Store managers, front desk, food service, and retail",
+  "iconName": "Briefcase",
+  "recommendedTemplate": "modern",
+  "recommendedTemplates": ["modern", "fresher", "ats-plain"],
+  "recommendedMode": "resume",
+  "accentColor": "#0D9488",
+  "sectionOrder": ["summary", "experience", "skills", "certifications", "education", "languages", "awards", "volunteering", "projects", "publications", "references", "hobbies", "customSections"],
+  "visibleSections": ["summary", "experience", "skills", "certifications", "education", "languages"],
+  "sampleData": {
+    "personalInfo": {
+      "fullName": "Rosa Alvarez",
+      "headline": "Store & Guest Experience Supervisor",
+      "email": "rosa.alvarez@example.com",
+      "phone": "(555) 529-8840",
+      "location": "Orlando, FL",
+      "website": "",
+      "linkedin": "linkedin.com/in/rosaalvarez"
+    },
+    "summary": "Warm, dependable hospitality and retail supervisor with 5 years of experience leading front-of-house teams, training staff, and keeping guests happy.",
+    "experience": [
+      {
+        "id": "pack-hosp-exp-1",
+        "role": "Front Desk & Shift Supervisor",
+        "organization": "Lakeside Inn & Suites",
+        "location": "Orlando, FL",
+        "startDate": "2022-04",
+        "endDate": "",
+        "isCurrent": true,
+        "bullets": [
+          "Supervised 8 front-desk and housekeeping staff across busy weekend shifts.",
+          "Raised guest review scores from 4.3 to 4.8 stars by resolving issues on the spot.",
+          "Balanced daily cash drawers and room bookings for a 140-room property."
+        ]
+      },
+      {
+        "id": "pack-hosp-exp-2",
+        "role": "Senior Retail Associate",
+        "organization": "Coastline Outfitters",
+        "location": "Tampa, FL",
+        "startDate": "2019-11",
+        "endDate": "2022-03",
+        "isCurrent": false,
+        "bullets": [
+          "Assisted 60+ shoppers daily with product advice, returns, and gift orders.",
+          "Trained 10 seasonal hires on register use and friendly store greeting.",
+          "Kept stock displays neat and restocked high-demand items before peak hours."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "pack-hosp-edu-1",
+        "degree": "A.S. in Hospitality Management",
+        "institution": "Valencia College",
+        "location": "Orlando, FL",
+        "startDate": "2017-08",
+        "endDate": "2019-05",
+        "isCurrent": false,
+        "gpaOrHonors": "3.7 GPA",
+        "details": "Guest Service, Shift Scheduling, Food Safety"
+      }
+    ],
+    "skills": [
+      {
+        "id": "pack-hosp-sk-1",
+        "category": "Guest & Store",
+        "items": ["Guest Service", "Shift Scheduling", "Cash Handling", "Conflict Resolution", "Inventory Checks"]
+      },
+      {
+        "id": "pack-hosp-sk-2",
+        "category": "Systems",
+        "items": ["Point of Sale (POS)", "Booking Systems", "Staff Training", "Store Opening & Closing"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "pack-hosp-cert-1",
+        "name": "ServSafe Food Protection Manager",
+        "issuer": "National Restaurant Association",
+        "issueDate": "2023-02",
+        "expiryDate": "2028-02",
+        "credentialId": "SS-771204"
+      }
+    ]
+  }
+}

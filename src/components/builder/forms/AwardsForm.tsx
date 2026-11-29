@@ -1,4 +1,6 @@
 import { Plus, Trash2, Trophy } from 'lucide-react';
+import { COPY } from '../../../content/copy';
+import { HelpMeWriteButton } from '../../../features/ai/bulletTools';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import type { AwardItem } from '../../../types/resume';
 import { Button, EmptyState, Input } from '../../ui';
@@ -40,17 +42,23 @@ export function AwardsForm() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] text-ink-muted">Honors, fellowships &amp; awards.</span>
+        <span className="text-[12px] text-ink-muted">{COPY.forms.awards.subtitle}</span>
         <Button variant="primary" size="sm" onClick={addItem}>
           <Plus size={14} strokeWidth={1.5} />
-          Add award
+          {COPY.forms.awards.addButton}
         </Button>
       </div>
 
       {items.length === 0 ? (
         <EmptyState
           icon={<Trophy size={16} strokeWidth={1.5} />}
-          title="No awards yet"
+          title={COPY.forms.awards.emptyTitle}
+          action={
+            <Button variant="secondary" size="sm" onClick={addItem}>
+              <Plus size={14} strokeWidth={1.5} />
+              {COPY.forms.awards.addButton}
+            </Button>
+          }
         />
       ) : (
         <div className="divide-y divide-hairline rounded-control border border-hairline">
@@ -59,36 +67,44 @@ export function AwardsForm() {
               <div className="flex items-start justify-between gap-2">
                 <div className="grid flex-1 gap-3 sm:grid-cols-2">
                   <Input
-                    label="Award title *"
+                    label={`${COPY.forms.awards.titleLabel} *`}
                     value={item.title}
                     onChange={(e) => updateItem(item.id, { title: e.target.value })}
-                    placeholder="Employee Excellence Award"
+                    placeholder={COPY.forms.awards.titlePlaceholder}
                     wrapperClassName="sm:col-span-2"
                   />
                   <Input
-                    label="Issuer"
+                    label={COPY.forms.awards.issuerLabel}
                     value={item.issuer}
                     onChange={(e) => updateItem(item.id, { issuer: e.target.value })}
-                    placeholder="Organization"
+                    placeholder={COPY.forms.awards.issuerPlaceholder}
                   />
                   <Input
-                    label="Date"
+                    label={COPY.forms.awards.dateLabel}
                     value={item.date}
                     onChange={(e) => updateItem(item.id, { date: e.target.value })}
-                    placeholder="2024"
+                    placeholder={COPY.forms.awards.datePlaceholder}
                   />
                   <Input
-                    label="Note (optional)"
+                    label={
+                      <span className="flex items-center justify-between gap-2">
+                        <span>{COPY.forms.awards.noteLabel}</span>
+                        <HelpMeWriteButton
+                          currentText={item.description}
+                          onApply={(nextText) => updateItem(item.id, { description: nextText })}
+                        />
+                      </span>
+                    }
                     value={item.description}
                     onChange={(e) => updateItem(item.id, { description: e.target.value })}
-                    placeholder="Top 1% of applicants"
+                    placeholder={COPY.forms.awards.notePlaceholder}
                     wrapperClassName="sm:col-span-2"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => removeItem(item.id)}
-                  aria-label="Delete award"
+                  aria-label={COPY.forms.awards.deleteAria}
                   className="ui-transition rounded-control p-1.5 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
                 >
                   <Trash2 size={14} strokeWidth={1.5} />

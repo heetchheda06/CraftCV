@@ -1,3 +1,4 @@
+import { COPY } from '../content/copy';
 import type {
   DateFormatOption,
   FontPairingId,
@@ -128,21 +129,7 @@ export const PAGE_DIMENSIONS: Record<
   letter: { label: 'US Letter (8.5 × 11 in)', widthPx: 816, heightPx: 1056, cssSize: '8.5in 11in' },
 };
 
-export const SECTION_LABELS: Record<OrderableSectionKey, string> = {
-  summary: 'Summary / Objective',
-  experience: 'Work Experience',
-  education: 'Education',
-  skills: 'Skills',
-  projects: 'Projects & Portfolios',
-  certifications: 'Certifications & Licenses',
-  awards: 'Achievements & Awards',
-  languages: 'Languages',
-  volunteering: 'Volunteering & Community',
-  publications: 'Publications & Research',
-  references: 'References',
-  hobbies: 'Interests & Hobbies',
-  customSections: 'Custom Sections',
-};
+export const SECTION_LABELS: Record<OrderableSectionKey, string> = COPY.style.sectionLabels;
 
 export const DEFAULT_SECTION_ORDER: OrderableSectionKey[] = [
   'summary',

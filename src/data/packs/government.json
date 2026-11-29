@@ -1,0 +1,91 @@
+{
+  "id": "government",
+  "domainId": "government",
+  "name": "Government & Public Service",
+  "shortName": "Public Service",
+  "tagline": "City staff, policy analysts, and nonprofit leaders",
+  "iconName": "Landmark",
+  "recommendedTemplate": "ats-plain",
+  "recommendedTemplates": ["ats-plain", "classic", "executive"],
+  "recommendedMode": "cv",
+  "accentColor": "#1E3A8A",
+  "sectionOrder": ["summary", "experience", "education", "certifications", "skills", "publications", "volunteering", "awards", "languages", "projects", "references", "hobbies", "customSections"],
+  "visibleSections": ["summary", "experience", "education", "certifications", "skills"],
+  "sampleData": {
+    "personalInfo": {
+      "fullName": "Marcus Bennett",
+      "headline": "City Program & Grant Coordinator",
+      "email": "marcus.bennett@example.com",
+      "phone": "(555) 261-9045",
+      "location": "Sacramento, CA",
+      "website": "",
+      "linkedin": "linkedin.com/in/marcusbennett"
+    },
+    "summary": "Public service coordinator with 6 years of experience managing community grants, writing clear public reports, and running local housing programs.",
+    "experience": [
+      {
+        "id": "pack-gov-exp-1",
+        "role": "Community Program Coordinator",
+        "organization": "City of Sacramento — Housing Office",
+        "location": "Sacramento, CA",
+        "startDate": "2021-09",
+        "endDate": "",
+        "isCurrent": true,
+        "bullets": [
+          "Managed $4.2M in state housing grants across 12 local community partners.",
+          "Reviewed quarterly spending reports with 100% on-time state audit compliance.",
+          "Hosted 18 public town halls to gather resident feedback on neighborhood plans."
+        ]
+      },
+      {
+        "id": "pack-gov-exp-2",
+        "role": "Policy & Research Assistant",
+        "organization": "Valley Civic Center",
+        "location": "Stockton, CA",
+        "startDate": "2019-03",
+        "endDate": "2021-08",
+        "isCurrent": false,
+        "bullets": [
+          "Drafted plain-language summaries of city transit proposals for council meetings.",
+          "Tracked 35+ local service requests weekly and routed them to city departments.",
+          "Helped write 4 successful state grant applications totaling $950,000."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "pack-gov-edu-1",
+        "degree": "Master of Public Administration (MPA)",
+        "institution": "California State University, Sacramento",
+        "location": "Sacramento, CA",
+        "startDate": "2017-08",
+        "endDate": "2019-05",
+        "isCurrent": false,
+        "gpaOrHonors": "3.8 GPA",
+        "details": "Public Budgeting, Local Government Policy"
+      }
+    ],
+    "skills": [
+      {
+        "id": "pack-gov-sk-1",
+        "category": "Public Programs",
+        "items": ["Grant Management", "Public Budgeting", "Policy Writing", "Community Outreach", "Audit Compliance"]
+      },
+      {
+        "id": "pack-gov-sk-2",
+        "category": "Tools",
+        "items": ["Microsoft Excel", "Public Speaking", "Report Writing", "Stakeholder Meetings"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "pack-gov-cert-1",
+        "name": "Certified Public Manager (CPM)",
+        "issuer": "National Certified Public Manager Consortium",
+        "issueDate": "2023-06",
+        "expiryDate": "",
+        "credentialId": "CPM-44120"
+      }
+    ]
+  }
+}

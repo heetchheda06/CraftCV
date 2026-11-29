@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Briefcase, ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
+import { COPY } from '../../../content/copy';
 import { getDomainPreset } from '../../../data/domains';
+import { HelpMeWriteButton } from '../../../features/ai/bulletTools';
+import { SuggestInput } from '../../../features/suggest/SuggestInput';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import type { ExperienceItem } from '../../../types/resume';
 import { Button, EmptyState, Input } from '../../ui';
@@ -97,23 +100,22 @@ export function ExperienceForm() {
 
       <div className="flex items-center justify-between">
         <span className="text-[12px] text-ink-muted">
-          {items.length} {items.length === 1 ? 'role' : 'roles'} (newest first)
+          {COPY.forms.experience.countLabel(items.length)}
         </span>
         <Button variant="primary" size="sm" onClick={addEntry}>
           <Plus size={14} strokeWidth={1.5} />
-          Add role
+          {COPY.forms.experience.addButton}
         </Button>
       </div>
 
       {items.length === 0 ? (
         <EmptyState
           icon={<Briefcase size={16} strokeWidth={1.5} />}
-          title="No experience added yet"
-          description="Add full-time roles, internships, rotations, teaching, or freelance work."
+          title={COPY.forms.experience.emptyTitle}
           action={
             <Button variant="secondary" size="sm" onClick={addEntry}>
               <Plus size={14} strokeWidth={1.5} />
-              Add role
+              {COPY.forms.experience.emptyAction}
             </Button>
           }
         />
@@ -136,10 +138,10 @@ export function ExperienceForm() {
                     />
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-medium text-ink-primary">
-                        {item.role || 'Untitled role'}
+                        {item.role || COPY.forms.experience.untitled}
                       </p>
                       <p className="truncate text-[12px] text-ink-muted">
-                        {item.organization || 'Organization'}
+                        {item.organization || COPY.forms.experience.organizationFallback}
                         {item.startDate ? ` · ${item.startDate}` : ''}
                       </p>
                     </div>
@@ -150,7 +152,7 @@ export function ExperienceForm() {
                       type="button"
                       disabled={idx === 0}
                       onClick={() => moveItem(idx, -1)}
-                      aria-label="Move up"
+                      aria-label={COPY.forms.experience.moveUpAria}
                       className="rounded p-1 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
                     >
                       <ChevronUp size={14} strokeWidth={1.5} />
@@ -159,7 +161,7 @@ export function ExperienceForm() {
                       type="button"
                       disabled={idx === items.length - 1}
                       onClick={() => moveItem(idx, 1)}
-                      aria-label="Move down"
+                      aria-label={COPY.forms.experience.moveDownAria}
                       className="rounded p-1 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
                     >
                       <ChevronDown size={14} strokeWidth={1.5} />
@@ -167,7 +169,7 @@ export function ExperienceForm() {
                     <button
                       type="button"
                       onClick={() => removeItem(item.id)}
-                      aria-label="Delete experience"
+                      aria-label={COPY.forms.experience.deleteAria}
                       className="rounded p-1 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
                     >
                       <Trash2 size={14} strokeWidth={1.5} />
@@ -178,40 +180,48 @@ export function ExperienceForm() {
                 {isOpen && (
                   <div className="space-y-3 p-3.5 bg-canvas-surface">
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <Input
-                        label="Job title *"
+                      <SuggestInput
+                        label={`${COPY.forms.experience.roleLabel} *`}
                         value={item.role}
-                        onChange={(e) => updateItem(item.id, { role: e.target.value })}
+                        onChangeValue={(val) => updateItem(item.id, { role: val })}
+                        category="jobTitle"
+                        domain={activeResume.domain}
                         placeholder={preset.placeholders.experienceRole}
                       />
 
-                      <Input
-                        label="Organization *"
+                      <SuggestInput
+                        label={`${COPY.forms.experience.orgLabel} *`}
                         value={item.organization}
-                        onChange={(e) => updateItem(item.id, { organization: e.target.value })}
+                        onChangeValue={(val) => updateItem(item.id, { organization: val })}
+                        category="company"
+                        domain={activeResume.domain}
                         placeholder={preset.placeholders.experienceOrg}
                       />
 
                       <Input
-                        label="Location"
+                        label={COPY.forms.experience.locationLabel}
                         value={item.location}
                         onChange={(e) => updateItem(item.id, { location: e.target.value })}
-                        placeholder="Boston, MA or Remote"
+                        placeholder={COPY.forms.experience.locationPlaceholder}
                       />
 
                       <div className="grid grid-cols-2 gap-2">
                         <Input
-                          label="Start"
+                          label={COPY.forms.experience.startLabel}
                           value={item.startDate}
                           onChange={(e) => updateItem(item.id, { startDate: e.target.value })}
-                          placeholder="2022-05"
+                          placeholder={COPY.forms.experience.startPlaceholder}
                         />
                         <Input
-                          label="End"
+                          label={COPY.forms.experience.endLabel}
                           disabled={item.isCurrent}
                           value={item.isCurrent ? '' : item.endDate}
                           onChange={(e) => updateItem(item.id, { endDate: e.target.value })}
-                          placeholder={item.isCurrent ? 'Present' : '2024-08'}
+                          placeholder={
+                            item.isCurrent
+                              ? COPY.forms.experience.presentPlaceholder
+                              : COPY.forms.experience.endPlaceholder
+                          }
                         />
                       </div>
                     </div>
@@ -228,17 +238,17 @@ export function ExperienceForm() {
                         }
                         className="h-3.5 w-3.5 rounded border-hairline accent-indigo-600"
                       />
-                      Currently work here
+                      {COPY.forms.experience.currentCheck}
                     </label>
 
                     <div className="space-y-2 border-t border-hairline pt-3">
                       <div className="flex items-center justify-between">
                         <span className="text-[12px] font-medium text-ink-secondary">
-                          Achievements &amp; impact
+                          {COPY.forms.experience.bulletsTitle}
                         </span>
                         <Button variant="tertiary" size="sm" onClick={() => addBullet(item.id)}>
                           <Plus size={13} strokeWidth={1.5} />
-                          Add bullet
+                          {COPY.forms.experience.addBullet}
                         </Button>
                       </div>
 
@@ -254,14 +264,20 @@ export function ExperienceForm() {
                               className="ui-transition w-full rounded-control border border-hairline bg-canvas-surface px-2.5 py-1.5 text-[13px] leading-relaxed text-ink-primary placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
                             />
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => removeBullet(item.id, bIdx)}
-                            aria-label="Remove bullet"
-                            className="mt-1.5 rounded p-1 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
-                          >
-                            <Trash2 size={13} strokeWidth={1.5} />
-                          </button>
+                          <div className="mt-1 flex items-center gap-0.5">
+                            <HelpMeWriteButton
+                              currentText={bullet}
+                              onApply={(nextText) => updateBullet(item.id, bIdx, nextText)}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeBullet(item.id, bIdx)}
+                              aria-label={COPY.forms.experience.removeBulletAria}
+                              className="rounded p-1 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
+                            >
+                              <Trash2 size={13} strokeWidth={1.5} />
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>

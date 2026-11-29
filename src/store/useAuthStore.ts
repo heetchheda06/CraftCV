@@ -1,9 +1,11 @@
+import { signOut } from 'firebase/auth';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { api, type AuthUser } from '../services/api';
+import { firebaseAuth } from '../lib/firebase';
+import { type AuthUser } from '../services/api';
 import { useResumeStore } from './useResumeStore';
 
-export type CloudSyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
+export type CloudSyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
 
 interface OpenAuthOptions {
   message?: string;
@@ -74,6 +76,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
+        signOut(firebaseAuth).catch(() => {});
         useResumeStore.getState().resetForLogout();
         set({
           token: null,
@@ -94,13 +97,19 @@ export const useAuthStore = create<AuthState>()(
         }),
 
       verifySession: async () => {
-        const token = get().token;
-        if (!token) return;
-        try {
-          const { user } = await api.me(token);
-          set({ user });
-        } catch {
-          set({ token: null, user: null, cloudSyncStatus: 'idle' });
+        const fbUser = firebaseAuth.currentUser;
+        if (fbUser) {
+          const idToken = await fbUser.getIdToken().catch(() => null);
+          if (idToken) {
+            set({
+              token: idToken,
+              user: {
+                id: fbUser.uid,
+                name: fbUser.displayName || fbUser.email?.split('@')[0] || 'Account',
+                email: fbUser.email || '',
+              },
+            });
+          }
         }
       },
     }),

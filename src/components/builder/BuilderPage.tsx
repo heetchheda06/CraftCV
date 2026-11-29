@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import {
   Check,
@@ -13,10 +13,13 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
+import { COPY } from '../../content/copy';
 import { PAGE_DIMENSIONS } from '../../data/customizationOptions';
 import { AtsPanel } from '../../features/ats/AtsPanel';
 import { ExportSafeguardModal } from '../../features/ats/ExportSafeguardModal';
 import { useAtsAnalysis } from '../../features/ats/useAtsAnalysis';
+import { LinkedInImportModal } from '../../features/import/LinkedInImportModal';
+import { ResumeImportModal } from '../../features/import/ResumeImportModal';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
 import type { OrderableSectionKey, SectionKey } from '../../types/resume';
@@ -24,6 +27,7 @@ import { TemplateRenderer } from '../templates/TemplateRenderer';
 import { AccordionItem, Badge, Button } from '../ui';
 import { AiAnalyzerPanel } from './AiAnalyzerPanel';
 import { CustomizePanel } from './CustomizePanel';
+import { FieldPickerModal } from './FieldPickerModal';
 import { PreviewPane } from './PreviewPane';
 import { ResumeManagerModal } from './ResumeManagerModal';
 import { ResumeStrengthMeter } from './ResumeStrengthMeter';
@@ -46,11 +50,28 @@ import { SkillsForm } from './forms/SkillsForm';
 import { SummaryForm } from './forms/SummaryForm';
 import { VolunteeringForm } from './forms/VolunteeringForm';
 
-export function BuilderPage() {
+interface BuilderPageProps {
+  onSaveNow: () => void;
+}
+
+export function BuilderPage({ onSaveNow }: BuilderPageProps) {
   const activeResume = useActiveResume();
   const activeStep = useResumeStore((s) => s.activeStep);
   const setActiveStep = useResumeStore((s) => s.setActiveStep);
   const clearActiveResumeData = useResumeStore((s) => s.clearActiveResumeData);
+  const atsPageCount = useResumeStore((s) => s.atsPageCount);
+  const exampleResumeIds = useResumeStore((s) => s.exampleResumeIds);
+  const clearExampleContent = useResumeStore((s) => s.clearExampleContent);
+  const deleteAllUserData = useResumeStore((s) => s.deleteAllUserData);
+  const lastDeletedToast = useResumeStore((s) => s.lastDeletedToast);
+  const restoreDeletedResume = useResumeStore((s) => s.restoreDeletedResume);
+  const dismissDeletedToast = useResumeStore((s) => s.dismissDeletedToast);
+
+  useEffect(() => {
+    if (!lastDeletedToast) return;
+    const t = window.setTimeout(() => dismissDeletedToast(), 8000);
+    return () => window.clearTimeout(t);
+  }, [lastDeletedToast, dismissDeletedToast]);
 
   const [mobileTab, setMobileTab] = useState<'edit' | 'preview' | 'ats'>('edit');
   const [templatesOpen, setTemplatesOpen] = useState(false);
@@ -58,8 +79,13 @@ export function BuilderPage() {
   const [aiOpen, setAiOpen] = useState(false);
   const [atsOpen, setAtsOpen] = useState(false);
   const [managerOpen, setManagerOpen] = useState(false);
+  const [fieldPickerOpen, setFieldPickerOpen] = useState(false);
+  const [resumeImportOpen, setResumeImportOpen] = useState(false);
+  const [linkedinImportOpen, setLinkedinImportOpen] = useState(false);
   const [printViewOpen, setPrintViewOpen] = useState(false);
   const [exportSafeguardOpen, setExportSafeguardOpen] = useState(false);
+
+  const isShowingExamples = exampleResumeIds.includes(activeResume.id);
 
   const { report, history, isEvaluating } = useAtsAnalysis();
   const printRef = useRef<HTMLDivElement>(null);
@@ -67,11 +93,11 @@ export function BuilderPage() {
   const baseTitle =
     activeResume.data.personalInfo.fullName?.trim() ||
     activeResume.name ||
-    'CraftCV';
+    COPY.brand;
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: `${baseTitle} - ${activeResume.mode === 'cv' ? 'CV' : 'Resume'}`,
+    documentTitle: COPY.builder.documentTitle(baseTitle, activeResume.mode === 'cv'),
   });
 
   const proceedWithPdfExport = () => {
@@ -86,7 +112,7 @@ export function BuilderPage() {
     const { user, openAuthModal } = useAuthStore.getState();
     if (!user) {
       openAuthModal({
-        message: 'Please sign in or create an account to download your resume as a PDF.',
+        message: COPY.builder.signInToDownload,
         onAfterAuth: () => proceedWithPdfExport(),
       });
       return;
@@ -139,6 +165,9 @@ export function BuilderPage() {
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-canvas-page text-ink-primary">
       <TopToolbar
+        printRef={printRef}
+        pageCount={atsPageCount}
+        onSaveNow={onSaveNow}
         onDownloadPdf={requestPdfDownload}
         onOpenPrintView={() => setPrintViewOpen(true)}
         onOpenAiAnalyzer={() => setAiOpen(true)}
@@ -147,6 +176,9 @@ export function BuilderPage() {
           setAtsOpen((prev) => !prev);
           setMobileTab('ats');
         }}
+        onOpenFieldPicker={() => setFieldPickerOpen(true)}
+        onOpenResumeImport={() => setResumeImportOpen(true)}
+        onOpenLinkedInImport={() => setLinkedinImportOpen(true)}
         atsScore={report.overallScore}
       />
 
@@ -163,7 +195,7 @@ export function BuilderPage() {
             }`}
           >
             <FileEdit size={15} strokeWidth={1.5} />
-            Edit
+            {COPY.builder.tabs.edit}
           </button>
           <button
             type="button"
@@ -175,7 +207,7 @@ export function BuilderPage() {
             }`}
           >
             <Eye size={15} strokeWidth={1.5} />
-            Preview
+            {COPY.builder.tabs.preview}
           </button>
           <button
             type="button"
@@ -187,16 +219,16 @@ export function BuilderPage() {
             }`}
           >
             <ShieldCheck size={15} strokeWidth={1.5} />
-            ATS ({report.overallScore})
+            {COPY.builder.tabs.jobReady(report.overallScore)}
           </button>
         </div>
       </div>
 
       {/* Main Workspace */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Left: Calm 380-420px Form Column with Accordion Sections */}
+        {/* Left: Form Column with Accordion Sections */}
         <section
-          aria-label="Resume Editor"
+          aria-label={COPY.builder.editorAria}
           className={`custom-scrollbar flex-1 overflow-y-auto border-r border-hairline bg-canvas-page p-4 pb-10 sm:p-5 lg:w-[410px] lg:max-w-[420px] lg:flex-none xl:w-[420px] ${
             mobileTab === 'edit' ? 'block' : 'hidden lg:block'
           }`}
@@ -206,19 +238,32 @@ export function BuilderPage() {
             <div className="grid grid-cols-3 gap-2 lg:hidden">
               <Button variant="secondary" size="md" onClick={() => setTemplatesOpen(true)}>
                 <LayoutTemplate size={15} strokeWidth={1.5} />
-                <span>Templates</span>
+                <span>{COPY.builder.mobileQuick.designs}</span>
               </Button>
               <Button variant="secondary" size="md" onClick={() => setCustomizeOpen(true)}>
                 <SlidersHorizontal size={15} strokeWidth={1.5} />
-                <span>Customize</span>
+                <span>{COPY.builder.mobileQuick.style}</span>
               </Button>
               <Button variant="secondary" size="md" onClick={() => setAiOpen(true)}>
                 <Wand2 size={15} strokeWidth={1.5} />
-                <span>AI Coach</span>
+                <span>{COPY.builder.mobileQuick.help}</span>
               </Button>
             </div>
 
             <ResumeStrengthMeter />
+
+            {isShowingExamples && (
+              <div className="flex items-center justify-between gap-2 rounded-control border border-indigo-200/80 bg-accent-tint/50 px-3 py-2 text-[12px] text-ink-primary">
+                <span>{COPY.fieldPicker.exampleBanner}</span>
+                <button
+                  type="button"
+                  onClick={clearExampleContent}
+                  className="shrink-0 font-medium text-accent hover:underline cursor-pointer"
+                >
+                  {COPY.fieldPicker.clearExamples}
+                </button>
+              </div>
+            )}
 
             <div className="rounded-card border border-hairline bg-canvas-surface p-4">
               <WizardStepper stepsOrder={stepsOrder} />
@@ -236,12 +281,12 @@ export function BuilderPage() {
                     <AccordionItem
                       key={key}
                       title={meta.label}
-                      subtitle={isHidden ? 'Hidden from document' : meta.description}
+                      subtitle={isHidden ? COPY.builder.hiddenSubtitle : meta.description}
                       badge={
                         isHidden ? (
                           <Badge tone="neutral">
                             <EyeOff size={11} strokeWidth={1.5} />
-                            Hidden
+                            {COPY.builder.hiddenBadge}
                           </Badge>
                         ) : completed ? (
                           <Badge tone="teal">
@@ -266,31 +311,40 @@ export function BuilderPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between px-1 text-[12px] text-ink-muted">
-              <span>Saved locally in this browser.</span>
-              <button
-                type="button"
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      'Clear all fields in this resume? You can still undo by loading an example or creating a new resume.',
-                    )
-                  ) {
-                    clearActiveResumeData();
-                  }
-                }}
-                className="ui-transition inline-flex items-center gap-1 text-ink-muted hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
-              >
-                <RotateCcw size={13} strokeWidth={1.5} />
-                Clear fields
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[12px] text-ink-muted">
+              <span>{COPY.builder.savedOnDevice}</span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (window.confirm(COPY.privacy.deleteConfirm)) {
+                      deleteAllUserData();
+                    }
+                  }}
+                  className="ui-transition text-ink-muted hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
+                >
+                  {COPY.privacy.deleteAll}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (window.confirm(COPY.builder.clearConfirm)) {
+                      clearActiveResumeData();
+                    }
+                  }}
+                  className="ui-transition inline-flex items-center gap-1 text-ink-muted hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
+                >
+                  <RotateCcw size={13} strokeWidth={1.5} />
+                  {COPY.builder.clearAll}
+                </button>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Center: Live Preview Canvas (#F5F5F4 light / #090D16 dark) */}
+        {/* Center: Your Resume */}
         <section
-          aria-label="Live Resume Preview"
+          aria-label={COPY.builder.previewAria}
           className={`flex-1 overflow-hidden lg:block ${
             mobileTab === 'preview' ? 'block' : 'hidden'
           }`}
@@ -305,10 +359,10 @@ export function BuilderPage() {
           />
         </section>
 
-        {/* Right: Desktop Side ATS Panel */}
+        {/* Right: Desktop Job-Ready Check Panel */}
         {atsOpen && (
           <aside
-            aria-label="CraftCV ATS Check"
+            aria-label={COPY.builder.jobReadyAria}
             className="hidden h-full w-[380px] shrink-0 overflow-hidden lg:block xl:w-[400px]"
           >
             <AtsPanel
@@ -321,9 +375,9 @@ export function BuilderPage() {
           </aside>
         )}
 
-        {/* Mobile ATS Tab */}
+        {/* Mobile Job-Ready Check */}
         <section
-          aria-label="CraftCV ATS Check Mobile"
+          aria-label={COPY.builder.jobReadyAria}
           className={`flex-1 overflow-hidden lg:hidden ${
             mobileTab === 'ats' ? 'block' : 'hidden'
           }`}
@@ -351,6 +405,40 @@ export function BuilderPage() {
       {/* Multi-Resume Manager Modal */}
       <ResumeManagerModal open={managerOpen} onClose={() => setManagerOpen(false)} />
 
+      {/* Choose Your Field Modal */}
+      <FieldPickerModal open={fieldPickerOpen} onClose={() => setFieldPickerOpen(false)} />
+
+      {/* Upload Old Resume Modal */}
+      <ResumeImportModal open={resumeImportOpen} onClose={() => setResumeImportOpen(false)} />
+
+      {/* LinkedIn Import Modal */}
+      <LinkedInImportModal open={linkedinImportOpen} onClose={() => setLinkedinImportOpen(false)} />
+
+      {/* Undo Deleted Resume Toast */}
+      {lastDeletedToast && (
+        <div
+          role="status"
+          className="fixed bottom-5 left-5 z-50 flex items-center gap-3 rounded-card border border-hairline bg-canvas-surface px-4 py-2.5 text-[13px] text-ink-primary shadow-lg"
+        >
+          <span>{COPY.cloud.trash.undoToast(lastDeletedToast.name)}</span>
+          <button
+            type="button"
+            onClick={() => restoreDeletedResume(lastDeletedToast.id)}
+            className="font-semibold text-accent hover:underline cursor-pointer"
+          >
+            {COPY.cloud.trash.undoButton}
+          </button>
+          <button
+            type="button"
+            onClick={dismissDeletedToast}
+            aria-label={COPY.common.close}
+            className="text-ink-muted hover:text-ink-primary cursor-pointer"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
       {/* ATS Export Safeguard Modal */}
       <ExportSafeguardModal
         open={exportSafeguardOpen}
@@ -367,27 +455,27 @@ export function BuilderPage() {
         }}
       />
 
-      {/* Full-Screen Print View Modal */}
+      {/* Full-Screen Print View */}
       {printViewOpen && (
         <div className="fixed inset-0 z-50 flex flex-col bg-black/70 backdrop-blur-[2px]">
           <div className="flex items-center justify-between border-b border-hairline bg-canvas-surface px-5 py-3">
             <div>
               <p className="font-display text-[15px] font-semibold text-ink-primary">
-                Print &amp; PDF Preview ({activeResume.customization.pageSize.toUpperCase()})
+                {COPY.builder.printDialog.title(activeResume.customization.pageSize.toUpperCase())}
               </p>
               <p className="text-[12px] text-ink-muted">
-                Selectable text export — choose “Save as PDF” in the print dialog.
+                {COPY.builder.printDialog.subtitle}
               </p>
             </div>
             <div className="flex items-center gap-2">
               <Button variant="primary" size="md" onClick={requestPdfDownload}>
                 <Printer size={16} strokeWidth={1.5} />
-                Save / Print PDF
+                {COPY.builder.printDialog.savePdf}
               </Button>
               <button
                 type="button"
                 onClick={() => setPrintViewOpen(false)}
-                aria-label="Close print view"
+                aria-label={COPY.builder.printDialog.closeLabel}
                 className="ui-transition inline-flex h-9 w-9 items-center justify-center rounded-control border border-hairline text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
               >
                 <X size={16} strokeWidth={1.5} />

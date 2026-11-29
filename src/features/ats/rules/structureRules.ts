@@ -1,3 +1,4 @@
+import { COPY } from '../../../content/copy';
 import type { OrderableSectionKey, ResumeDocument } from '../../../types/resume';
 import { getDomainDictionary } from '../domainDictionaries';
 import type { AtsRuleResult } from '../types';
@@ -44,62 +45,64 @@ export function evaluateStructureRules(resume: ResumeDocument): AtsRuleResult[] 
     {
       id: 'structure-summary',
       category: 'structure',
-      label: 'Standard Summary / Objective section',
+      label: COPY.jobReady.rules.structureSummary.label,
       status: hasSummary ? 'pass' : 'warning',
       weight: 20,
       earnedPoints: hasSummary ? 20 : 0,
       message: hasSummary
-        ? 'Summary section is visible and populated.'
-        : 'Add and enable a concise Summary / Objective section at the top.',
+        ? COPY.jobReady.rules.structureSummary.pass
+        : COPY.jobReady.rules.structureSummary.fail,
       fixTarget: 'summary',
     },
     {
       id: 'structure-experience',
       category: 'structure',
-      label: 'Work Experience section',
+      label: COPY.jobReady.rules.structureExperience.label,
       status: hasExperience ? 'pass' : 'fail',
       weight: 30,
       earnedPoints: hasExperience ? 30 : 0,
       message: hasExperience
-        ? 'Experience history is structured with standard headings.'
-        : 'Add at least one experience, internship, clinical placement, or project entry.',
+        ? COPY.jobReady.rules.structureExperience.pass
+        : COPY.jobReady.rules.structureExperience.fail,
       fixTarget: 'experience',
     },
     {
       id: 'structure-education',
       category: 'structure',
-      label: 'Education section',
+      label: COPY.jobReady.rules.structureEducation.label,
       status: hasEducation ? 'pass' : 'fail',
       weight: 20,
       earnedPoints: hasEducation ? 20 : 0,
       message: hasEducation
-        ? 'Education credentials are present and parseable.'
-        : 'Add your degree, diploma, apprenticeship, or training under Education.',
+        ? COPY.jobReady.rules.structureEducation.pass
+        : COPY.jobReady.rules.structureEducation.fail,
       fixTarget: 'education',
     },
     {
       id: 'structure-skills',
       category: 'structure',
-      label: 'Skills & Competencies section',
+      label: COPY.jobReady.rules.structureSkills.label,
       status: hasSkills ? 'pass' : 'fail',
       weight: 20,
       earnedPoints: hasSkills ? 20 : totalSkills > 0 ? 10 : 0,
       message: hasSkills
-        ? `${totalSkills} skills indexed in a dedicated Skills section.`
-        : 'List at least 3–6 domain skills in the Skills section for keyword matching.',
+        ? COPY.jobReady.rules.structureSkills.pass(totalSkills)
+        : COPY.jobReady.rules.structureSkills.fail,
       fixTarget: 'skills',
     },
     {
       id: 'structure-domain-sections',
       category: 'structure',
-      label: 'Field-recommended credentials & sections',
+      label: COPY.jobReady.rules.structureDomain.label,
       status: missingRecommended.length === 0 ? 'pass' : 'warning',
       weight: 10,
       earnedPoints: missingRecommended.length === 0 ? 10 : 4,
       message:
         missingRecommended.length === 0
-          ? 'All recommended sections for your profession are included.'
-          : `Consider adding ${missingRecommended.map((m) => m.label).join(', ')} for your field.`,
+          ? COPY.jobReady.rules.structureDomain.pass
+          : COPY.jobReady.rules.structureDomain.fail(
+              missingRecommended.map((m) => m.label).join(', ')
+            ),
       fixTarget: missingRecommended[0]?.key ?? 'certifications',
     },
   ];

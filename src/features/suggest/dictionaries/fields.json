@@ -1,0 +1,80 @@
+{
+  "technology": {
+    "jobTitles": ["Software Developer", "Full-Stack Developer", "Frontend Engineer", "Backend Engineer", "IT Support Specialist", "Systems Administrator", "Data Analyst", "QA Tester", "Product Manager", "Cloud Engineer", "Cybersecurity Analyst", "DevOps Engineer", "Database Administrator", "Technical Writer", "UX Engineer"],
+    "skills": ["JavaScript", "TypeScript", "Python", "React", "Node.js", "SQL", "HTML & CSS", "Tailwind CSS", "Git", "REST APIs", "Docker", "Linux", "AWS", "Google Cloud", "Automated Testing", "CI/CD", "Accessibility", "Data Analysis", "Power BI", "Tableau"],
+    "certifications": ["AWS Certified Cloud Practitioner", "AWS Solutions Architect", "CompTIA A+", "CompTIA Network+", "CompTIA Security+", "Google IT Support Certificate", "Microsoft Azure Fundamentals", "Certified ScrumMaster (CSM)"],
+    "companies": ["Northstar Cloud Tools", "Harbor Digital", "Acme Software", "BlueRidge Tech", "Vertex Systems", "Clearview Data"]
+  },
+  "healthcare": {
+    "jobTitles": ["Registered Nurse (RN)", "Charge Nurse", "Licensed Practical Nurse (LPN)", "Certified Nursing Assistant (CNA)", "Physician Assistant", "Medical Assistant", "Pharmacist", "Pharmacy Technician", "Physical Therapist", "Occupational Therapist", "Dental Hygienist", "Lab Technician", "Care Coordinator", "Nurse Practitioner"],
+    "skills": ["Patient Care", "Medication Administration", "Patient Triage", "IV Therapy", "Wound Care", "Vital Signs Monitoring", "Epic EHR", "Cerner", "Care Planning", "Family Education", "Infection Control", "HIPAA Compliance", "Shift Handoffs", "Phlebotomy", "Charting", "Emergency Response"],
+    "certifications": ["Registered Nurse License (RN)", "BLS Certification", "ACLS Certification", "PALS Certification", "CNA State Certification", "Pharmacy Technician Certification (CPhT)", "HIPAA Training Certificate", "First Aid & CPR"],
+    "companies": ["Pineview Regional Hospital", "Silver Creek Medical Center", "St. Jude Regional Clinic", "Mercy Community Hospital", "Valley Health Care"]
+  },
+  "education": {
+    "jobTitles": ["Elementary School Teacher", "High School Teacher", "Science Teacher", "Math Teacher", "English Teacher", "Special Education Teacher", "Teaching Assistant", "Substitute Teacher", "Academic Advisor", "School Counselor", "Curriculum Coordinator", "University Lecturer", "Tutor", "Instructional Coach"],
+    "skills": ["Lesson Planning", "Classroom Management", "Student Assessment", "Differentiated Instruction", "Curriculum Design", "Parent Communication", "Google Classroom", "Canvas LMS", "IEP Support", "Tutoring", "Lab Instruction", "Grading & Feedback", "Youth Mentoring", "ESL Support"],
+    "certifications": ["State Teaching License", "B.Ed. Teaching Credential", "TESOL / TEFL Certificate", "Special Education Endorsement", "School Counseling License", "CPR & First Aid for Schools"],
+    "companies": ["Oakridge Public High School", "Westfield Academy", "Maple Grove Elementary", "Riverdale School District", "City Community College"]
+  },
+  "business": {
+    "jobTitles": ["Operations Manager", "Financial Analyst", "Accountant", "Bookkeeper", "Office Manager", "Human Resources Specialist", "Recruiter", "Project Coordinator", "Business Analyst", "Executive Assistant", "Supply Chain Coordinator", "Purchasing Specialist", "Client Success Manager"],
+    "skills": ["Budgeting", "Cash-Flow Forecasting", "Accounts Payable", "Accounts Receivable", "Payroll", "QuickBooks", "SAP", "Vendor Negotiation", "Contract Review", "Process Improvement", "Staff Onboarding", "Recruiting", "Inventory Control", "Financial Reporting", "Data Entry"],
+    "certifications": ["Project Management Professional (PMP)", "Certified Public Accountant (CPA)", "SHRM Certified Professional (SHRM-CP)", "QuickBooks Certified User", "Six Sigma Green Belt", "Microsoft Office Specialist: Excel"],
+    "companies": ["Verdant Home Goods", "Harbor & Co. Advisory", "Summit Financial Group", "Midwest Logistics", "Apex Consulting"]
+  },
+  "marketing": {
+    "jobTitles": ["Digital Marketing Specialist", "Social Media Manager", "Content Writer", "Copywriter", "Sales Representative", "Account Executive", "Account Coordinator", "Brand Manager", "SEO Specialist", "Email Marketing Manager", "Event Coordinator", "Public Relations Specialist"],
+    "skills": ["Email Campaigns", "Social Media", "Content Writing", "Copywriting", "Lead Generation", "Client Relations", "Google Analytics", "HubSpot", "Salesforce", "Meta Ads", "Google Ads", "SEO", "Canva", "Event Planning", "Cold Outreach", "Sales Presentations"],
+    "certifications": ["Google Analytics Certification", "Google Ads Certification", "HubSpot Inbound Marketing", "Meta Social Media Marketing", "Salesforce Administrator"],
+    "companies": ["BrightPath Services", "PeachTree Media", "Spark Creative Agency", "Horizon Retail", "Northwind Brands"]
+  },
+  "law": {
+    "jobTitles": ["Attorney", "Associate Counsel", "Corporate Counsel", "Paralegal", "Legal Assistant", "Legal Secretary", "Law Clerk", "Compliance Officer", "Contract Specialist", "Court Clerk", "Mediator", "Litigation Support Specialist"],
+    "skills": ["Contract Drafting", "Legal Research", "Case Management", "Client Intake", "Discovery Review", "Brief Writing", "Negotiation", "Regulatory Compliance", "Westlaw", "LexisNexis", "Court Filings", "Document Review", "Due Diligence", "Privacy Policy"],
+    "certifications": ["State Bar Admission", "Certified Paralegal (CP)", "Notary Public", "Certified Compliance & Ethics Professional (CCEP)"],
+    "companies": ["Beacon Hill Legal Partners", "Commonwealth Civil Law Group", "Sterling & Associates LLP", "Metro Legal Aid"]
+  },
+  "creative": {
+    "jobTitles": ["Graphic Designer", "Brand Designer", "UI/UX Designer", "Photographer", "Video Editor", "Illustrator", "Art Director", "Interior Designer", "Fashion Designer", "Content Creator", "Animator", "Print Production Specialist"],
+    "skills": ["Brand Identity", "Typography", "Layout Design", "Packaging Design", "Photo Editing", "Video Editing", "Illustration", "Figma", "Adobe Illustrator", "Adobe Photoshop", "Adobe InDesign", "Premiere Pro", "Print Production", "Color Theory", "Storyboarding"],
+    "certifications": ["Adobe Certified Professional", "Google UX Design Certificate", "Certified Graphic Designer"],
+    "companies": ["Cascadia Studio", "Alder Press Co.", "Lumen Design House", "Pacific Creative Collective"]
+  },
+  "engineering": {
+    "jobTitles": ["Civil Engineer", "Mechanical Engineer", "Electrical Engineer", "Structural Engineer", "Project Engineer", "CAD Technician", "Quality Engineer", "Manufacturing Engineer", "Field Engineer", "Environmental Engineer", "Industrial Engineer"],
+    "skills": ["AutoCAD", "AutoCAD Civil 3D", "SolidWorks", "Revit", "Site Grading", "Blueprint Reading", "Structural Analysis", "Cost Estimating", "Field Inspection", "Quality Control", "Root Cause Analysis", "Lean Manufacturing", "CAD Drafting", "Safety Compliance"],
+    "certifications": ["Professional Engineer (PE) License", "Engineer in Training (EIT)", "AutoCAD Certified Professional", "OSHA 30-Hour Safety", "Six Sigma Green Belt"],
+    "companies": ["Three Rivers Engineering", "Keystone Infrastructure", "Precision Manufacturing Co.", "Atlas Civil Partners"]
+  },
+  "trades": {
+    "jobTitles": ["Electrician", "Plumber", "HVAC Technician", "Auto Mechanic", "Diesel Mechanic", "Welder", "Carpenter", "Maintenance Technician", "Forklift Operator", "Delivery Driver", "CDL Truck Driver", "Construction Foreman", "Machinist", "Solar Installer"],
+    "skills": ["Panel Wiring", "Conduit Bending", "Pipe Fitting", "HVAC Repair", "Engine Diagnostics", "MIG & TIG Welding", "Framing & Carpentry", "Blueprint Reading", "Preventive Maintenance", "Lockout/Tagout", "Multimeter Testing", "Power Tools", "OSHA Safety", "Vehicle Inspection"],
+    "certifications": ["Journeyman Electrician License", "Master Plumber License", "EPA 608 HVAC Certification", "ASE Automotive Technician", "AWS Certified Welder", "OSHA 10-Hour Safety", "OSHA 30-Hour Safety", "Commercial Driver's License (CDL)"],
+    "companies": ["Sunbelt Electrical Services", "Desert Ridge Facilities", "Heartland Mechanical", "Metro Fleet Maintenance"]
+  },
+  "hospitality": {
+    "jobTitles": ["Store Supervisor", "Retail Associate", "Cashier", "Front Desk Agent", "Hotel Manager", "Restaurant Manager", "Server", "Barista", "Line Cook", "Sous Chef", "Housekeeping Supervisor", "Event Staff", "Concierge", "Customer Service Representative"],
+    "skills": ["Guest Service", "Cash Handling", "Point of Sale (POS)", "Shift Scheduling", "Inventory Checks", "Food Safety", "Table Service", "Drink Preparation", "Opening & Closing", "Staff Training", "Order Accuracy", "Complaint Resolution", "Room Bookings"],
+    "certifications": ["ServSafe Food Handler", "ServSafe Food Protection Manager", "TIPS Alcohol Certification", "First Aid & CPR"],
+    "companies": ["Lakeside Inn & Suites", "Coastline Outfitters", "Harbor Bistro", "Grandview Hotel"]
+  },
+  "government": {
+    "jobTitles": ["Program Coordinator", "Policy Analyst", "Grant Writer", "City Planner", "Social Worker", "Case Manager", "Administrative Officer", "Public Affairs Specialist", "Community Outreach Coordinator", "Emergency Management Specialist", "Compliance Inspector"],
+    "skills": ["Grant Management", "Grant Writing", "Policy Writing", "Public Budgeting", "Community Outreach", "Case Management", "Public Speaking", "Audit Compliance", "Program Evaluation", "Record Keeping", "Stakeholder Meetings", "Report Writing"],
+    "certifications": ["Certified Public Manager (CPM)", "Licensed Clinical Social Worker (LCSW)", "Grant Professionals Certified (GPC)", "FEMA Emergency Management Certificate"],
+    "companies": ["City Housing Office", "State Department of Health", "Valley Civic Center", "Regional Transit Authority"]
+  },
+  "student": {
+    "jobTitles": ["Summer Intern", "Research Assistant", "Peer Tutor", "Campus Ambassador", "Part-Time Sales Associate", "Office Assistant", "Lab Assistant", "Junior Analyst", "Apprentice", "Volunteer Coordinator"],
+    "skills": ["Microsoft Excel", "Microsoft PowerPoint", "Google Sheets", "Research", "Writing", "Presentations", "Teamwork", "Customer Support", "Social Media", "Data Entry", "Time Management", "Tutoring"],
+    "certifications": ["Microsoft Office Specialist: Excel", "Google Data Analytics Certificate", "First Aid & CPR", "Dean's List Honor"],
+    "companies": ["University Student Center", "Twin Cities Logistics", "Campus Library", "Local Community Center"]
+  },
+  "general": {
+    "jobTitles": ["Operations Coordinator", "Administrative Assistant", "Customer Support Specialist", "Team Lead", "Project Assistant", "Receptionist", "Office Coordinator", "General Manager"],
+    "skills": ["Customer Service", "Scheduling", "Email & Phone Support", "Microsoft Office", "Data Entry", "Team Coordination", "Problem Solving", "Time Management", "Record Keeping"],
+    "certifications": ["First Aid & CPR", "Microsoft Office Specialist", "Project Management Basics"],
+    "companies": ["Horizon Services Group", "Metro Office Solutions", "Valley Community Partners"]
+  }
+}

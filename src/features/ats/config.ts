@@ -1,3 +1,4 @@
+import { COPY } from '../../content/copy';
 import type { AtsWeightsConfig } from './types';
 
 /**
@@ -8,44 +9,44 @@ import type { AtsWeightsConfig } from './types';
 export const ATS_WEIGHTS_CONFIG: AtsWeightsConfig = {
   categories: {
     contact: {
-      label: 'Contact Information',
-      description: 'Reachable name, email, phone, location, and profile links',
+      label: COPY.jobReady.categories.contact.label,
+      description: COPY.jobReady.categories.contact.description,
       weightWithoutJd: 15,
       weightWithJd: 12,
     },
     structure: {
-      label: 'Section Structure',
-      description: 'Standard ATS-recognizable headings and logical organization',
+      label: COPY.jobReady.categories.structure.label,
+      description: COPY.jobReady.categories.structure.description,
       weightWithoutJd: 20,
       weightWithJd: 15,
     },
     keywords: {
-      label: 'Job Keyword Match',
-      description: 'Alignment with key skills, credentials, and phrases from the target role',
+      label: COPY.jobReady.categories.keywords.label,
+      description: COPY.jobReady.categories.keywords.description,
       weightWithoutJd: 0,
       weightWithJd: 25,
     },
     content: {
-      label: 'Content Quality',
-      description: 'Action verbs, quantified outcomes, and concise 1–2 line bullets',
+      label: COPY.jobReady.categories.content.label,
+      description: COPY.jobReady.categories.content.description,
       weightWithoutJd: 25,
       weightWithJd: 20,
     },
     formatting: {
-      label: 'Formatting Safety',
-      description: 'Single-column parseability, clean fonts, and zero image-only content',
+      label: COPY.jobReady.categories.formatting.label,
+      description: COPY.jobReady.categories.formatting.description,
       weightWithoutJd: 20,
       weightWithJd: 14,
     },
     length: {
-      label: 'Length & Density',
-      description: 'Appropriate page count and scannable whitespace without text walls',
+      label: COPY.jobReady.categories.length.label,
+      description: COPY.jobReady.categories.length.description,
       weightWithoutJd: 10,
       weightWithJd: 7,
     },
     consistency: {
-      label: 'Spelling & Consistency',
-      description: 'Consistent date formatting, tense flow, and repetition checks',
+      label: COPY.jobReady.categories.consistency.label,
+      description: COPY.jobReady.categories.consistency.description,
       weightWithoutJd: 10,
       weightWithJd: 7,
     },

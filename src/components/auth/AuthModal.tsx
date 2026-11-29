@@ -1,11 +1,19 @@
 import { useState } from 'react';
-import { signInWithPopup } from 'firebase/auth';
-import { Eye, EyeOff, Info, Loader2 } from 'lucide-react';
+import {
+  createUserWithEmailAndPassword,
+  sendSignInLinkToEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  updateProfile,
+} from 'firebase/auth';
+import { CheckCircle2, Eye, EyeOff, Info, Loader2, Mail } from 'lucide-react';
+import { COPY } from '../../content/copy';
 import { firebaseAuth, googleProvider } from '../../lib/firebase';
-import { api } from '../../services/api';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useResumeStore } from '../../store/useResumeStore';
 import { Button, Input, Modal, Tabs } from '../ui';
+
+const MAGIC_EMAIL_KEY = 'craftcv:magic-link-email';
 
 function GoogleLogo() {
   return (
@@ -35,52 +43,75 @@ export function AuthModal() {
   const authPromptMessage = useAuthStore((s) => s.authPromptMessage);
   const closeAuthModal = useAuthStore((s) => s.closeAuthModal);
   const setSession = useAuthStore((s) => s.setSession);
-  const resumes = useResumeStore((s) => s.resumes);
-  const mergeCloudResumes = useResumeStore((s) => s.mergeCloudResumes);
   const setView = useResumeStore((s) => s.setView);
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'magic'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [magicSentTo, setMagicSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const completeSignIn = async (
-    token: string,
-    user: { id: string; name: string; email: string },
+  const finishFirebaseUser = async (
+    fbUser: NonNullable<typeof firebaseAuth.currentUser>,
+    fallbackName?: string
   ) => {
-    const syncRes = await api.syncResumes(token, resumes);
-    if (Array.isArray(syncRes?.resumes) && syncRes.resumes.length > 0) {
-      mergeCloudResumes(syncRes.resumes);
-    }
-    setSession(token, user);
+    const idToken = await fbUser.getIdToken();
+    setSession(idToken, {
+      id: fbUser.uid,
+      name:
+        fbUser.displayName ||
+        fallbackName ||
+        fbUser.email?.split('@')[0] ||
+        'Account',
+      email: fbUser.email || '',
+    });
     setView('builder');
     setName('');
     setEmail('');
     setPassword('');
     setShowPassword(false);
+    setMagicSentTo(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setMagicSentTo(null);
     setLoading(true);
     try {
-      const authRes =
-        mode === 'register'
-          ? await api.register({ name: name.trim(), email: email.trim(), password })
-          : await api.login({ email: email.trim(), password });
-
-      if (!authRes?.token || !authRes?.user) {
-        throw new Error('Unexpected response from server. Please try again.');
+      const cleanEmail = email.trim();
+      if (mode === 'magic') {
+        await sendSignInLinkToEmail(firebaseAuth, cleanEmail, {
+          url: window.location.origin,
+          handleCodeInApp: true,
+        });
+        window.localStorage.setItem(MAGIC_EMAIL_KEY, cleanEmail);
+        setMagicSentTo(cleanEmail);
+      } else if (mode === 'register') {
+        const cred = await createUserWithEmailAndPassword(
+          firebaseAuth,
+          cleanEmail,
+          password
+        );
+        if (name.trim()) {
+          await updateProfile(cred.user, { displayName: name.trim() }).catch(() => {});
+        }
+        await finishFirebaseUser(cred.user, name.trim());
+      } else {
+        const cred = await signInWithEmailAndPassword(firebaseAuth, cleanEmail, password);
+        await finishFirebaseUser(cred.user);
       }
-
-      await completeSignIn(authRes.token, authRes.user);
     } catch (err) {
-      setError((err as Error).message || 'Authentication failed');
+      const code = (err as { code?: string }).code;
+      if (code === 'auth/unauthorized-domain') {
+        setError(COPY.auth.errors.unauthorizedDomain);
+      } else {
+        setError((err as Error).message || COPY.auth.errors.signInFailed);
+      }
     } finally {
       setLoading(false);
     }
@@ -91,22 +122,17 @@ export function AuthModal() {
     setGoogleLoading(true);
     try {
       const result = await signInWithPopup(firebaseAuth, googleProvider);
-      const idToken = await result.user.getIdToken();
-      const authRes = await api.googleAuth(idToken);
-      if (!authRes?.token || !authRes?.user) {
-        throw new Error('Unexpected response from server during Google sign-in.');
-      }
-      await completeSignIn(authRes.token, authRes.user);
+      await finishFirebaseUser(result.user);
     } catch (err) {
       const code = (err as { code?: string }).code;
       if (code === 'auth/popup-closed-by-user') {
-        setError('Google sign-in popup was closed before completing.');
+        setError(COPY.auth.errors.googleClosed);
       } else if (code === 'auth/operation-not-allowed') {
-        setError('Google Sign-In is not enabled in Firebase Authentication.');
+        setError(COPY.auth.errors.googleNotEnabled);
       } else if (code === 'auth/unauthorized-domain') {
-        setError('This domain is not yet authorized in Firebase Authentication settings.');
+        setError(COPY.auth.errors.unauthorizedDomain);
       } else {
-        setError((err as Error).message || 'Google sign-in failed');
+        setError((err as Error).message || COPY.auth.errors.googleFailed);
       }
     } finally {
       setGoogleLoading(false);
@@ -119,8 +145,8 @@ export function AuthModal() {
     <Modal
       open={open}
       onClose={closeAuthModal}
-      title={mode === 'login' ? 'Sign in to CraftCV' : 'Create your account'}
-      subtitle="Sync and edit your resumes across devices."
+      title={mode === 'register' ? COPY.auth.createTitle : COPY.auth.signInTitle}
+      subtitle={COPY.auth.subtitle}
       maxWidthClass="max-w-md"
     >
       <div className="space-y-4">
@@ -143,12 +169,12 @@ export function AuthModal() {
           ) : (
             <GoogleLogo />
           )}
-          Continue with Google
+          {COPY.auth.continueGoogle}
         </Button>
 
         <div className="flex items-center gap-3">
           <span className="h-px flex-1 bg-hairline" />
-          <span className="text-[12px] text-ink-muted">or with email</span>
+          <span className="text-[12px] text-ink-muted">{COPY.auth.orEmail}</span>
           <span className="h-px flex-1 bg-hairline" />
         </div>
 
@@ -157,10 +183,12 @@ export function AuthModal() {
           onChange={(id) => {
             setMode(id);
             setError(null);
+            setMagicSentTo(null);
           }}
           items={[
-            { id: 'login', label: 'Sign in' },
-            { id: 'register', label: 'Create account' },
+            { id: 'login', label: COPY.auth.signInTab },
+            { id: 'register', label: COPY.auth.createTab },
+            { id: 'magic', label: COPY.cloud.magicLinkTab },
           ]}
           className="w-full"
         />
@@ -171,62 +199,81 @@ export function AuthModal() {
           </div>
         )}
 
+        {magicSentTo && (
+          <div className="flex items-start gap-2 rounded-control border border-teal-200 bg-teal-50/70 px-3 py-2 text-[12px] text-teal-800 dark:border-teal-900 dark:bg-teal-950/30 dark:text-teal-200">
+            <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-teal-500" />
+            <span>{COPY.cloud.magicLinkSent(magicSentTo)}</span>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-3">
           {mode === 'register' && (
             <Input
-              label="Full name"
+              label={COPY.auth.nameLabel}
               type="text"
               required
               minLength={2}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Jordan Taylor"
+              placeholder={COPY.auth.namePlaceholder}
             />
           )}
 
           <Input
-            label="Email"
+            label={COPY.auth.emailLabel}
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
+            placeholder={COPY.auth.emailPlaceholder}
           />
 
-          <div className="space-y-1">
-            <label className="block text-[12px] font-medium text-ink-secondary">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 6 characters"
-                className="ui-transition h-9 w-full rounded-control border border-hairline bg-canvas-surface pl-3 pr-9 text-body text-ink-primary placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2 top-1.5 rounded p-1 text-ink-muted hover:text-ink-primary cursor-pointer"
-              >
-                {showPassword ? <EyeOff size={15} strokeWidth={1.5} /> : <Eye size={15} strokeWidth={1.5} />}
-              </button>
+          {mode !== 'magic' && (
+            <div className="space-y-1">
+              <label className="block text-[12px] font-medium text-ink-secondary">
+                {COPY.auth.passwordLabel}
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={COPY.auth.passwordPlaceholder}
+                  className="ui-transition h-9 w-full rounded-control border border-hairline bg-canvas-surface pl-3 pr-9 text-body text-ink-primary placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? COPY.auth.hidePassword : COPY.auth.showPassword}
+                  className="absolute right-2 top-1.5 rounded p-1 text-ink-muted hover:text-ink-primary cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff size={15} strokeWidth={1.5} />
+                  ) : (
+                    <Eye size={15} strokeWidth={1.5} />
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <Button type="submit" variant="primary" size="md" className="w-full" disabled={isBusy}>
-            {loading && <Loader2 size={15} strokeWidth={1.5} className="animate-spin" />}
-            {mode === 'login' ? 'Sign in & sync' : 'Create account'}
+            {loading ? (
+              <Loader2 size={15} strokeWidth={1.5} className="animate-spin" />
+            ) : mode === 'magic' ? (
+              <Mail size={15} strokeWidth={1.5} />
+            ) : null}
+            {mode === 'magic'
+              ? COPY.cloud.sendMagicLink
+              : mode === 'login'
+                ? COPY.auth.signInSubmit
+                : COPY.auth.createSubmit}
           </Button>
         </form>
 
-        <p className="text-center text-[12px] text-ink-muted">
-          Local resumes automatically sync to your account.
-        </p>
+        <p className="text-center text-[12px] text-ink-muted">{COPY.auth.footerNote}</p>
       </div>
     </Modal>
   );

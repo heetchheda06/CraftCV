@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Camera, Trash2, User } from 'lucide-react';
+import { COPY } from '../../../content/copy';
 import { personalInfoSchema } from '../../../schemas/resumeSchema';
 import { getDomainPreset } from '../../../data/domains';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
@@ -61,7 +62,7 @@ export function PersonalInfoForm() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      alert('Please choose an image smaller than 2 MB.');
+      alert(COPY.forms.personalInfo.photoTooLarge);
       return;
     }
     const reader = new FileReader();
@@ -83,7 +84,7 @@ export function PersonalInfoForm() {
           {photoDataUrl ? (
             <img
               src={photoDataUrl}
-              alt="Profile preview"
+              alt={COPY.forms.personalInfo.photoAlt}
               className="h-11 w-11 rounded-full border border-hairline object-cover"
             />
           ) : (
@@ -93,10 +94,11 @@ export function PersonalInfoForm() {
           )}
           <div>
             <p className="text-[13px] font-medium text-ink-primary">
-              Photo <span className="text-[12px] font-normal text-ink-muted">(optional)</span>
+              {COPY.forms.personalInfo.photoLabel}{' '}
+              <span className="text-[12px] font-normal text-ink-muted">({COPY.common.optional})</span>
             </p>
             <p className="text-[12px] text-ink-muted">
-              Skip for strict US ATS resumes.
+              {COPY.forms.personalInfo.photoHelp}
             </p>
           </div>
         </div>
@@ -104,7 +106,7 @@ export function PersonalInfoForm() {
         <div className="flex items-center gap-1.5">
           <label className="ui-transition inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary">
             <Camera size={14} strokeWidth={1.5} />
-            {photoDataUrl ? 'Change' : 'Upload'}
+            {photoDataUrl ? COPY.forms.personalInfo.changePhoto : COPY.forms.personalInfo.uploadPhoto}
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
@@ -120,7 +122,9 @@ export function PersonalInfoForm() {
                 onClick={() => updateCustomization({ showPhoto: !activeResume.customization.showPhoto })}
                 className="ui-transition h-8 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
               >
-                {activeResume.customization.showPhoto ? 'Shown' : 'Hidden'}
+                {activeResume.customization.showPhoto
+                  ? COPY.forms.personalInfo.showPhoto
+                  : COPY.forms.personalInfo.hidePhoto}
               </button>
               <button
                 type="button"
@@ -128,7 +132,7 @@ export function PersonalInfoForm() {
                   setValue('photoDataUrl', undefined);
                   updateCustomization({ showPhoto: false });
                 }}
-                aria-label="Remove photo"
+                aria-label={COPY.forms.personalInfo.removePhotoAria}
                 className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
               >
                 <Trash2 size={14} strokeWidth={1.5} />
@@ -143,10 +147,10 @@ export function PersonalInfoForm() {
           id="fullName"
           label={
             <>
-              Full name <span className="text-red-500">*</span>
+              {COPY.forms.personalInfo.fullName} <span className="text-red-500">*</span>
             </>
           }
-          placeholder="e.g., Jordan Taylor"
+          placeholder={COPY.forms.personalInfo.fullNamePlaceholder}
           error={errors.fullName?.message}
           wrapperClassName="sm:col-span-2"
           {...register('fullName')}
@@ -154,7 +158,7 @@ export function PersonalInfoForm() {
 
         <Input
           id="headline"
-          label="Headline / title"
+          label={COPY.forms.personalInfo.headline}
           placeholder={preset.placeholders.headline}
           error={errors.headline?.message}
           wrapperClassName="sm:col-span-2"
@@ -164,8 +168,8 @@ export function PersonalInfoForm() {
         <Input
           id="email"
           type="email"
-          label="Email"
-          placeholder="name@example.com"
+          label={COPY.forms.personalInfo.email}
+          placeholder={COPY.forms.personalInfo.emailPlaceholder}
           error={errors.email?.message}
           {...register('email')}
         />
@@ -173,37 +177,37 @@ export function PersonalInfoForm() {
         <Input
           id="phone"
           type="tel"
-          label="Phone"
-          placeholder="(555) 234-5678"
+          label={COPY.forms.personalInfo.phone}
+          placeholder={COPY.forms.personalInfo.phonePlaceholder}
           {...register('phone')}
         />
 
         <Input
           id="location"
-          label="Location"
-          placeholder="Chicago, IL"
+          label={COPY.forms.personalInfo.location}
+          placeholder={COPY.forms.personalInfo.locationPlaceholder}
           {...register('location')}
         />
 
         <Input
           id="website"
-          label="Website / portfolio"
-          placeholder="yourportfolio.com"
+          label={COPY.forms.personalInfo.website}
+          placeholder={COPY.forms.personalInfo.websitePlaceholder}
           error={errors.website?.message}
           {...register('website')}
         />
 
         <Input
           id="linkedin"
-          label="LinkedIn"
-          placeholder="linkedin.com/in/yourname"
+          label={COPY.forms.personalInfo.linkedin}
+          placeholder={COPY.forms.personalInfo.linkedinPlaceholder}
           {...register('linkedin')}
         />
 
         <Input
           id="github"
-          label="GitHub (optional)"
-          placeholder="github.com/username"
+          label={`${COPY.forms.personalInfo.github} (${COPY.common.optional})`}
+          placeholder={COPY.forms.personalInfo.githubPlaceholder}
           error={errors.github?.message}
           {...register('github')}
         />

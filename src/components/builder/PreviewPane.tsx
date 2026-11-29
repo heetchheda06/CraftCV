@@ -7,6 +7,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { COPY } from '../../content/copy';
 import { PAGE_DIMENSIONS } from '../../data/customizationOptions';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
 import { HighlightKeywordsProvider } from '../templates/shared/SectionRenderers';
@@ -207,7 +208,7 @@ export function PreviewPane({
             onClick={onOpenTemplates}
             className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
           >
-            Templates
+            {COPY.preview.designs}
           </button>
           <button
             type="button"
@@ -215,7 +216,7 @@ export function PreviewPane({
             className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
           >
             <SlidersHorizontal size={14} strokeWidth={1.5} />
-            Customize
+            {COPY.preview.style}
           </button>
           <button
             type="button"
@@ -223,11 +224,11 @@ export function PreviewPane({
             className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-control border border-hairline bg-canvas-surface px-2.5 text-[12px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
           >
             <ShieldCheck size={14} strokeWidth={1.5} className="text-accent" />
-            ATS ({atsScore})
+            {COPY.preview.jobReady(atsScore)}
           </button>
           <span className="hidden text-ink-subtle sm:inline">·</span>
           <span className="text-[12px] text-ink-muted">
-            {pageCount} {pageCount === 1 ? 'page' : 'pages'} · {customization.pageSize.toUpperCase()}
+            {COPY.preview.pageCount(pageCount, customization.pageSize.toUpperCase())}
           </span>
         </div>
 
@@ -236,7 +237,7 @@ export function PreviewPane({
           <button
             type="button"
             onClick={() => stepZoom(-0.1)}
-            aria-label="Zoom out"
+            aria-label={COPY.preview.zoomOut}
             className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
           >
             <ZoomOut size={15} strokeWidth={1.5} />
@@ -247,7 +248,7 @@ export function PreviewPane({
           <button
             type="button"
             onClick={() => stepZoom(0.1)}
-            aria-label="Zoom in"
+            aria-label={COPY.preview.zoomIn}
             className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
           >
             <ZoomIn size={15} strokeWidth={1.5} />
@@ -262,7 +263,7 @@ export function PreviewPane({
             }`}
           >
             <Maximize2 size={12} strokeWidth={1.5} />
-            Fit
+            {COPY.preview.fit}
           </button>
         </div>
       </div>
@@ -272,16 +273,14 @@ export function PreviewPane({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/80 bg-amber-50/70 px-4 py-2 text-[12px] text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
           <div className="flex items-center gap-2">
             <AlertTriangle size={15} strokeWidth={1.5} className="shrink-0 text-amber-600 dark:text-amber-400" />
-            <span>
-              <strong>1-Page Resume:</strong> Spans {pageCount} pages. Trim copy or switch to Multi-Page CV.
-            </span>
+            <span>{COPY.preview.overflowWarning(pageCount)}</span>
           </div>
           <button
             type="button"
             onClick={() => setDocumentMode('cv')}
             className="ui-transition rounded-control border border-amber-300 bg-white px-2.5 py-1 text-[12px] font-medium text-amber-800 hover:bg-amber-100/60 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200 cursor-pointer"
           >
-            Switch to CV
+            {COPY.preview.switchToCv}
           </button>
         </div>
       )}
@@ -340,7 +339,7 @@ export function PreviewPane({
                   </div>
                 </div>
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  Page {pageIdx + 1} of {pageCount}
+                  {COPY.preview.pageOf(pageIdx + 1, pageCount)}
                 </span>
               </div>
             );

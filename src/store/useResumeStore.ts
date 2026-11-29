@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_SECTION_ORDER } from '../data/customizationOptions';
 import { getDomainPreset } from '../data/domains';
+import { buildResumeDataFromPack, getProfessionPack } from '../data/packs';
+import { appendVersionSnapshot } from '../features/cloud/syncEngine';
 import {
   createDefaultCustomization,
   createEmptyResumeData,
@@ -14,6 +16,7 @@ import type {
   ResumeCustomization,
   ResumeData,
   ResumeDocument,
+  ResumeVersionSnapshot,
   SectionKey,
   TemplateId,
 } from '../types/resume';
@@ -34,6 +37,8 @@ function createInitialDocument(): ResumeDocument {
     mode: 'resume',
     data: getSampleResumeData('general'),
     customization: createDefaultCustomization('general'),
+    version: 1,
+    deletedAt: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -49,10 +54,15 @@ interface ResumeStoreState {
   lastSavedAt: string | null;
   highlightMatchedKeywords: boolean;
   atsPageCount: number;
+  exampleResumeIds: string[];
+  aiEnabled: boolean;
+  aiConsentGiven: boolean;
 
   // Multi-resume collection
   resumes: ResumeDocument[];
   activeResumeId: string;
+  versionHistory: Record<string, ResumeVersionSnapshot[]>;
+  lastDeletedToast: { id: string; name: string } | null;
 
   // Actions: UI
   setView: (view: AppView) => void;
@@ -60,6 +70,9 @@ interface ResumeStoreState {
   setActiveStep: (step: SectionKey) => void;
   toggleHighlightKeywords: () => void;
   setAtsPageCount: (pages: number) => void;
+  setAiEnabled: (enabled: boolean) => void;
+  grantAiConsent: () => void;
+  dismissDeletedToast: () => void;
 
   // Actions: Multi-resume management
   selectResume: (id: string) => void;
@@ -72,6 +85,10 @@ interface ResumeStoreState {
   duplicateResume: (id: string) => string;
   renameResume: (id: string, newName: string) => void;
   deleteResume: (id: string) => void;
+  restoreDeletedResume: (id: string) => void;
+  permanentlyDeleteResume: (id: string) => void;
+  restoreResumeVersion: (resumeId: string, snapshot: ResumeVersionSnapshot) => void;
+  addVersionSnapshot: (resumeId: string, snapshot: ResumeVersionSnapshot) => void;
   importResume: (doc: Omit<ResumeDocument, 'id' | 'createdAt' | 'updatedAt'>) => string;
   replaceAllResumes: (resumes: ResumeDocument[]) => void;
   mergeCloudResumes: (cloudResumes: ResumeDocument[]) => void;
@@ -79,6 +96,9 @@ interface ResumeStoreState {
 
   // Actions: Active resume data & config
   setDomainPreset: (domain: DomainId, applyLayoutAndTemplate?: boolean) => void;
+  applyProfessionPack: (packId: string, useExample: boolean, templateId?: TemplateId) => void;
+  clearExampleContent: () => void;
+  deleteAllUserData: () => void;
   setDocumentMode: (mode: DocumentMode) => void;
   loadExampleForDomain: (domain?: DomainId) => void;
   clearActiveResumeData: () => void;
@@ -116,8 +136,13 @@ export const useResumeStore = create<ResumeStoreState>()(
       lastSavedAt: initialDoc.updatedAt,
       highlightMatchedKeywords: false,
       atsPageCount: 1,
+      exampleResumeIds: [],
+      aiEnabled: true,
+      aiConsentGiven: false,
       resumes: [initialDoc],
       activeResumeId: initialDoc.id,
+      versionHistory: {},
+      lastDeletedToast: null,
 
       setView: (view) => set({ view }),
 
@@ -129,6 +154,12 @@ export const useResumeStore = create<ResumeStoreState>()(
         set((state) => ({ highlightMatchedKeywords: !state.highlightMatchedKeywords })),
 
       setAtsPageCount: (atsPageCount) => set({ atsPageCount }),
+
+      setAiEnabled: (aiEnabled) => set({ aiEnabled }),
+
+      grantAiConsent: () => set({ aiConsentGiven: true, aiEnabled: true }),
+
+      dismissDeletedToast: () => set({ lastDeletedToast: null }),
 
       selectResume: (id) =>
         set((state) => {
@@ -197,22 +228,121 @@ export const useResumeStore = create<ResumeStoreState>()(
       },
 
       deleteResume: (id) => {
+        const now = new Date().toISOString();
         set((state) => {
-          const remaining = state.resumes.filter((r) => r.id !== id);
-          if (remaining.length === 0) {
+          const target = state.resumes.find((r) => r.id === id);
+          if (!target) return state;
+
+          const updatedResumes = state.resumes.map((r) =>
+            r.id === id
+              ? { ...r, deletedAt: now, updatedAt: now, version: (r.version ?? 1) + 1 }
+              : r
+          );
+          const activeRemaining = updatedResumes.filter((r) => !r.deletedAt);
+
+          if (activeRemaining.length === 0) {
             const fresh = createInitialDocument();
             return {
-              resumes: [fresh],
+              resumes: [fresh, ...updatedResumes],
               activeResumeId: fresh.id,
               activeStep: 'personalInfo',
-              lastSavedAt: fresh.updatedAt,
+              lastDeletedToast: { id, name: target.name },
+              lastSavedAt: now,
             };
           }
+
           const nextActive =
-            state.activeResumeId === id ? remaining[0].id : state.activeResumeId;
+            state.activeResumeId === id ? activeRemaining[0].id : state.activeResumeId;
+          return {
+            resumes: updatedResumes,
+            activeResumeId: nextActive,
+            lastDeletedToast: { id, name: target.name },
+            lastSavedAt: now,
+          };
+        });
+      },
+
+      restoreDeletedResume: (id) => {
+        const now = new Date().toISOString();
+        set((state) => ({
+          resumes: state.resumes.map((r) =>
+            r.id === id
+              ? { ...r, deletedAt: null, updatedAt: now, version: (r.version ?? 1) + 1 }
+              : r
+          ),
+          activeResumeId: id,
+          lastDeletedToast: null,
+          lastSavedAt: now,
+        }));
+      },
+
+      permanentlyDeleteResume: (id) => {
+        set((state) => {
+          const nextHistory = { ...state.versionHistory };
+          delete nextHistory[id];
+          const remaining = state.resumes.filter((r) => r.id !== id);
+          const activeRemaining = remaining.filter((r) => !r.deletedAt);
+          if (activeRemaining.length === 0) {
+            const fresh = createInitialDocument();
+            return {
+              resumes: [fresh, ...remaining],
+              activeResumeId: fresh.id,
+              versionHistory: nextHistory,
+              lastDeletedToast: null,
+            };
+          }
           return {
             resumes: remaining,
-            activeResumeId: nextActive,
+            activeResumeId:
+              state.activeResumeId === id ? activeRemaining[0].id : state.activeResumeId,
+            versionHistory: nextHistory,
+            lastDeletedToast: null,
+          };
+        });
+      },
+
+      restoreResumeVersion: (resumeId, snapshot) => {
+        const now = new Date().toISOString();
+        set((state) => {
+          const current = state.resumes.find((r) => r.id === resumeId);
+          const existingSnaps = state.versionHistory[resumeId] ?? [];
+          const nextSnaps = current
+            ? appendVersionSnapshot(existingSnaps, current)
+            : existingSnaps;
+
+          return {
+            resumes: state.resumes.map((r) =>
+              r.id === resumeId
+                ? {
+                    ...r,
+                    name: snapshot.name,
+                    domain: snapshot.domain,
+                    mode: snapshot.mode,
+                    data: snapshot.data,
+                    customization: snapshot.customization,
+                    version: (r.version ?? 1) + 1,
+                    updatedAt: now,
+                  }
+                : r
+            ),
+            versionHistory: {
+              ...state.versionHistory,
+              [resumeId]: nextSnaps,
+            },
+            lastSavedAt: now,
+          };
+        });
+      },
+
+      addVersionSnapshot: (resumeId, snapshot) => {
+        set((state) => {
+          const existing = state.versionHistory[resumeId] ?? [];
+          const filtered = existing.filter((s) => s.id !== snapshot.id);
+          return {
+            versionHistory: {
+              ...state.versionHistory,
+              [resumeId]: [snapshot, ...filtered].slice(0, 30),
+            },
           };
         });
       },
@@ -319,6 +449,78 @@ export const useResumeStore = create<ResumeStoreState>()(
         }));
       },
 
+      applyProfessionPack: (packId, useExample, templateOverride) => {
+        const pack = getProfessionPack(packId);
+        const now = new Date().toISOString();
+        const visibleSet = new Set(pack.visibleSections);
+        const hiddenSections = DEFAULT_SECTION_ORDER.filter(
+          (s) => !visibleSet.has(s)
+        ) as OrderableSectionKey[];
+        const activeId = get().activeResumeId;
+
+        set((state) => ({
+          resumes: state.resumes.map((r) => {
+            if (r.id !== activeId) return r;
+            return {
+              ...r,
+              domain: pack.domainId,
+              mode: pack.recommendedMode,
+              data: useExample ? buildResumeDataFromPack(pack) : createEmptyResumeData(),
+              customization: {
+                ...r.customization,
+                templateId: templateOverride ?? pack.recommendedTemplate,
+                accentColor: pack.accentColor,
+                sectionOrder: [...pack.sectionOrder],
+                hiddenSections,
+              },
+              updatedAt: now,
+            };
+          }),
+          exampleResumeIds: useExample
+            ? Array.from(new Set([...state.exampleResumeIds, activeId]))
+            : state.exampleResumeIds.filter((id) => id !== activeId),
+          activeStep: 'personalInfo',
+          lastSavedAt: now,
+        }));
+      },
+
+      clearExampleContent: () => {
+        const activeId = get().activeResumeId;
+        const now = new Date().toISOString();
+        set((state) => ({
+          resumes: state.resumes.map((r) =>
+            r.id === activeId
+              ? { ...r, data: createEmptyResumeData(), updatedAt: now }
+              : r
+          ),
+          exampleResumeIds: state.exampleResumeIds.filter((id) => id !== activeId),
+          activeStep: 'personalInfo',
+          lastSavedAt: now,
+        }));
+      },
+
+      deleteAllUserData: () => {
+        if (typeof window !== 'undefined') {
+          try {
+            window.localStorage.removeItem('craftcv:resumes');
+            window.localStorage.removeItem('craftcv:suggest-usage');
+            window.localStorage.removeItem('foliocv-storage-v1');
+            window.localStorage.removeItem('foliocv_ats_history_v1');
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        const fresh = createInitialDocument();
+        fresh.data = createEmptyResumeData();
+        set({
+          resumes: [fresh],
+          activeResumeId: fresh.id,
+          activeStep: 'personalInfo',
+          exampleResumeIds: [],
+          lastSavedAt: fresh.updatedAt,
+        });
+      },
+
       setDocumentMode: (mode) => {
         const now = new Date().toISOString();
         set((state) => ({
@@ -374,8 +576,10 @@ export const useResumeStore = create<ResumeStoreState>()(
 
       updateSectionData: (section, value) => {
         const now = new Date().toISOString();
-        set((state) => ({
-          resumes: state.resumes.map((r) =>
+        set((state) => {
+          const target = state.resumes.find((r) => r.id === state.activeResumeId);
+          const nextVersion = (target?.version ?? 1) + 1;
+          const nextResumes = state.resumes.map((r) =>
             r.id === state.activeResumeId
               ? {
                   ...r,
@@ -383,22 +587,64 @@ export const useResumeStore = create<ResumeStoreState>()(
                     ...r.data,
                     [section]: value,
                   },
+                  version: nextVersion,
                   updatedAt: now,
                 }
               : r
-          ),
-          lastSavedAt: now,
-        }));
+          );
+          const updated = nextResumes.find((r) => r.id === state.activeResumeId);
+          const nextHistory =
+            updated && (nextVersion % 3 === 0 || nextVersion <= 2)
+              ? {
+                  ...state.versionHistory,
+                  [updated.id]: appendVersionSnapshot(
+                    state.versionHistory[updated.id] ?? [],
+                    updated
+                  ),
+                }
+              : state.versionHistory;
+
+          return {
+            resumes: nextResumes,
+            versionHistory: nextHistory,
+            exampleResumeIds: state.exampleResumeIds.filter(
+              (id) => id !== state.activeResumeId
+            ),
+            lastSavedAt: now,
+          };
+        });
       },
 
       updateFullData: (data) => {
         const now = new Date().toISOString();
-        set((state) => ({
-          resumes: state.resumes.map((r) =>
-            r.id === state.activeResumeId ? { ...r, data, updatedAt: now } : r
-          ),
-          lastSavedAt: now,
-        }));
+        set((state) => {
+          const target = state.resumes.find((r) => r.id === state.activeResumeId);
+          const nextVersion = (target?.version ?? 1) + 1;
+          const nextResumes = state.resumes.map((r) =>
+            r.id === state.activeResumeId
+              ? { ...r, data, version: nextVersion, updatedAt: now }
+              : r
+          );
+          const updated = nextResumes.find((r) => r.id === state.activeResumeId);
+          const nextHistory = updated
+            ? {
+                ...state.versionHistory,
+                [updated.id]: appendVersionSnapshot(
+                  state.versionHistory[updated.id] ?? [],
+                  updated
+                ),
+              }
+            : state.versionHistory;
+
+          return {
+            resumes: nextResumes,
+            versionHistory: nextHistory,
+            exampleResumeIds: state.exampleResumeIds.filter(
+              (id) => id !== state.activeResumeId
+            ),
+            lastSavedAt: now,
+          };
+        });
       },
 
       updateCustomization: (patch) => {
@@ -476,7 +722,11 @@ export const useResumeStore = create<ResumeStoreState>()(
         darkMode: state.darkMode,
         resumes: state.resumes,
         activeResumeId: state.activeResumeId,
+        versionHistory: state.versionHistory,
         lastSavedAt: state.lastSavedAt,
+        exampleResumeIds: state.exampleResumeIds,
+        aiEnabled: state.aiEnabled,
+        aiConsentGiven: state.aiConsentGiven,
       }),
     }
   )
@@ -485,5 +735,6 @@ export const useResumeStore = create<ResumeStoreState>()(
 export function useActiveResume(): ResumeDocument {
   const resumes = useResumeStore((s) => s.resumes);
   const activeId = useResumeStore((s) => s.activeResumeId);
-  return resumes.find((r) => r.id === activeId) ?? resumes[0];
+  const activeList = resumes.filter((r) => !r.deletedAt);
+  return activeList.find((r) => r.id === activeId) ?? activeList[0] ?? resumes[0];
 }

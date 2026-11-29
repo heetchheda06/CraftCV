@@ -1,3 +1,4 @@
+import { COPY } from '../content/copy';
 import { importedResumeDocumentSchema } from '../schemas/resumeSchema';
 import type { ResumeDocument } from '../types/resume';
 
@@ -26,10 +27,9 @@ export async function parseImportedResumeJson(
     const raw = JSON.parse(text);
     const parsed = importedResumeDocumentSchema.safeParse(raw);
     if (!parsed.success) {
-      const firstIssue = parsed.error.issues[0];
       return {
         ok: false,
-        error: `Invalid CraftCV JSON file (${firstIssue?.path.join('.') || 'schema'}: ${firstIssue?.message || 'format mismatch'}).`,
+        error: COPY.fileTransfer.invalidFile,
       };
     }
     return {
@@ -45,7 +45,7 @@ export async function parseImportedResumeJson(
   } catch {
     return {
       ok: false,
-      error: 'Could not parse JSON file. Please select a valid CraftCV export.',
+      error: COPY.fileTransfer.readFailed,
     };
   }
 }

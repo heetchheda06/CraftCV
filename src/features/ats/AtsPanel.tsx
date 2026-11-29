@@ -14,6 +14,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { COPY } from '../../content/copy';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
 import type { SectionKey } from '../../types/resume';
 import { AtsReportPrintable } from './AtsReportPrintable';
@@ -54,7 +55,9 @@ export function AtsPanel({
   const reportPrintRef = useRef<HTMLDivElement>(null);
   const handlePrintAtsReport = useReactToPrint({
     contentRef: reportPrintRef,
-    documentTitle: `${activeResume.data.personalInfo.fullName?.trim() || activeResume.name || 'Candidate'} - CraftCV ATS Report`,
+    documentTitle: COPY.jobReady.report.docTitle(
+      activeResume.data.personalInfo.fullName?.trim() || activeResume.name || 'Resume'
+    ),
   });
 
   const handleFixTarget = (target?: SectionKey | 'customize' | 'ats-safe') => {
@@ -117,10 +120,10 @@ export function AtsPanel({
           </span>
           <div>
             <h2 className="font-display text-body font-semibold text-ink-primary">
-              CraftCV ATS Check
+              {COPY.jobReady.title}
             </h2>
             <p className="text-[11px] text-ink-muted">
-              100% private client-side screening
+              {COPY.jobReady.subtitle}
             </p>
           </div>
         </div>
@@ -130,16 +133,16 @@ export function AtsPanel({
             type="button"
             onClick={() => handlePrintAtsReport()}
             className="ui-transition inline-flex items-center gap-1 rounded-control border border-hairline bg-canvas-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
-            title="Export a 1-page PDF summary of your ATS score and fixes"
+            title={COPY.jobReady.reportTooltip}
           >
             <FileDown className="h-3.5 w-3.5 text-accent" />
-            <span className="hidden sm:inline">ATS Report</span>
+            <span className="hidden sm:inline">{COPY.jobReady.reportButton}</span>
           </button>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close ATS Check panel"
+              aria-label={COPY.jobReady.closeAria}
               className="ui-transition rounded-control p-1.5 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
             >
               <X className="h-4 w-4" />
@@ -148,19 +151,19 @@ export function AtsPanel({
         </div>
       </div>
 
-      {/* Sub-navigation tabs */}
+      {/* Sub-navigation */}
       <div className="grid grid-cols-4 gap-1 border-b border-hairline bg-canvas-surface px-3 py-2">
         {(
           [
-            { id: 'overview', label: 'Score' },
+            { id: 'overview', label: COPY.jobReady.tabs.overview },
             {
               id: 'job-match',
               label: report.keywordMatch.hasJobDescription
-                ? `Match ${report.keywordMatch.matchPercentage}%`
-                : 'Job Match',
+                ? COPY.jobReady.tabs.jobMatchPct(report.keywordMatch.matchPercentage)
+                : COPY.jobReady.tabs.jobMatch,
             },
-            { id: 'suggestions', label: 'Tips' },
-            { id: 'plain-text', label: 'Raw Text' },
+            { id: 'suggestions', label: COPY.jobReady.tabs.suggestions },
+            { id: 'plain-text', label: COPY.jobReady.tabs.plainText },
           ] as const
         ).map((tab) => (
           <button
@@ -190,7 +193,7 @@ export function AtsPanel({
           >
             <span className="inline-flex items-center gap-1.5">
               <HelpCircle className="h-3.5 w-3.5 text-accent" />
-              What is an ATS and why does it matter?
+              {COPY.jobReady.helpQuestion}
             </span>
             {faqOpen ? (
               <ChevronUp className="h-3.5 w-3.5 text-ink-muted" />
@@ -200,7 +203,7 @@ export function AtsPanel({
           </button>
           {faqOpen && (
             <p className="border-t border-hairline px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
-              An Applicant Tracking System (ATS) is software used by hospitals, schools, firms, government agencies, and companies to parse resumes into searchable fields and rank applicants against job criteria. Clean single-column layout, standard headings, and matching keywords ensure a human recruiter actually sees your application.
+              {COPY.jobReady.helpAnswer}
             </p>
           )}
         </div>
@@ -215,14 +218,14 @@ export function AtsPanel({
           />
         )}
 
-        {/* ATS-Safe Mode Banner */}
+        {/* Safe Formatting Banner */}
         {!report.isAtsSafeConfig && (
           <div className="rounded-card border border-amber-200 bg-amber-50/80 p-3.5 dark:border-amber-900/60 dark:bg-amber-950/30">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="space-y-1">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                  Formatting can be made safer for strict ATS parsers
+                  {COPY.jobReady.safeBanner.title}
                 </p>
                 {report.parsingWarnings.length > 0 && (
                   <ul className="space-y-0.5 pl-5 text-[11px] text-amber-800 list-disc dark:text-amber-300">
@@ -238,7 +241,7 @@ export function AtsPanel({
                 className="ui-transition inline-flex items-center gap-1.5 rounded-control bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover cursor-pointer"
               >
                 <Wrench className="h-3.5 w-3.5" />
-                Make ATS-safe
+                {COPY.jobReady.safeBanner.button}
               </button>
             </div>
           </div>
@@ -248,12 +251,12 @@ export function AtsPanel({
           <div className="space-y-4">
             {/* Top 5 Fixes */}
             <section className="space-y-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                Top Fixes to Gain the Most Points
+              <h3 className="text-[12px] font-medium text-ink-muted">
+                {COPY.jobReady.topFixes.title}
               </h3>
               {report.topFixes.length === 0 ? (
                 <div className="rounded-card border border-teal-200 bg-teal-50/60 p-3.5 text-xs text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-200">
-                  All core ATS checks passed! Paste a job description in the <strong>Match</strong> tab to tailor keywords further.
+                  {COPY.jobReady.topFixes.allGood}
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -268,7 +271,7 @@ export function AtsPanel({
                             {fix.label}
                           </span>
                           <span className="rounded bg-accent-tint px-1.5 py-0.5 text-[10px] font-semibold text-accent">
-                            +{fix.potentialGain} pts
+                            {COPY.jobReady.topFixes.points(fix.potentialGain)}
                           </span>
                         </div>
                         <p className="mt-0.5 text-[11px] leading-relaxed text-ink-muted">
@@ -281,7 +284,7 @@ export function AtsPanel({
                           onClick={() => handleFixTarget(fix.fixTarget)}
                           className="ui-transition inline-flex shrink-0 items-center gap-1 rounded-control bg-accent-tint px-2.5 py-1.5 text-[11px] font-medium text-accent hover:bg-accent hover:text-white cursor-pointer"
                         >
-                          Fix it
+                          {COPY.common.fixThis}
                           <ArrowRight className="h-3 w-3" />
                         </button>
                       )}
@@ -293,8 +296,8 @@ export function AtsPanel({
 
             {/* 7 Weighted Category Breakdown */}
             <section className="space-y-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                Category Breakdown
+              <h3 className="text-[12px] font-medium text-ink-muted">
+                {COPY.jobReady.breakdown.title}
               </h3>
               <div className="space-y-2">
                 {report.categories.map((cat) => {
@@ -322,7 +325,7 @@ export function AtsPanel({
                           </span>
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-semibold text-ink-secondary">
-                              {cat.weight === 0 ? 'Optional' : `${cat.score}%`}
+                              {cat.weight === 0 ? COPY.jobReady.breakdown.optional : `${cat.score}%`}
                             </span>
                             {isOpen ? (
                               <ChevronUp className="h-3.5 w-3.5 text-ink-muted" />
@@ -365,7 +368,7 @@ export function AtsPanel({
                                   onClick={() => handleFixTarget(rule.fixTarget)}
                                   className="shrink-0 text-[11px] font-medium text-accent hover:underline cursor-pointer"
                                 >
-                                  Fix it
+                                  {COPY.common.fixThis}
                                 </button>
                               )}
                             </div>
@@ -388,12 +391,12 @@ export function AtsPanel({
           <div className="space-y-4">
             {/* Weak Verbs */}
             <section className="space-y-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                Weak-Verb Detector ({report.suggestions.weakVerbs.length})
+              <h3 className="text-[12px] font-medium text-ink-muted">
+                {COPY.jobReady.suggestions.weakTitle(report.suggestions.weakVerbs.length)}
               </h3>
               {report.suggestions.weakVerbs.length === 0 ? (
                 <p className="rounded-card border border-hairline bg-canvas-surface p-3 text-xs text-teal-700 dark:text-teal-300">
-                  No passive phrases like "responsible for" or "worked on" detected.
+                  {COPY.jobReady.suggestions.weakEmpty}
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -403,7 +406,7 @@ export function AtsPanel({
                       className="rounded-card border border-hairline bg-canvas-surface p-3 text-xs"
                     >
                       <p className="font-medium text-ink-primary">
-                        {item.roleLabel} — replace "{item.weakPhrase}"
+                        {COPY.jobReady.suggestions.weakItemTitle(item.roleLabel, item.weakPhrase)}
                       </p>
                       <p className="mt-1 text-[11px] text-ink-muted">
                         {item.originalBullet}
@@ -419,7 +422,7 @@ export function AtsPanel({
                             className="ui-transition inline-flex items-center gap-1 rounded-control border border-hairline bg-canvas-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:border-accent hover:bg-accent hover:text-white cursor-pointer"
                           >
                             <Sparkles className="h-2.5 w-2.5" />
-                            Use "{verb}"
+                            {COPY.jobReady.suggestions.useWord(verb)}
                           </button>
                         ))}
                       </div>
@@ -431,19 +434,22 @@ export function AtsPanel({
 
             {/* Missing Numbers / Outcomes */}
             <section className="space-y-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                Bullets Missing Metrics ({report.suggestions.missingMetrics.length})
+              <h3 className="text-[12px] font-medium text-ink-muted">
+                {COPY.jobReady.suggestions.numbersTitle(report.suggestions.missingMetrics.length)}
               </h3>
               {report.suggestions.missingMetrics.length === 0 ? (
                 <p className="rounded-card border border-hairline bg-canvas-surface p-3 text-xs text-teal-700 dark:text-teal-300">
-                  Great job — your bullets include concrete numbers or measurable outcomes.
+                  {COPY.jobReady.suggestions.numbersEmpty}
                 </p>
               ) : (
                 <div className="space-y-2">
                   <div className="rounded-card border border-hairline bg-accent-tint p-3 text-[11px] text-ink-secondary">
-                    <strong>Formula:</strong> Action + Task + Measurable Result
+                    <strong>{COPY.jobReady.suggestions.numbersFormula}</strong>
                     <br />
-                    <em>Example: {report.suggestions.missingMetrics[0].exampleFormat}</em>
+                    <em>
+                      {COPY.jobReady.suggestions.numbersExamplePrefix}{' '}
+                      {report.suggestions.missingMetrics[0].exampleFormat}
+                    </em>
                   </div>
                   {report.suggestions.missingMetrics.slice(0, 4).map((m, idx) => (
                     <div
@@ -463,7 +469,7 @@ export function AtsPanel({
                         onClick={() => handleFixTarget('experience')}
                         className="shrink-0 text-[11px] font-medium text-accent hover:underline cursor-pointer"
                       >
-                        Edit
+                        {COPY.common.edit}
                       </button>
                     </div>
                   ))}
@@ -474,8 +480,8 @@ export function AtsPanel({
             {/* Writing Style */}
             {report.suggestions.styleFindings.length > 0 && (
               <section className="space-y-2">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                  Style & Clarity Checks ({report.suggestions.styleFindings.length})
+                <h3 className="text-[12px] font-medium text-ink-muted">
+                  {COPY.jobReady.suggestions.styleTitle(report.suggestions.styleFindings.length)}
                 </h3>
                 <div className="space-y-2">
                   {report.suggestions.styleFindings.map((f) => (
@@ -496,7 +502,7 @@ export function AtsPanel({
                         onClick={() => handleFixTarget(f.fixTarget)}
                         className="shrink-0 text-[11px] font-medium text-accent hover:underline cursor-pointer"
                       >
-                        Fix it
+                        {COPY.common.fixThis}
                       </button>
                     </div>
                   ))}
@@ -507,8 +513,10 @@ export function AtsPanel({
             {/* Missing Domain-Standard Sections */}
             {report.suggestions.missingDomainSections.length > 0 && (
               <section className="space-y-2">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                  Recommended Sections for Your Profession
+                <h3 className="text-[12px] font-medium text-ink-muted">
+                  {COPY.jobReady.suggestions.sectionsTitle(
+                    report.suggestions.missingDomainSections.length
+                  )}
                 </h3>
                 <div className="space-y-2">
                   {report.suggestions.missingDomainSections.map((sec) => (
@@ -527,7 +535,7 @@ export function AtsPanel({
                         onClick={() => handleFixTarget(sec.sectionKey)}
                         className="ui-transition shrink-0 rounded-control bg-accent-tint px-2.5 py-1 text-[11px] font-medium text-accent hover:bg-accent hover:text-white cursor-pointer"
                       >
-                        Add
+                        {COPY.common.add}
                       </button>
                     </div>
                   ))}

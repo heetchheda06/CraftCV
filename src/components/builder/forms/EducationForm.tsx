@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, GraduationCap, Plus, Trash2 } from 'lucide-react';
+import { COPY } from '../../../content/copy';
+import { SuggestInput } from '../../../features/suggest/SuggestInput';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import type { EducationItem } from '../../../types/resume';
 import { Button, EmptyState, Input } from '../../ui';
@@ -48,23 +50,22 @@ export function EducationForm() {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-[12px] text-ink-muted">
-          Degrees, diplomas, or training
+          {COPY.forms.education.subtitle}
         </span>
         <Button variant="primary" size="sm" onClick={addEntry}>
           <Plus size={14} strokeWidth={1.5} />
-          Add education
+          {COPY.forms.education.addButton}
         </Button>
       </div>
 
       {items.length === 0 ? (
         <EmptyState
           icon={<GraduationCap size={16} strokeWidth={1.5} />}
-          title="No education added yet"
-          description="Add college degrees, trade apprenticeships, or vocational programs."
+          title={COPY.forms.education.emptyTitle}
           action={
             <Button variant="secondary" size="sm" onClick={addEntry}>
               <Plus size={14} strokeWidth={1.5} />
-              Add education
+              {COPY.forms.education.emptyAction}
             </Button>
           }
         />
@@ -87,17 +88,17 @@ export function EducationForm() {
                     />
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-medium text-ink-primary">
-                        {item.degree || 'Untitled degree'}
+                        {item.degree || COPY.forms.education.untitled}
                       </p>
                       <p className="truncate text-[12px] text-ink-muted">
-                        {item.institution || 'Institution'}
+                        {item.institution || COPY.forms.education.institutionFallback}
                       </p>
                     </div>
                   </button>
                   <button
                     type="button"
                     onClick={() => removeItem(item.id)}
-                    aria-label="Delete education"
+                    aria-label={COPY.forms.education.deleteAria}
                     className="rounded p-1 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
                   >
                     <Trash2 size={14} strokeWidth={1.5} />
@@ -106,41 +107,49 @@ export function EducationForm() {
 
                 {isOpen && (
                   <div className="grid gap-3 bg-canvas-surface p-3.5 sm:grid-cols-2">
-                    <Input
-                      label="Degree or qualification *"
+                    <SuggestInput
+                      label={`${COPY.forms.education.degreeLabel} *`}
                       value={item.degree}
-                      onChange={(e) => updateItem(item.id, { degree: e.target.value })}
-                      placeholder="B.S. in Nursing (BSN)"
+                      onChangeValue={(val) => updateItem(item.id, { degree: val })}
+                      category="degree"
+                      domain={activeResume.domain}
+                      placeholder={COPY.forms.education.degreePlaceholder}
                       wrapperClassName="sm:col-span-2"
                     />
 
-                    <Input
-                      label="Institution *"
+                    <SuggestInput
+                      label={`${COPY.forms.education.institutionLabel} *`}
                       value={item.institution}
-                      onChange={(e) => updateItem(item.id, { institution: e.target.value })}
-                      placeholder="University of Michigan"
+                      onChangeValue={(val) => updateItem(item.id, { institution: val })}
+                      category="school"
+                      domain={activeResume.domain}
+                      placeholder={COPY.forms.education.institutionPlaceholder}
                     />
 
                     <Input
-                      label="Location"
+                      label={COPY.forms.education.locationLabel}
                       value={item.location}
                       onChange={(e) => updateItem(item.id, { location: e.target.value })}
-                      placeholder="Ann Arbor, MI"
+                      placeholder={COPY.forms.education.locationPlaceholder}
                     />
 
                     <Input
-                      label="Start"
+                      label={COPY.forms.education.startLabel}
                       value={item.startDate}
                       onChange={(e) => updateItem(item.id, { startDate: e.target.value })}
-                      placeholder="2020-09"
+                      placeholder={COPY.forms.education.startPlaceholder}
                     />
 
                     <Input
-                      label="End / expected"
+                      label={COPY.forms.education.endLabel}
                       disabled={item.isCurrent}
                       value={item.isCurrent ? '' : item.endDate}
                       onChange={(e) => updateItem(item.id, { endDate: e.target.value })}
-                      placeholder={item.isCurrent ? 'In progress' : '2024-05'}
+                      placeholder={
+                        item.isCurrent
+                          ? COPY.forms.education.inProgressPlaceholder
+                          : COPY.forms.education.endPlaceholder
+                      }
                     />
 
                     <div className="sm:col-span-2">
@@ -156,22 +165,22 @@ export function EducationForm() {
                           }
                           className="h-3.5 w-3.5 rounded border-hairline accent-indigo-600"
                         />
-                        Currently enrolled
+                        {COPY.forms.education.currentCheck}
                       </label>
                     </div>
 
                     <Input
-                      label="GPA or honors"
+                      label={COPY.forms.education.gpaLabel}
                       value={item.gpaOrHonors}
                       onChange={(e) => updateItem(item.id, { gpaOrHonors: e.target.value })}
-                      placeholder="Magna Cum Laude (3.85)"
+                      placeholder={COPY.forms.education.gpaPlaceholder}
                     />
 
                     <Input
-                      label="Coursework or thesis"
+                      label={COPY.forms.education.detailsLabel}
                       value={item.details}
                       onChange={(e) => updateItem(item.id, { details: e.target.value })}
-                      placeholder="Relevant coursework"
+                      placeholder={COPY.forms.education.detailsPlaceholder}
                     />
                   </div>
                 )}

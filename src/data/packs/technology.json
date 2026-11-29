@@ -1,0 +1,92 @@
+{
+  "id": "technology",
+  "domainId": "technology",
+  "name": "Software & IT",
+  "shortName": "Software",
+  "tagline": "Developers, IT support, data, and product builders",
+  "iconName": "Cpu",
+  "recommendedTemplate": "modern",
+  "recommendedTemplates": ["modern", "minimal", "ats-plain"],
+  "recommendedMode": "resume",
+  "accentColor": "#4F46E5",
+  "sectionOrder": ["summary", "skills", "experience", "projects", "education", "certifications", "awards", "languages", "volunteering", "publications", "references", "hobbies", "customSections"],
+  "visibleSections": ["summary", "skills", "experience", "projects", "education", "certifications"],
+  "sampleData": {
+    "personalInfo": {
+      "fullName": "Nadia Patel",
+      "headline": "Full-Stack Web Developer",
+      "email": "nadia.patel@example.com",
+      "phone": "(555) 219-4830",
+      "location": "Austin, TX",
+      "website": "nadiapatel.dev",
+      "linkedin": "linkedin.com/in/nadiapatel",
+      "github": "github.com/nadiapatel"
+    },
+    "summary": "Web developer with 4 years of experience building fast, reliable customer portals and internal tools. Focused on clear design, clean code, and smooth team delivery.",
+    "experience": [
+      {
+        "id": "pack-tech-exp-1",
+        "role": "Software Developer",
+        "organization": "Northstar Cloud Tools",
+        "location": "Austin, TX",
+        "startDate": "2023-03",
+        "endDate": "",
+        "isCurrent": true,
+        "bullets": [
+          "Built a self-serve customer billing portal used by 18,000 monthly accounts.",
+          "Cut page load time by 38% by simplifying data requests and image sizes.",
+          "Reviewed code and mentored 3 junior developers during weekly team sessions."
+        ]
+      },
+      {
+        "id": "pack-tech-exp-2",
+        "role": "Junior IT & Web Specialist",
+        "organization": "Harbor Retail Group",
+        "location": "Dallas, TX",
+        "startDate": "2021-06",
+        "endDate": "2023-02",
+        "isCurrent": false,
+        "bullets": [
+          "Maintained internal store dashboards for 45 retail locations with 99.9% uptime.",
+          "Automated weekly inventory reports, saving store managers 6 hours each week.",
+          "Resolved 30+ staff support requests per week with a 97% satisfaction rating."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "pack-tech-edu-1",
+        "degree": "B.S. in Computer Science",
+        "institution": "University of Texas at Dallas",
+        "location": "Richardson, TX",
+        "startDate": "2017-08",
+        "endDate": "2021-05",
+        "isCurrent": false,
+        "gpaOrHonors": "3.7 GPA",
+        "details": "Web Development, Databases, Human-Computer Interaction"
+      }
+    ],
+    "skills": [
+      {
+        "id": "pack-tech-sk-1",
+        "category": "Core Tools",
+        "items": ["TypeScript", "React", "Node.js", "SQL", "Tailwind CSS", "Git"]
+      },
+      {
+        "id": "pack-tech-sk-2",
+        "category": "Ways of Working",
+        "items": ["Accessibility", "Testing", "Team Code Reviews", "Cloud Hosting"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "pack-tech-cert-1",
+        "name": "AWS Certified Cloud Practitioner",
+        "issuer": "Amazon Web Services",
+        "issueDate": "2023-09",
+        "expiryDate": "2026-09",
+        "credentialId": "AWS-CP-4921"
+      }
+    ]
+  }
+}

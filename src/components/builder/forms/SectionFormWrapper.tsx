@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { COPY } from '../../../content/copy';
 import type { OrderableSectionKey, SectionKey } from '../../../types/resume';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
 import { Button } from '../../ui';
@@ -54,19 +55,19 @@ export function SectionFormWrapper({
             }`}
             title={
               isHidden
-                ? 'Section hidden on document. Click to show.'
-                : 'Section visible on document. Click to hide.'
+                ? COPY.sectionWrapper.hideHint
+                : COPY.sectionWrapper.showHint
             }
           >
             {isHidden ? (
               <>
                 <EyeOff size={13} strokeWidth={1.5} />
-                <span>Hidden</span>
+                <span>{COPY.sectionWrapper.hidden}</span>
               </>
             ) : (
               <>
                 <Eye size={13} strokeWidth={1.5} className="text-teal-500" />
-                <span>Visible</span>
+                <span>{COPY.sectionWrapper.shown}</span>
               </>
             )}
           </button>
@@ -75,7 +76,7 @@ export function SectionFormWrapper({
 
       {isHidden && (
         <div className="rounded-control border border-amber-200/80 bg-amber-50/60 px-3 py-2 text-[12px] text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-          This section is hidden from export. Toggle visibility above whenever you want it included.
+          {COPY.sectionWrapper.hiddenBanner}
         </div>
       )}
 
@@ -89,7 +90,7 @@ export function SectionFormWrapper({
           onClick={() => prevStep && setActiveStep(prevStep)}
         >
           <ArrowLeft size={14} strokeWidth={1.5} />
-          Previous
+          {COPY.common.back}
         </Button>
 
         <span className="text-[12px] text-ink-muted">

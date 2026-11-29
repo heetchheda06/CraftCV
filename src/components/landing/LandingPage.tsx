@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
-  BookOpen,
   Briefcase,
   CheckCircle2,
   ChevronDown,
@@ -11,15 +10,16 @@ import {
   Cpu,
   Download,
   FileText,
+  FileUp,
   GraduationCap,
   Landmark,
   Layers,
+  Link2,
   LogIn,
   Moon,
   Palette,
   Scale,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Stethoscope,
   Sun,
@@ -27,15 +27,17 @@ import {
   User,
   Wrench,
 } from 'lucide-react';
-import { DOMAIN_PRESETS } from '../../data/domains';
+import { COPY } from '../../content/copy';
 import { createDefaultCustomization, getSampleResumeData } from '../../data/sampleResumes';
+import { LinkedInImportModal } from '../../features/import/LinkedInImportModal';
+import { ResumeImportModal } from '../../features/import/ResumeImportModal';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useResumeStore } from '../../store/useResumeStore';
 import type { DomainId, TemplateId } from '../../types/resume';
 import { TEMPLATE_REGISTRY } from '../templates/registry';
 import { TemplateRenderer } from '../templates/TemplateRenderer';
 import { Badge, Button } from '../ui';
-import { TiltProfessionCard } from './TiltProfessionCard';
+import { ProfessionsSection3D } from './ProfessionsSection3D';
 
 const DOMAIN_ICONS: Record<string, typeof Briefcase> = {
   Briefcase,
@@ -51,24 +53,7 @@ const DOMAIN_ICONS: Record<string, typeof Briefcase> = {
   Compass,
 };
 
-const FAQ_ITEMS = [
-  {
-    q: 'Is CraftCV built for non-tech careers too?',
-    a: 'Yes. CraftCV includes dedicated presets, examples, and ATS dictionaries for healthcare, education, law, skilled trades, finance, creative arts, government, students, and business.',
-  },
-  {
-    q: 'Do exported PDFs contain selectable text for ATS screening?',
-    a: 'Yes. Exports generate clean, selectable vector text in reading order rather than flattened images.',
-  },
-  {
-    q: 'When should I use 1-Page Resume vs. Multi-Page CV?',
-    a: 'Use 1-Page Resume for standard industry applications with overflow warnings. Switch to Multi-Page CV for academic, medical, legal, or research CVs.',
-  },
-  {
-    q: 'Is my resume data private?',
-    a: 'Yes. Editing, ATS scoring, and job keyword matching run 100% locally in your browser. Cloud sync is optional if you sign in.',
-  },
-];
+const FAQ_ITEMS = COPY.landing.faq.items;
 
 const A4_WIDTH_PX = 794;
 const A4_HEIGHT_PX = 1123;
@@ -132,6 +117,8 @@ export function LandingPage() {
 
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [resumeImportOpen, setResumeImportOpen] = useState(false);
+  const [linkedinImportOpen, setLinkedinImportOpen] = useState(false);
 
   const startWithDomain = (domain: DomainId) => {
     createResume({
@@ -153,7 +140,7 @@ export function LandingPage() {
 
     if (!authUser) {
       openAuthModal({
-        message: `Please sign in first to use the ${templateName} template.`,
+        message: COPY.landing.designs.signInToUse(templateName),
         onAfterAuth: proceed,
       });
       return;
@@ -179,22 +166,22 @@ export function LandingPage() {
               <FileText size={15} strokeWidth={1.5} />
             </span>
             <span className="font-display text-[15px] font-semibold tracking-tight text-ink-primary">
-              CraftCV
+              {COPY.brand}
             </span>
           </div>
 
           <nav className="hidden items-center gap-6 text-[13px] text-ink-secondary md:flex">
             <a href="#templates" className="ui-transition hover:text-ink-primary">
-              Templates
+              {COPY.landing.nav.designs}
             </a>
             <a href="#professions" className="ui-transition hover:text-ink-primary">
-              Professions
+              {COPY.landing.nav.fields}
             </a>
             <a href="#features" className="ui-transition hover:text-ink-primary">
-              Features
+              {COPY.landing.nav.features}
             </a>
             <a href="#faq" className="ui-transition hover:text-ink-primary">
-              FAQ
+              {COPY.landing.nav.faq}
             </a>
           </nav>
 
@@ -202,7 +189,7 @@ export function LandingPage() {
             <button
               type="button"
               onClick={toggleDarkMode}
-              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={darkMode ? COPY.common.lightMode : COPY.common.darkMode}
               className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary cursor-pointer"
             >
               {darkMode ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
@@ -212,7 +199,7 @@ export function LandingPage() {
               <button
                 type="button"
                 onClick={logout}
-                title={`Signed in as ${authUser.email} (click to sign out)`}
+                title={COPY.toolbar.signedInAs(authUser.email)}
                 className="ui-transition hidden h-8 items-center gap-1.5 rounded-control px-2.5 text-[13px] font-medium text-ink-secondary hover:bg-canvas-subtle hover:text-ink-primary sm:inline-flex cursor-pointer"
               >
                 <User size={14} strokeWidth={1.5} className="text-teal-500" />
@@ -221,12 +208,12 @@ export function LandingPage() {
             ) : (
               <Button variant="ghost" size="sm" onClick={() => openAuthModal()}>
                 <LogIn size={14} strokeWidth={1.5} />
-                Sign in
+                {COPY.common.signIn}
               </Button>
             )}
 
             <Button variant="primary" size="sm" onClick={() => setView('builder')}>
-              {resumes.length > 0 ? 'Open builder' : 'Start building'}
+              {resumes.length > 0 ? COPY.landing.nav.openBuilder : COPY.landing.nav.startBuilding}
               <ArrowRight size={14} strokeWidth={1.5} />
             </Button>
           </div>
@@ -237,45 +224,69 @@ export function LandingPage() {
       <section className="hero-wash border-b border-hairline py-16 sm:py-24">
         <div className="mx-auto grid max-w-app items-center gap-12 px-5 sm:px-8 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-6">
-            <Badge tone="neutral">Private, browser-first · 11 career presets</Badge>
+            <Badge tone="neutral">{COPY.landing.hero.badge}</Badge>
 
             <h1 className="font-display text-hero-sm font-semibold text-ink-primary sm:text-hero">
-              Resumes built for clarity, in any profession.
+              {COPY.landing.hero.headline}
             </h1>
 
             <p className="max-w-prose text-[15px] leading-relaxed text-ink-secondary">
-              Create an ATS-checked resume or academic CV in minutes. Switch templates without
-              retyping, match keywords against any job description, and export crisp selectable-text
-              PDFs.
+              {COPY.landing.hero.subheadline}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-1">
               <Button variant="primary" size="md" onClick={() => setView('builder')}>
-                Create your resume
+                {COPY.landing.hero.primaryCta}
                 <ArrowRight size={15} strokeWidth={1.5} />
               </Button>
               <a
                 href="#templates"
                 className="ui-transition inline-flex items-center gap-1 text-[13px] font-medium text-ink-secondary hover:text-ink-primary"
               >
-                Browse templates
+                {COPY.landing.hero.secondaryCta}
                 <ArrowRight size={14} strokeWidth={1.5} />
               </a>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-2 text-[12px] text-ink-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 size={14} strokeWidth={1.5} className="text-teal-500" />
-                Client-side ATS scoring
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 size={14} strokeWidth={1.5} className="text-teal-500" />
-                8 calm templates
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 size={14} strokeWidth={1.5} className="text-teal-500" />
-                Selectable PDF text
-              </span>
+              {COPY.landing.hero.highlights.map((item) => (
+                <span key={item} className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 size={14} strokeWidth={1.5} className="text-teal-500" />
+                  {item}
+                </span>
+              ))}
+            </div>
+
+            {/* Start from old resume / LinkedIn card */}
+            <div className="mt-4 rounded-card border border-hairline bg-canvas-surface/85 p-3.5 shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[13px] font-semibold text-ink-primary">
+                    {COPY.resumeImport.landingTitle}
+                  </p>
+                  <p className="text-[12px] text-ink-muted">
+                    {COPY.resumeImport.landingDesc}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setResumeImportOpen(true)}
+                  >
+                    <FileUp size={13} strokeWidth={1.5} />
+                    {COPY.resumeImport.landingButton}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setLinkedinImportOpen(true)}
+                  >
+                    <Link2 size={13} strokeWidth={1.5} />
+                    {COPY.linkedinImport.button}
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -284,9 +295,9 @@ export function LandingPage() {
             <div className="mx-auto max-w-[380px] rounded-card border border-hairline bg-canvas-surface p-3 shadow-sm">
               <div className="mb-2.5 flex items-center justify-between px-1">
                 <span className="text-[12px] text-ink-muted">
-                  Preview · {activeTemplate.name}
+                  {COPY.landing.hero.previewLabel} · {activeTemplate.name}
                 </span>
-                <Badge tone="teal">ATS Ready</Badge>
+                <Badge tone="teal">{COPY.landing.hero.previewBadge}</Badge>
               </div>
               <ScaledResumePreview
                 data={heroSampleData}
@@ -302,23 +313,7 @@ export function LandingPage() {
       <section className="border-b border-hairline py-16">
         <div className="mx-auto max-w-app px-5 sm:px-8">
           <div className="grid gap-6 md:grid-cols-3">
-            {[
-              {
-                step: '01',
-                title: 'Pick your field',
-                desc: 'Start with tailored sections and examples for Healthcare, Teaching, Law, Trades, Business, or Tech.',
-              },
-              {
-                step: '02',
-                title: 'Write with guidance',
-                desc: 'Clean accordions, action verbs, and instant client-side ATS scoring against any job description.',
-              },
-              {
-                step: '03',
-                title: 'Export cleanly',
-                desc: 'Switch templates on the fly, toggle ATS-safe formatting in one click, and download real PDF text.',
-              },
-            ].map((item) => (
+            {COPY.landing.steps.items.map((item) => (
               <div key={item.step} className="space-y-1.5">
                 <span className="text-[12px] font-medium text-accent">{item.step}</span>
                 <h2 className="font-display text-section font-semibold text-ink-primary">
@@ -333,16 +328,16 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Templates Grid */}
+      {/* Designs Grid */}
       <section id="templates" className="border-b border-hairline py-20">
         <div className="mx-auto max-w-app px-5 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-page font-semibold text-ink-primary sm:text-page-lg">
-                Clean templates for every role
+                {COPY.landing.designs.title}
               </h2>
               <p className="mt-1 max-w-prose text-body text-ink-secondary">
-                Switch layouts with one click without re-entering a single word.
+                {COPY.landing.designs.subtitle}
               </p>
             </div>
 
@@ -354,7 +349,7 @@ export function LandingPage() {
                     (i) => (i - 1 + TEMPLATE_REGISTRY.length) % TEMPLATE_REGISTRY.length,
                   )
                 }
-                aria-label="Previous template"
+                aria-label={COPY.landing.designs.prevLabel}
                 className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control border border-hairline bg-canvas-surface text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
               >
                 <ChevronLeft size={16} strokeWidth={1.5} />
@@ -362,7 +357,7 @@ export function LandingPage() {
               <button
                 type="button"
                 onClick={() => setCarouselIndex((i) => (i + 1) % TEMPLATE_REGISTRY.length)}
-                aria-label="Next template"
+                aria-label={COPY.landing.designs.nextLabel}
                 className="ui-transition inline-flex h-8 w-8 items-center justify-center rounded-control border border-hairline bg-canvas-surface text-ink-secondary hover:bg-canvas-subtle cursor-pointer"
               >
                 <ChevronRight size={16} strokeWidth={1.5} />
@@ -407,7 +402,7 @@ export function LandingPage() {
                       className="mt-3 w-full"
                       onClick={() => startWithTemplate(tpl.id, tpl.name)}
                     >
-                      Use {tpl.name}
+                      {COPY.landing.designs.usePrefix} {tpl.name}
                     </Button>
                   </div>
                 </div>
@@ -417,80 +412,31 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Professions Presets */}
-      <section id="professions" className="border-b border-hairline py-20">
-        <div className="mx-auto max-w-app px-5 sm:px-8">
-          <div className="max-w-prose">
-            <h2 className="font-display text-page font-semibold text-ink-primary sm:text-page-lg">
-              Tailored for your career
-            </h2>
-            <p className="mt-1 text-body text-ink-secondary">
-              Pick a profession to start with realistic sample content, section order, and ATS
-              keywords.
-            </p>
-          </div>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {DOMAIN_PRESETS.filter((d) => d.id !== 'general').map((domain) => {
-              const Icon = DOMAIN_ICONS[domain.iconName] ?? Briefcase;
-              return (
-                <TiltProfessionCard
-                  key={domain.id}
-                  name={domain.name}
-                  tagline={domain.tagline}
-                  icon={Icon}
-                  onClick={() => startWithDomain(domain.id)}
-                />
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* Interactive 3D Professions Section */}
+      <ProfessionsSection3D
+        icons={DOMAIN_ICONS}
+        subtitle={COPY.landing.fields.subtitle}
+        ctaLabel={COPY.landing.fields.usePreset}
+        onSelectDomain={startWithDomain}
+      />
 
       {/* Features */}
       <section id="features" className="border-b border-hairline py-20">
         <div className="mx-auto max-w-app px-5 sm:px-8">
           <div className="max-w-prose">
             <h2 className="font-display text-page font-semibold text-ink-primary sm:text-page-lg">
-              Focused tools without clutter
+              {COPY.landing.features.title}
             </h2>
             <p className="mt-1 text-body text-ink-secondary">
-              Everything required to write, check, and ship applications cleanly.
+              {COPY.landing.features.subtitle}
             </p>
           </div>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-6 sm:grid-cols-3">
             {[
-              {
-                icon: ShieldCheck,
-                title: 'Offline ATS Score & Job Matcher',
-                desc: 'Check keyword coverage, formatting hazards, and bullet impact in the browser with zero data uploaded.',
-              },
-              {
-                icon: Layers,
-                title: '14 Structured + Custom Sections',
-                desc: 'Add licenses, publications, rotations, volunteering, or your own custom sections cleanly.',
-              },
-              {
-                icon: SlidersHorizontal,
-                title: 'Flexible Styling & Reordering',
-                desc: 'Drag-and-drop section ordering, subtle palettes, curated font pairings, and A4 or US Letter sizing.',
-              },
-              {
-                icon: Download,
-                title: 'Selectable-Text PDF & ATS Report',
-                desc: 'Export clean PDF documents with proper titles, plus a one-page ATS summary and JSON backups.',
-              },
-              {
-                icon: BookOpen,
-                title: 'Resume & Multi-Page CV Modes',
-                desc: 'Stay concise on one page for industry applications or expand seamlessly for academic CVs.',
-              },
-              {
-                icon: Sparkles,
-                title: 'Multiple Resumes, Saved Locally',
-                desc: 'Keep tailored versions for different applications side by side with instant local persistence.',
-              },
+              { icon: ShieldCheck, ...COPY.landing.features.items[0] },
+              { icon: Layers, ...COPY.landing.features.items[1] },
+              { icon: Download, ...COPY.landing.features.items[2] },
             ].map((feat) => {
               const Icon = feat.icon;
               return (
@@ -513,7 +459,7 @@ export function LandingPage() {
       <section id="faq" className="py-20">
         <div className="mx-auto max-w-2xl px-5 sm:px-8">
           <h2 className="font-display text-page font-semibold text-ink-primary sm:text-page-lg">
-            Frequently asked questions
+            {COPY.landing.faq.title}
           </h2>
           <div className="mt-6 divide-y divide-hairline border-t border-b border-hairline">
             {FAQ_ITEMS.map((item, idx) => {
@@ -552,14 +498,28 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-app flex-col items-center justify-between gap-3 px-5 sm:flex-row sm:px-8">
           <div className="flex items-center gap-2 text-[13px] text-ink-secondary">
             <FileText size={15} strokeWidth={1.5} className="text-accent" />
-            <span className="font-display font-semibold text-ink-primary">CraftCV</span>
-            <span className="text-ink-muted">— Resumes &amp; CVs for every career</span>
+            <span className="font-display font-semibold text-ink-primary">{COPY.brand}</span>
+            <span className="text-ink-muted">— {COPY.landing.footer.tagline}</span>
           </div>
-          <p className="text-[12px] text-ink-muted">
-            Client-side privacy · Selectable PDF export
-          </p>
+          <div className="flex items-center gap-4 text-[12px] text-ink-muted">
+            <a href="#templates" className="hover:text-ink-primary">
+              {COPY.landing.footer.designs}
+            </a>
+            <a href="#professions" className="hover:text-ink-primary">
+              {COPY.landing.footer.fields}
+            </a>
+            <button
+              type="button"
+              onClick={() => setView('builder')}
+              className="hover:text-ink-primary cursor-pointer"
+            >
+              {COPY.landing.footer.openBuilder}
+            </button>
+          </div>
         </div>
       </footer>
+      <ResumeImportModal open={resumeImportOpen} onClose={() => setResumeImportOpen(false)} />
+      <LinkedInImportModal open={linkedinImportOpen} onClose={() => setLinkedinImportOpen(false)} />
     </div>
   );
 }

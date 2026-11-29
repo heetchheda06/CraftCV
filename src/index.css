@@ -88,6 +88,22 @@
     );
 }
 
+/* Soft futuristic gradient mesh (indigo -> violet -> sky blue) */
+.professions-mesh {
+  background:
+    radial-gradient(50% 45% at 15% 20%, rgba(99, 102, 241, 0.09), transparent 70%),
+    radial-gradient(45% 45% at 82% 25%, rgba(139, 92, 246, 0.09), transparent 70%),
+    radial-gradient(50% 50% at 50% 85%, rgba(56, 189, 248, 0.08), transparent 70%);
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
 /* Minimal calm scrollbars */
 .custom-scrollbar {
   scrollbar-width: thin;

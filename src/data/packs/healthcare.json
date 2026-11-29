@@ -1,0 +1,99 @@
+{
+  "id": "healthcare",
+  "domainId": "healthcare",
+  "name": "Healthcare & Medicine",
+  "shortName": "Healthcare",
+  "tagline": "Nurses, doctors, pharmacists, and clinical staff",
+  "iconName": "Stethoscope",
+  "recommendedTemplate": "classic",
+  "recommendedTemplates": ["classic", "ats-plain", "academic"],
+  "recommendedMode": "cv",
+  "accentColor": "#059669",
+  "sectionOrder": ["summary", "certifications", "experience", "education", "skills", "publications", "awards", "volunteering", "languages", "projects", "references", "hobbies", "customSections"],
+  "visibleSections": ["summary", "certifications", "experience", "education", "skills", "volunteering", "languages"],
+  "sampleData": {
+    "personalInfo": {
+      "fullName": "Elena Morales, BSN, RN",
+      "headline": "Registered Nurse — Acute & Emergency Care",
+      "email": "elena.morales@example.com",
+      "phone": "(555) 384-9201",
+      "location": "Denver, CO",
+      "website": "",
+      "linkedin": "linkedin.com/in/elenamoralesrn"
+    },
+    "summary": "Compassionate Registered Nurse with 6 years of hospital and emergency care experience. Skilled in patient triage, medication safety, and guiding families through care plans.",
+    "experience": [
+      {
+        "id": "pack-health-exp-1",
+        "role": "Charge Nurse — Emergency Unit",
+        "organization": "Pineview Regional Hospital",
+        "location": "Denver, CO",
+        "startDate": "2022-04",
+        "endDate": "",
+        "isCurrent": true,
+        "bullets": [
+          "Coordinated care for 14 to 18 acute patients per shift across a 24-bed unit.",
+          "Cut average triage wait time by 19% through a clearer intake handoff checklist.",
+          "Trained 8 newly hired nurses on safe medication checks and chart standards."
+        ]
+      },
+      {
+        "id": "pack-health-exp-2",
+        "role": "Staff Registered Nurse",
+        "organization": "Silver Creek Medical Center",
+        "location": "Boulder, CO",
+        "startDate": "2019-07",
+        "endDate": "2022-03",
+        "isCurrent": false,
+        "bullets": [
+          "Delivered bedside care, IV therapy, and post-op monitoring for 6 patients daily.",
+          "Maintained 99.5% medication accuracy across 3,000+ logged patient doses.",
+          "Worked closely with doctors and therapists to speed up safe patient discharge."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "pack-health-edu-1",
+        "degree": "Bachelor of Science in Nursing (BSN)",
+        "institution": "University of Colorado Anschutz",
+        "location": "Aurora, CO",
+        "startDate": "2015-08",
+        "endDate": "2019-05",
+        "isCurrent": false,
+        "gpaOrHonors": "Cum Laude",
+        "details": "Clinical rotations in Emergency, ICU, and Community Health"
+      }
+    ],
+    "skills": [
+      {
+        "id": "pack-health-sk-1",
+        "category": "Clinical Care",
+        "items": ["Patient Triage", "IV Therapy", "Wound Care", "Medication Safety", "Vital Monitoring"]
+      },
+      {
+        "id": "pack-health-sk-2",
+        "category": "Systems & Team",
+        "items": ["Epic EHR", "Care Coordination", "Family Education", "Shift Handoffs", "Infection Control"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "pack-health-cert-1",
+        "name": "Registered Nurse License (RN)",
+        "issuer": "Colorado Board of Nursing",
+        "issueDate": "2019-06",
+        "expiryDate": "2027-06",
+        "credentialId": "RN-884120"
+      },
+      {
+        "id": "pack-health-cert-2",
+        "name": "Basic Life Support (BLS) & ACLS",
+        "issuer": "American Heart Association",
+        "issueDate": "2024-02",
+        "expiryDate": "2026-02",
+        "credentialId": "AHA-55190"
+      }
+    ]
+  }
+}

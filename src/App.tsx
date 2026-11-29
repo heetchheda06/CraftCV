@@ -9,7 +9,7 @@ export function App() {
   const view = useResumeStore((s) => s.view);
   const darkMode = useResumeStore((s) => s.darkMode);
 
-  useCloudSync();
+  const { saveNow } = useCloudSync();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -22,7 +22,7 @@ export function App() {
 
   return (
     <>
-      {view === 'builder' ? <BuilderPage /> : <LandingPage />}
+      {view === 'builder' ? <BuilderPage onSaveNow={saveNow} /> : <LandingPage />}
       <AuthModal />
     </>
   );

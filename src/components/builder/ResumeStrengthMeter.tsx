@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CheckCircle2, ChevronDown, Circle, ShieldCheck } from 'lucide-react';
+import { COPY } from '../../content/copy';
 import { useActiveResume, useResumeStore } from '../../store/useResumeStore';
 import { calculateResumeStrength } from '../../utils/strengthCalculator';
 import type { SectionKey } from '../../types/resume';
@@ -25,7 +26,7 @@ export function ResumeStrengthMeter() {
       >
         <div className="flex items-center gap-2">
           <ShieldCheck size={16} strokeWidth={1.5} className="text-accent" />
-          <span className="text-[13px] font-medium text-ink-primary">Completeness</span>
+          <span className="text-[13px] font-medium text-ink-primary">{COPY.progress.title}</span>
           <Badge tone={badgeTone}>
             {strength.score}% · {strength.level}
           </Badge>

@@ -1,3 +1,4 @@
+import { COPY } from '../content/copy';
 import type { ResumeData, ResumeDocument } from '../types/resume';
 
 export interface AuthUser {
@@ -71,9 +72,7 @@ async function apiRequest<T>(
   }
 
   if (!json) {
-    throw new Error(
-      'Received an unexpected response from the server. Please refresh the page and try again.'
-    );
+    throw new Error(COPY.fileTransfer.serverError);
   }
 
   return json as T;

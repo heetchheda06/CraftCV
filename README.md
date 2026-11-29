@@ -169,3 +169,25 @@ Templates are pluggable React components registered in `src/components/templates
 1. **Add the template ID** to `TemplateId` in `src/types/resume.ts` and `resumeCustomizationSchema` in `src/schemas/resumeSchema.ts`.
 2. **Create your component** (e.g., `src/components/templates/CompactTwoColTemplate.tsx`) accepting `TemplateProps` (`{ data, customization, mode }`). Use `getTemplateTypographyStyles`, `getVisibleOrderedSections`, and `SharedSectionBody` from `src/components/templates/shared/SectionRenderers.tsx` so your template automatically inherits font pairings, spacing, date formatting, drag-and-drop section ordering, and print page-break safety.
 3. **Register it** by adding an entry `{ id, name, badge, description, bestFor, component }` to `TEMPLATE_REGISTRY` in `src/components/templates/registry.ts`. It will automatically appear in the Landing Page carousel, Template Gallery Modal, and live preview switcher.
+
+---
+
+## Time-Saving Features
+
+- **12 Profession Packs (`src/data/packs/*.json`)**: Pick your field in **Choose your field** (`src/components/builder/FieldPickerModal.tsx`) to preview suggested designs and load tailored sample content with one-click **Clear examples**.
+- **Smart Suggestions (`src/features/suggest/`)**: Debounced (`150ms`) fuzzy autofill (`fuse.js`) for job titles, companies, degrees, schools, skills, licenses, and languages, plus one-click **Suggested for you** skill chips and local frequency learning.
+- **Multi-Format Downloads (`src/features/download/`)**: Download **PDF** (selectable text), **Word (.docx)** via `docx`, **Plain text (.txt)**, **Image (PNG)**, or a **1200×630 Share image**, with paper size, photo toggle, and filename editor.
+- **Upload Your Old Resume (`src/features/import/`)**: Client-side PDF (`pdfjs-dist` in a Web Worker, with optional `tesseract.js` scan fallback), Word (`.docx` via `mammoth`), and `.txt` reader feeding into **Check what we found** (`ReviewScreen.tsx`).
+- **Bring My LinkedIn (`src/features/import/LinkedInImportModal.tsx`)**: Import via LinkedIn's downloaded **ZIP** (`jszip` reading `Profile.csv`, `Positions.csv`, `Education.csv`, `Skills.csv`, `Certifications.csv`, `Languages.csv`, `Projects.csv`), **Profile PDF**, or **Paste text**.
+- **Help Me Write (`src/features/ai/`)**: Sparkle button next to summary, job bullets, projects, and awards offering 3 rewritten options and one-tap **Shorten**, **Add numbers**, **Make stronger**, and **Simpler words**. Uses `VITE_AI_ENDPOINT` / `VITE_AI_API_KEY` when configured (with consent, streaming, retry, and rate limiting) and falls back to the built-in offline helper (`offlineHelper.ts`).
+
+---
+
+## How Saving Works
+
+- **Account-First Online Saving**: Resumes are saved to your Firebase account (`users/{uid}/resumes/{resumeId}` in Cloud Firestore) 1 second after you stop typing, or anytime you click **Save**. Strict security rules (`firestore.rules`) ensure only you can read or edit your resumes.
+- **Guest Carry-Over**: You can edit as a guest first; signing in or creating an account automatically saves your guest resume to your account.
+- **Offline Queue & Local Copy**: A copy is always kept on your device so you can keep editing offline. Queued changes are saved online automatically when your connection returns.
+- **Never Lose Work**: Deleting a resume moves it to **Recently deleted** for 30 days with an **Undo** toast and **Restore** button. Every edit also keeps up to 30 automatic **Past versions** so you can restore an earlier version anytime.
+
+

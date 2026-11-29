@@ -1,3 +1,4 @@
+import { COPY } from '../../../content/copy';
 import type { ResumeDocument } from '../../../types/resume';
 import type { AtsRuleResult } from '../types';
 
@@ -21,43 +22,46 @@ export function evaluateLengthRules(
     {
       id: 'length-pages',
       category: 'length',
-      label: mode === 'resume' ? 'Fits 1-page resume target' : 'Appropriate CV length',
+      label:
+        mode === 'resume'
+          ? COPY.jobReady.rules.lengthPages.resumeLabel
+          : COPY.jobReady.rules.lengthPages.cvLabel,
       status: pageOk ? 'pass' : 'warning',
       weight: 50,
       earnedPoints: pageOk ? 50 : 20,
       message: pageOk
         ? mode === 'resume'
-          ? 'Content fits cleanly on 1 page.'
-          : `Multi-page CV spans ${estimatedPageCount} page(s), within normal bounds.`
+          ? COPY.jobReady.rules.lengthPages.resumePass
+          : COPY.jobReady.rules.lengthPages.cvPass(estimatedPageCount)
         : mode === 'resume'
-          ? `Resume currently spans ${estimatedPageCount} pages. Tighten bullets or switch to Multi-Page CV mode.`
-          : `CV spans ${estimatedPageCount} pages; consider trimming older entries if not required.`,
+          ? COPY.jobReady.rules.lengthPages.resumeFail(estimatedPageCount)
+          : COPY.jobReady.rules.lengthPages.cvFail(estimatedPageCount),
       fixTarget: 'customize',
     },
     {
       id: 'length-summary',
       category: 'length',
-      label: 'Scannable summary density',
-      status: summaryOk ? 'pass' : summaryLen === 0 ? 'warning' : 'warning',
+      label: COPY.jobReady.rules.lengthSummary.label,
+      status: summaryOk ? 'pass' : 'warning',
       weight: 25,
       earnedPoints: summaryOk ? 25 : summaryLen > 0 ? 12 : 0,
       message: summaryOk
-        ? 'Summary is concise and avoids a wall of text.'
+        ? COPY.jobReady.rules.lengthSummary.pass
         : summaryLen === 0
-          ? 'Add a 2–4 sentence summary.'
-          : 'Summary is quite long; trim to 3–4 impactful sentences.',
+          ? COPY.jobReady.rules.lengthSummary.empty
+          : COPY.jobReady.rules.lengthSummary.long,
       fixTarget: 'summary',
     },
     {
       id: 'length-no-walls',
       category: 'length',
-      label: 'No dense text walls',
+      label: COPY.jobReady.rules.lengthWalls.label,
       status: !hasLongWall ? 'pass' : 'warning',
       weight: 25,
       earnedPoints: !hasLongWall ? 25 : 10,
       message: !hasLongWall
-        ? 'No overly long paragraph bullets detected.'
-        : 'At least one bullet exceeds 40 words. Split long paragraphs into crisp bullets.',
+        ? COPY.jobReady.rules.lengthWalls.pass
+        : COPY.jobReady.rules.lengthWalls.fail,
       fixTarget: 'experience',
     },
   ];

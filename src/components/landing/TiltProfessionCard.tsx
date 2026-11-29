@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type MouseEvent } from 'react';
 import { ArrowRight, type LucideIcon } from 'lucide-react';
+import { COPY } from '../../content/copy';
 
 interface TiltProfessionCardProps {
   name: string;
@@ -108,7 +109,7 @@ export function TiltProfessionCard({
           style={{ transform: 'translateZ(16px)' }}
           className="relative mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-accent opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
         >
-          Use preset
+          {COPY.landing.fields.usePreset}
           <ArrowRight size={12} strokeWidth={1.75} />
         </span>
       </button>

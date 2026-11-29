@@ -1,4 +1,5 @@
 import { DEFAULT_SECTION_HEADINGS } from '../../components/templates/shared/SectionRenderers';
+import { COPY } from '../../content/copy';
 import type { OrderableSectionKey, ResumeCustomization, ResumeDocument } from '../../types/resume';
 import { formatDateRange, formatResumeDate } from '../../utils/dateFormat';
 import {
@@ -34,32 +35,29 @@ export function getParsingWarnings(
   if (customization.templateId === 'creative') {
     warnings.push({
       id: 'warn-two-col',
-      label: 'Two-column sidebar layout active',
-      detail:
-        'Legacy ATS parsers read left-to-right across columns and may mix sidebar skills with work history.',
+      label: COPY.jobReady.warnings.twoCol.label,
+      detail: COPY.jobReady.warnings.twoCol.detail,
     });
   }
   if (customization.showPhoto && hasPhoto) {
     warnings.push({
       id: 'warn-photo',
-      label: 'Profile photo enabled',
-      detail:
-        'Embedded photos can increase file complexity or get flagged by strict ATS screening rules.',
+      label: COPY.jobReady.warnings.photo.label,
+      detail: COPY.jobReady.warnings.photo.detail,
     });
   }
   if (!ATS_SAFE_SYSTEM_FONTS.has(customization.fontPairing)) {
     warnings.push({
       id: 'warn-font',
-      label: 'Decorative serif font pairing',
-      detail:
-        'Sans-serif pairings (Inter, Roboto, Lato) extract more cleanly across older PDF text parsers.',
+      label: COPY.jobReady.warnings.font.label,
+      detail: COPY.jobReady.warnings.font.detail,
     });
   }
   if (customization.dateFormat !== 'MM/YYYY' && customization.dateFormat !== 'MMM YYYY') {
     warnings.push({
       id: 'warn-date',
-      label: `Non-standard date display (${customization.dateFormat})`,
-      detail: 'MM/YYYY is the most universally parsed date format for calculating years of experience.',
+      label: COPY.jobReady.warnings.date.label(customization.dateFormat),
+      detail: COPY.jobReady.warnings.date.detail,
     });
   }
 
@@ -88,7 +86,7 @@ export function extractAtsPlainText(resume: ResumeDocument): string {
   const hidden = new Set(customization.hiddenSections);
   const lines: string[] = [];
 
-  lines.push(personalInfo.fullName || '[Full Name Missing]');
+  lines.push(personalInfo.fullName || COPY.jobReady.plainText.missingName);
   if (personalInfo.headline) lines.push(personalInfo.headline);
 
   const contactParts = [
