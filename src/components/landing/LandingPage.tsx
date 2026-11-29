@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -68,6 +68,56 @@ const FAQ_ITEMS = [
     a: 'Yes. Editing, ATS scoring, and job keyword matching run 100% locally in your browser. Cloud sync is optional if you sign in.',
   },
 ];
+
+const A4_WIDTH_PX = 794;
+const A4_HEIGHT_PX = 1123;
+
+interface ScaledResumePreviewProps {
+  data: ReturnType<typeof getSampleResumeData>;
+  customization: ReturnType<typeof createDefaultCustomization>;
+  className?: string;
+}
+
+function ScaledResumePreview({
+  data,
+  customization,
+  className = '',
+}: ScaledResumePreviewProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.45);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      const width = el.clientWidth;
+      if (width > 0) {
+        setScale(width / A4_WIDTH_PX);
+      }
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={containerRef} className={`relative w-full overflow-hidden bg-white ${className}`}>
+      <div
+        className="pointer-events-none absolute top-0 left-0 origin-top-left bg-white"
+        style={{
+          width: `${A4_WIDTH_PX}px`,
+          height: `${A4_HEIGHT_PX}px`,
+          transform: `scale(${scale})`,
+        }}
+      >
+        <TemplateRenderer data={data} customization={customization} mode="resume" />
+      </div>
+    </div>
+  );
+}
 
 export function LandingPage() {
   const darkMode = useResumeStore((s) => s.darkMode);
@@ -230,29 +280,18 @@ export function LandingPage() {
 
           {/* Calm Preview Frame */}
           <div className="lg:col-span-6">
-            <div className="mx-auto max-w-md rounded-card border border-hairline bg-canvas-surface p-3 shadow-sm">
+            <div className="mx-auto max-w-[380px] rounded-card border border-hairline bg-canvas-surface p-3 shadow-sm">
               <div className="mb-2.5 flex items-center justify-between px-1">
                 <span className="text-[12px] text-ink-muted">
                   Preview · {activeTemplate.name}
                 </span>
                 <Badge tone="teal">ATS Ready</Badge>
               </div>
-              <div className="h-[340px] overflow-hidden rounded-control border border-hairline bg-white">
-                <div
-                  className="pointer-events-none origin-top-left bg-white"
-                  style={{
-                    width: '794px',
-                    height: '1123px',
-                    transform: 'scale(0.52)',
-                  }}
-                >
-                  <TemplateRenderer
-                    data={heroSampleData}
-                    customization={heroCustomization}
-                    mode="resume"
-                  />
-                </div>
-              </div>
+              <ScaledResumePreview
+                data={heroSampleData}
+                customization={heroCustomization}
+                className="aspect-[794/1123] rounded-control border border-hairline"
+              />
             </div>
           </div>
         </div>
@@ -343,25 +382,14 @@ export function LandingPage() {
                       : 'border-hairline hover:border-hairline-strong'
                   }`}
                 >
-                  <div className="h-52 overflow-hidden border-b border-hairline bg-canvas-preview">
-                    <div
-                      className="pointer-events-none origin-top-left bg-white"
-                      style={{
-                        width: '794px',
-                        height: '1123px',
-                        transform: 'scale(0.32)',
-                      }}
-                    >
-                      <TemplateRenderer
-                        data={heroSampleData}
-                        customization={{
-                          ...createDefaultCustomization('business'),
-                          templateId: tpl.id,
-                        }}
-                        mode="resume"
-                      />
-                    </div>
-                  </div>
+                  <ScaledResumePreview
+                    data={heroSampleData}
+                    customization={{
+                      ...createDefaultCustomization('business'),
+                      templateId: tpl.id,
+                    }}
+                    className="h-52 border-b border-hairline"
+                  />
                   <div className="flex flex-1 flex-col p-4">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-display text-[14px] font-semibold text-ink-primary">
