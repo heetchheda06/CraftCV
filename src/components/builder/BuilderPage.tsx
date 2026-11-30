@@ -126,6 +126,11 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
   const [linkedinImportOpen, setLinkedinImportOpen] = useState(false);
   const [printViewOpen, setPrintViewOpen] = useState(false);
   const [exportSafeguardOpen, setExportSafeguardOpen] = useState(false);
+  const [isStepCollapsed, setIsStepCollapsed] = useState(false);
+
+  useEffect(() => {
+    setIsStepCollapsed(false);
+  }, [activeStep]);
 
   const isShowingExamples = exampleResumeIds.includes(activeResume.id);
 
@@ -431,7 +436,7 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
               <div className="mt-4 space-y-2.5">
                 {stepsOrder.map((key) => {
                   const meta = STEP_METADATA[key] ?? STEP_METADATA.personalInfo;
-                  const isOpen = activeStep === key;
+                  const isOpen = activeStep === key && !isStepCollapsed;
                   const isHidden =
                     key !== 'personalInfo' &&
                     activeResume.customization.hiddenSections.includes(key as OrderableSectionKey);
@@ -465,7 +470,14 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
                         ) : undefined
                       }
                       isOpen={isOpen}
-                      onToggle={() => setActiveStep(key)}
+                      onToggle={() => {
+                        if (activeStep === key) {
+                          setIsStepCollapsed((prev) => !prev);
+                        } else {
+                          setActiveStep(key);
+                          setIsStepCollapsed(false);
+                        }
+                      }}
                     >
                       <SectionFormWrapper
                         sectionKey={key}
