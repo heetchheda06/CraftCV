@@ -1,4 +1,4 @@
-import { Award, Plus, Trash2 } from 'lucide-react';
+import { Award, ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import { COPY } from '../../../content/copy';
 import { getDomainPreset } from '../../../data/domains';
 import { SuggestInput } from '../../../features/suggest/SuggestInput';
@@ -42,6 +42,15 @@ export function CertificationsForm() {
     );
   };
 
+  const moveItem = (index: number, direction: -1 | 1) => {
+    const nextIdx = index + direction;
+    if (nextIdx < 0 || nextIdx >= items.length) return;
+    const next = [...items];
+    const [moved] = next.splice(index, 1);
+    next.splice(nextIdx, 0, moved);
+    updateSectionData('certifications', next);
+  };
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
@@ -65,7 +74,7 @@ export function CertificationsForm() {
         />
       ) : (
         <div className="divide-y divide-hairline rounded-control border border-hairline">
-          {items.map((item) => (
+          {items.map((item, idx) => (
             <div key={item.id} className="p-3.5 bg-canvas-surface">
               <div className="flex items-start justify-between gap-2">
                 <div className="grid flex-1 gap-3 sm:grid-cols-2">
@@ -103,14 +112,34 @@ export function CertificationsForm() {
                     placeholder={COPY.forms.certifications.expiresPlaceholder}
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => removeItem(item.id)}
-                  aria-label={COPY.forms.certifications.deleteAria}
-                  className="ui-transition rounded-control p-1.5 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
-                >
-                  <Trash2 size={14} strokeWidth={1.5} />
-                </button>
+                <div className="flex items-center gap-0.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => moveItem(idx, -1)}
+                    aria-label="Move up"
+                    className="rounded p-1.5 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
+                  >
+                    <ChevronUp size={14} strokeWidth={1.5} />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === items.length - 1}
+                    onClick={() => moveItem(idx, 1)}
+                    aria-label="Move down"
+                    className="rounded p-1.5 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
+                  >
+                    <ChevronDown size={14} strokeWidth={1.5} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeItem(item.id)}
+                    aria-label={COPY.forms.certifications.deleteAria}
+                    className="ui-transition rounded p-1.5 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
+                  >
+                    <Trash2 size={14} strokeWidth={1.5} />
+                  </button>
+                </div>
               </div>
             </div>
           ))}

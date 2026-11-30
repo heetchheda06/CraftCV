@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Sparkles, Trash2, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import { COPY } from '../../../content/copy';
 import { getDomainPreset } from '../../../data/domains';
 import { SuggestInput } from '../../../features/suggest/SuggestInput';
@@ -43,6 +43,15 @@ export function SkillsForm() {
       'skills',
       groups.filter((g) => g.id !== id),
     );
+  };
+
+  const moveGroup = (index: number, direction: -1 | 1) => {
+    const nextIdx = index + direction;
+    if (nextIdx < 0 || nextIdx >= groups.length) return;
+    const next = [...groups];
+    const [moved] = next.splice(index, 1);
+    next.splice(nextIdx, 0, moved);
+    updateSectionData('skills', next);
   };
 
   const addSkillTag = (groupId: string) => {
@@ -91,7 +100,7 @@ export function SkillsForm() {
         />
       ) : (
         <div className="divide-y divide-hairline rounded-control border border-hairline">
-          {groups.map((group) => (
+          {groups.map((group, idx) => (
             <div key={group.id} className="space-y-2.5 p-3.5 bg-canvas-surface">
               <div className="flex items-center gap-2">
                 <Input
@@ -101,14 +110,34 @@ export function SkillsForm() {
                   className="font-medium"
                   wrapperClassName="flex-1"
                 />
-                <button
-                  type="button"
-                  onClick={() => removeGroup(group.id)}
-                  aria-label={COPY.forms.skills.removeGroupAria}
-                  className="ui-transition inline-flex h-9 w-9 items-center justify-center rounded-control text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
-                >
-                  <Trash2 size={14} strokeWidth={1.5} />
-                </button>
+                <div className="flex items-center gap-0.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => moveGroup(idx, -1)}
+                    aria-label="Move group up"
+                    className="rounded p-1.5 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
+                  >
+                    <ChevronUp size={14} strokeWidth={1.5} />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === groups.length - 1}
+                    onClick={() => moveGroup(idx, 1)}
+                    aria-label="Move group down"
+                    className="rounded p-1.5 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
+                  >
+                    <ChevronDown size={14} strokeWidth={1.5} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeGroup(group.id)}
+                    aria-label={COPY.forms.skills.removeGroupAria}
+                    className="ui-transition rounded p-1.5 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
+                  >
+                    <Trash2 size={14} strokeWidth={1.5} />
+                  </button>
+                </div>
               </div>
 
               {group.items.length > 0 && (
