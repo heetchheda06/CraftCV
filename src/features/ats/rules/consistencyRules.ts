@@ -2,6 +2,49 @@ import { COPY } from '../../../content/copy';
 import type { ResumeDocument } from '../../../types/resume';
 import type { AtsRuleResult } from '../types';
 
+const MONTH_MAP: Record<string, string> = {
+  jan: '01', january: '01',
+  feb: '02', february: '02',
+  mar: '03', march: '03',
+  apr: '04', april: '04',
+  may: '05',
+  jun: '06', june: '06',
+  jul: '07', july: '07',
+  aug: '08', august: '08',
+  sep: '09', sept: '09', september: '09',
+  oct: '10', october: '10',
+  nov: '11', november: '11',
+  dec: '12', december: '12',
+};
+
+export function normalizeDateToIso(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return raw;
+
+  const isoMatch = /^(\d{4})-(\d{1,2})$/.exec(trimmed);
+  if (isoMatch) {
+    return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}`;
+  }
+
+  const slashMatch = /^(\d{1,2})\/(\d{4})$/.exec(trimmed);
+  if (slashMatch) {
+    return `${slashMatch[2]}-${slashMatch[1].padStart(2, '0')}`;
+  }
+
+  const yearMatch = /^(\d{4})$/.exec(trimmed);
+  if (yearMatch) {
+    return `${yearMatch[1]}-01`;
+  }
+
+  const textMatch = /^([a-zA-Z]+)\.?\s+(\d{4})$/.exec(trimmed);
+  if (textMatch) {
+    const month = MONTH_MAP[textMatch[1].toLowerCase()];
+    if (month) return `${textMatch[2]}-${month}`;
+  }
+
+  return trimmed;
+}
+
 const PRESENT_TENSE_STARTS = new Set([
   'lead',
   'leads',

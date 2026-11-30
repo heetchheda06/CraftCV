@@ -22,6 +22,7 @@ import { JobMatcher } from './JobMatcher';
 import { PlainTextView } from './PlainTextView';
 import { ScoreGauge } from './ScoreGauge';
 import { WEAK_VERB_PATTERNS } from './actionVerbs';
+import { normalizeDateToIso } from './rules/consistencyRules';
 import type { AtsAnalysisReport, AtsScoreSnapshot } from './types';
 
 interface AtsPanelProps {
@@ -60,6 +61,32 @@ export function AtsPanel({
     ),
   });
 
+  const fixConsistentDates = () => {
+    const nextExperience = activeResume.data.experience.map((exp) => ({
+      ...exp,
+      startDate: normalizeDateToIso(exp.startDate),
+      endDate: exp.isCurrent ? exp.endDate : normalizeDateToIso(exp.endDate),
+    }));
+    const nextEducation = activeResume.data.education.map((edu) => ({
+      ...edu,
+      startDate: normalizeDateToIso(edu.startDate),
+      endDate: edu.isCurrent ? edu.endDate : normalizeDateToIso(edu.endDate),
+    }));
+    updateSectionData('experience', nextExperience);
+    updateSectionData('education', nextEducation);
+  };
+
+  const handleFixRule = (
+    ruleId: string,
+    target?: SectionKey | 'customize' | 'ats-safe'
+  ) => {
+    if (ruleId === 'consistency-dates') {
+      fixConsistentDates();
+      return;
+    }
+    handleFixTarget(target);
+  };
+
   const handleFixTarget = (target?: SectionKey | 'customize' | 'ats-safe') => {
     if (!target) return;
     if (target === 'ats-safe') {
@@ -67,6 +94,7 @@ export function AtsPanel({
       return;
     }
     if (target === 'customize') {
+      if (onClose) onClose();
       onJumpToCustomize();
       return;
     }
@@ -281,7 +309,7 @@ export function AtsPanel({
                       {fix.fixTarget && (
                         <button
                           type="button"
-                          onClick={() => handleFixTarget(fix.fixTarget)}
+                          onClick={() => handleFixRule(fix.id, fix.fixTarget)}
                           className="ui-transition inline-flex shrink-0 items-center gap-1 rounded-control bg-accent-tint px-2.5 py-1.5 text-[11px] font-medium text-accent hover:bg-accent hover:text-white cursor-pointer"
                         >
                           {COPY.common.fixThis}
@@ -365,7 +393,7 @@ export function AtsPanel({
                               {rule.status !== 'pass' && rule.fixTarget && (
                                 <button
                                   type="button"
-                                  onClick={() => handleFixTarget(rule.fixTarget)}
+                                  onClick={() => handleFixRule(rule.id, rule.fixTarget)}
                                   className="shrink-0 text-[11px] font-medium text-accent hover:underline cursor-pointer"
                                 >
                                   {COPY.common.fixThis}

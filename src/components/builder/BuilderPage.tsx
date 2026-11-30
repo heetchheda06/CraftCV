@@ -130,6 +130,12 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
 
   useEffect(() => {
     setIsStepCollapsed(false);
+    const el = document.getElementById(`section-accordion-${activeStep}`);
+    if (el) {
+      window.setTimeout(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+    }
   }, [activeStep]);
 
   const isShowingExamples = exampleResumeIds.includes(activeResume.id);
@@ -445,9 +451,9 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
                   const iconTheme = SECTION_ICON_GRADIENTS[key] ?? SECTION_ICON_GRADIENTS.personalInfo;
 
                   return (
-                    <AccordionItem
-                      key={key}
-                      title={meta.label}
+                    <div key={key} id={`section-accordion-${key}`}>
+                      <AccordionItem
+                        title={meta.label}
                       subtitle={isHidden ? COPY.builder.hiddenSubtitle : meta.description}
                       icon={
                         <GradientIconTile
@@ -487,7 +493,8 @@ export function BuilderPage({ onSaveNow }: BuilderPageProps) {
                       >
                         {renderFormForSection(key)}
                       </SectionFormWrapper>
-                    </AccordionItem>
+                      </AccordionItem>
+                    </div>
                   );
                 })}
               </div>
