@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, GraduationCap, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, GraduationCap, Plus, Trash2 } from 'lucide-react';
 import { COPY } from '../../../content/copy';
 import { SuggestInput } from '../../../features/suggest/SuggestInput';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
@@ -46,6 +46,15 @@ export function EducationForm() {
     );
   };
 
+  const moveItem = (index: number, direction: -1 | 1) => {
+    const nextIdx = index + direction;
+    if (nextIdx < 0 || nextIdx >= items.length) return;
+    const next = [...items];
+    const [moved] = next.splice(index, 1);
+    next.splice(nextIdx, 0, moved);
+    updateSectionData('education', next);
+  };
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -71,7 +80,7 @@ export function EducationForm() {
         />
       ) : (
         <div className="divide-y divide-hairline rounded-control border border-hairline">
-          {items.map((item) => {
+          {items.map((item, idx) => {
             const isOpen = expandedId === item.id;
             return (
               <div key={item.id}>
@@ -95,14 +104,34 @@ export function EducationForm() {
                       </p>
                     </div>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => removeItem(item.id)}
-                    aria-label={COPY.forms.education.deleteAria}
-                    className="rounded p-1 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
-                  >
-                    <Trash2 size={14} strokeWidth={1.5} />
-                  </button>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => moveItem(idx, -1)}
+                      aria-label="Move up"
+                      className="rounded p-1 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
+                    >
+                      <ChevronUp size={14} strokeWidth={1.5} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === items.length - 1}
+                      onClick={() => moveItem(idx, 1)}
+                      aria-label="Move down"
+                      className="rounded p-1 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
+                    >
+                      <ChevronDown size={14} strokeWidth={1.5} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.id)}
+                      aria-label={COPY.forms.education.deleteAria}
+                      className="rounded p-1 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
+                    >
+                      <Trash2 size={14} strokeWidth={1.5} />
+                    </button>
+                  </div>
                 </div>
 
                 {isOpen && (
