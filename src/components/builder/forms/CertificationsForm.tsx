@@ -3,12 +3,18 @@ import { COPY } from '../../../content/copy';
 import { getDomainPreset } from '../../../data/domains';
 import { SuggestInput } from '../../../features/suggest/SuggestInput';
 import { useActiveResume, useResumeStore } from '../../../store/useResumeStore';
-import type { CertificationItem } from '../../../types/resume';
+import type { CertificationItem, CertificationKind } from '../../../types/resume';
 import { Button, EmptyState, Input } from '../../ui';
 
 function makeId() {
   return `cert-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
+
+const KIND_OPTIONS: Array<{ value: CertificationKind; label: string }> = [
+  { value: 'certificate', label: COPY.forms.certifications.kindCertificate },
+  { value: 'license', label: COPY.forms.certifications.kindLicense },
+  { value: 'other', label: COPY.forms.certifications.kindOther },
+];
 
 export function CertificationsForm() {
   const activeResume = useActiveResume();
@@ -16,9 +22,11 @@ export function CertificationsForm() {
   const preset = getDomainPreset(activeResume.domain);
   const items = activeResume.data.certifications;
 
-  const addItem = () => {
+  const addItem = (kind: CertificationKind = 'certificate') => {
     const newItem: CertificationItem = {
       id: makeId(),
+      kind,
+      customKind: '',
       name: '',
       issuer: '',
       issueDate: '',
@@ -53,12 +61,22 @@ export function CertificationsForm() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[12px] text-ink-muted">{COPY.forms.certifications.subtitle}</span>
-        <Button variant="primary" size="sm" onClick={addItem}>
-          <Plus size={14} strokeWidth={1.5} />
-          {COPY.forms.certifications.addButton}
-        </Button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button variant="primary" size="sm" onClick={() => addItem('certificate')}>
+            <Plus size={14} strokeWidth={1.5} />
+            {COPY.forms.certifications.kindCertificate}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => addItem('license')}>
+            <Plus size={14} strokeWidth={1.5} />
+            {COPY.forms.certifications.kindLicense}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => addItem('other')}>
+            <Plus size={14} strokeWidth={1.5} />
+            {COPY.forms.certifications.kindOther}
+          </Button>
+        </div>
       </div>
 
       {items.length === 0 ? (
@@ -66,20 +84,121 @@ export function CertificationsForm() {
           icon={<Award size={16} strokeWidth={1.5} />}
           title={COPY.forms.certifications.emptyTitle}
           action={
-            <Button variant="secondary" size="sm" onClick={addItem}>
-              <Plus size={14} strokeWidth={1.5} />
-              {COPY.forms.certifications.emptyAction}
-            </Button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Button variant="secondary" size="sm" onClick={() => addItem('certificate')}>
+                <Plus size={14} strokeWidth={1.5} />
+                {COPY.forms.certifications.addCertificateButton}
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => addItem('license')}>
+                <Plus size={14} strokeWidth={1.5} />
+                {COPY.forms.certifications.addLicenseButton}
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => addItem('other')}>
+                <Plus size={14} strokeWidth={1.5} />
+                {COPY.forms.certifications.addOtherButton}
+              </Button>
+            </div>
           }
         />
       ) : (
-        <div className="divide-y divide-hairline rounded-control border border-hairline">
-          {items.map((item, idx) => (
-            <div key={item.id} className="p-3.5 bg-canvas-surface">
-              <div className="flex items-start justify-between gap-2">
-                <div className="grid flex-1 gap-3 sm:grid-cols-2">
+        <div className="space-y-3">
+          {items.map((item, idx) => {
+            const activeKind: CertificationKind = item.kind ?? 'license';
+            const nameLabel =
+              activeKind === 'certificate'
+                ? COPY.forms.certifications.certificateNameLabel
+                : activeKind === 'license'
+                  ? COPY.forms.certifications.licenseNameLabel
+                  : item.customKind?.trim()
+                    ? `${item.customKind.trim()} name`
+                    : COPY.forms.certifications.otherNameLabel;
+            const idLabel =
+              activeKind === 'certificate'
+                ? COPY.forms.certifications.certificateIdLabel
+                : activeKind === 'license'
+                  ? COPY.forms.certifications.licenseIdLabel
+                  : COPY.forms.certifications.idLabel;
+            const idPlaceholder =
+              activeKind === 'certificate'
+                ? COPY.forms.certifications.certificateIdPlaceholder
+                : COPY.forms.certifications.idPlaceholder;
+            const issuerPlaceholder =
+              activeKind === 'certificate'
+                ? COPY.forms.certifications.certificateIssuerPlaceholder
+                : COPY.forms.certifications.issuerPlaceholder;
+
+            return (
+              <div
+                key={item.id}
+                className="rounded-2xl border border-hairline bg-canvas-surface p-3.5 shadow-sm space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-2.5">
+                  <div
+                    role="group"
+                    aria-label={COPY.forms.certifications.kindLabel}
+                    className="inline-flex rounded-xl border border-hairline bg-canvas-subtle/60 p-0.5"
+                  >
+                    {KIND_OPTIONS.map((opt) => {
+                      const selected = activeKind === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => updateItem(item.id, { kind: opt.value })}
+                          className={`ui-transition rounded-lg px-2.5 py-1 text-[11.5px] font-medium cursor-pointer ${
+                            selected
+                              ? 'bg-indigo-600 text-white shadow-sm'
+                              : 'text-ink-muted hover:text-ink-primary'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => moveItem(idx, -1)}
+                      aria-label="Move up"
+                      className="rounded p-1.5 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
+                    >
+                      <ChevronUp size={14} strokeWidth={1.5} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === items.length - 1}
+                      onClick={() => moveItem(idx, 1)}
+                      aria-label="Move down"
+                      className="rounded p-1.5 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
+                    >
+                      <ChevronDown size={14} strokeWidth={1.5} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.id)}
+                      aria-label={COPY.forms.certifications.deleteAria}
+                      className="ui-transition rounded p-1.5 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
+                    >
+                      <Trash2 size={14} strokeWidth={1.5} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {activeKind === 'other' && (
+                    <Input
+                      label={COPY.forms.certifications.customKindLabel}
+                      value={item.customKind ?? ''}
+                      onChange={(e) => updateItem(item.id, { customKind: e.target.value })}
+                      placeholder={COPY.forms.certifications.customKindPlaceholder}
+                      wrapperClassName="sm:col-span-2"
+                    />
+                  )}
                   <SuggestInput
-                    label={`${COPY.forms.certifications.nameLabel} *`}
+                    label={`${nameLabel} *`}
                     value={item.name}
                     onChangeValue={(val) => updateItem(item.id, { name: val })}
                     category="certification"
@@ -91,13 +210,13 @@ export function CertificationsForm() {
                     label={COPY.forms.certifications.issuerLabel}
                     value={item.issuer}
                     onChange={(e) => updateItem(item.id, { issuer: e.target.value })}
-                    placeholder={COPY.forms.certifications.issuerPlaceholder}
+                    placeholder={issuerPlaceholder}
                   />
                   <Input
-                    label={COPY.forms.certifications.idLabel}
+                    label={idLabel}
                     value={item.credentialId}
                     onChange={(e) => updateItem(item.id, { credentialId: e.target.value })}
-                    placeholder={COPY.forms.certifications.idPlaceholder}
+                    placeholder={idPlaceholder}
                   />
                   <Input
                     label={COPY.forms.certifications.issuedLabel}
@@ -112,37 +231,9 @@ export function CertificationsForm() {
                     placeholder={COPY.forms.certifications.expiresPlaceholder}
                   />
                 </div>
-                <div className="flex items-center gap-0.5 shrink-0">
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    onClick={() => moveItem(idx, -1)}
-                    aria-label="Move up"
-                    className="rounded p-1.5 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
-                  >
-                    <ChevronUp size={14} strokeWidth={1.5} />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === items.length - 1}
-                    onClick={() => moveItem(idx, 1)}
-                    aria-label="Move down"
-                    className="rounded p-1.5 text-ink-muted hover:bg-canvas-subtle hover:text-ink-primary disabled:opacity-30 cursor-pointer"
-                  >
-                    <ChevronDown size={14} strokeWidth={1.5} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removeItem(item.id)}
-                    aria-label={COPY.forms.certifications.deleteAria}
-                    className="ui-transition rounded p-1.5 text-ink-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 cursor-pointer"
-                  >
-                    <Trash2 size={14} strokeWidth={1.5} />
-                  </button>
-                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

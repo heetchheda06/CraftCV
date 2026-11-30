@@ -385,32 +385,64 @@ export function SharedSectionBody({
         </div>
       );
 
-    case 'certifications':
+    case 'certifications': {
+      const renderCertRow = (cert: (typeof data.certifications)[number]) => {
+        const issued = formatResumeDate(cert.issueDate, dateFormat);
+        const expires = formatResumeDate(cert.expiryDate, dateFormat);
+        const dateText = issued
+          ? expires
+            ? `${issued} – ${expires}`
+            : issued
+          : '';
+        return (
+          <li key={cert.id} className="resume-entry-block flex flex-wrap items-baseline justify-between gap-x-2">
+            <div>
+              <span className="font-semibold text-slate-900">{cert.name}</span>
+              {cert.issuer && <span className="text-slate-600"> · {cert.issuer}</span>}
+              {cert.credentialId && (
+                <span className="text-[0.88em] text-slate-500"> ({cert.credentialId})</span>
+              )}
+            </div>
+            {dateText && <span className="text-[0.9em] text-slate-600">{dateText}</span>}
+          </li>
+        );
+      };
+
+      const groups = new Map<string, typeof data.certifications>();
+      for (const cert of data.certifications) {
+        const groupLabel =
+          cert.kind === 'certificate'
+            ? 'Certificates'
+            : cert.kind === 'license'
+              ? 'Licenses'
+              : cert.kind === 'other'
+                ? cert.customKind?.trim() || 'Other Credentials'
+                : 'Licenses & Certificates';
+        const existing = groups.get(groupLabel);
+        if (existing) {
+          existing.push(cert);
+        } else {
+          groups.set(groupLabel, [cert]);
+        }
+      }
+
+      if (groups.size <= 1) {
+        return <ul className="space-y-1.5">{data.certifications.map(renderCertRow)}</ul>;
+      }
+
       return (
-        <ul className="space-y-1.5">
-          {data.certifications.map((cert) => {
-            const issued = formatResumeDate(cert.issueDate, dateFormat);
-            const expires = formatResumeDate(cert.expiryDate, dateFormat);
-            const dateText = issued
-              ? expires
-                ? `${issued} – ${expires}`
-                : issued
-              : '';
-            return (
-              <li key={cert.id} className="resume-entry-block flex flex-wrap items-baseline justify-between gap-x-2">
-                <div>
-                  <span className="font-semibold text-slate-900">{cert.name}</span>
-                  {cert.issuer && <span className="text-slate-600"> · {cert.issuer}</span>}
-                  {cert.credentialId && (
-                    <span className="text-[0.88em] text-slate-500"> ({cert.credentialId})</span>
-                  )}
-                </div>
-                {dateText && <span className="text-[0.9em] text-slate-600">{dateText}</span>}
-              </li>
-            );
-          })}
-        </ul>
+        <div className="space-y-2.5">
+          {Array.from(groups.entries()).map(([groupLabel, certs]) => (
+            <div key={groupLabel} className="space-y-1">
+              <p className="text-[0.9em] font-semibold uppercase tracking-wide text-slate-500">
+                {groupLabel}
+              </p>
+              <ul className="space-y-1.5">{certs.map(renderCertRow)}</ul>
+            </div>
+          ))}
+        </div>
       );
+    }
 
     case 'awards':
       return (

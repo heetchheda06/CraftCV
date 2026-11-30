@@ -108,8 +108,12 @@ export interface ProjectItem {
   highlights: string[];
 }
 
+export type CertificationKind = 'certificate' | 'license' | 'other';
+
 export interface CertificationItem {
   id: string;
+  kind?: CertificationKind;
+  customKind?: string;
   name: string;
   issuer: string;
   issueDate: string;

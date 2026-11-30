@@ -66,6 +66,8 @@ export const projectItemSchema = z.object({
 
 export const certificationItemSchema = z.object({
   id: z.string(),
+  kind: z.enum(['certificate', 'license', 'other']).optional(),
+  customKind: z.string().optional(),
   name: z.string().min(1, 'Certification or license name is required'),
   issuer: z.string(),
   issueDate: z.string(),
