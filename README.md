@@ -1,66 +1,142 @@
-# CraftCV — Online Resume & CV Generator for Every Profession
+# CraftCV – Online Resume & CV Generator for Every Profession
 
-CraftCV is a modern, browser-based resume and curriculum vitae (CV) builder engineered for professionals across **all** fields — including healthcare, teaching and academia, business/finance/HR/marketing, law, design and creative arts, skilled trades, students and freshers, technology, government/public service, and independent consulting.
+**CraftCV** is a modern, browser-based resume and CV builder designed for professionals, students, freshers, academics, and individuals across every industry. It combines profession-specific guidance, customizable templates, AI-powered writing assistance, ATS compatibility analysis, document import/export, and cloud synchronization to help users create professional resumes with ease.
 
-![CraftCV Landing & Hero Screenshot Placeholder](./docs/screenshots/landing-hero.png)
-![CraftCV Builder Split-Pane Screenshot Placeholder](./docs/screenshots/builder-workspace.png)
-![CraftCV Template Gallery Screenshot Placeholder](./docs/screenshots/template-gallery.png)
+🌐 **Live Demo:** [https://craftcv.web.app/](https://craftcv.web.app/)
 
 ---
 
-## Features
+## ✨ Features
 
-- **11 Profession Domain Presets**: Selecting a field (Healthcare, Academia, Trades, Law, Business, Creative, Student/Fresher, Technology, Government, Freelance, General) automatically preselects relevant sections, section order, domain-tailored placeholders, writing tips, action verbs, and a suggested template.
-- **Guided 14-Section Form Wizard**: Progress bar, horizontal stepper, inline Zod validation, character counters, and optional profile photo upload across:
-  - Personal Information, Summary/Objective, Work Experience, Education, Skills, Projects, Certifications & Licenses, Achievements & Awards, Languages, Volunteering, Publications & Research, References, Interests & Hobbies, and user-defined **Custom Sections**.
-- **Resume vs. Multi-Page CV Mode**: Switch between **1-Page Resume Mode** (with automatic overflow alerts if content spills onto page 2) and **Multi-Page CV Mode** for academic, medical, legal, and public-service CVs.
-- **8 Pluggable Templates**:
-  1. **Modern** — Top accent strip, pill skill badges, clean markers
-  2. **Classic** — Centered formal header and crisp rules
-  3. **Minimal** — Editorial two-column label rail with generous whitespace
-  4. **Executive** — Full-width leadership banner header
-  5. **Creative** — Two-column layout with tinted sidebar
-  6. **Academic CV** — Scholarly layout with numbered publications
-  7. **Fresher / Student** — Soft-tinted header callout highlighting education & capstones
-  8. **ATS-Plain** — Pure single-column semantic layout for maximum ATS parser compatibility
-- **Deep Customization Panel**: Accent color picker + 8 curated palettes, 7 font pairings (Inter, Poppins, Lato, Merriweather, Roboto, Playfair Display, Source Sans 3, Lora, Plus Jakarta Sans), font size, line spacing, margins, date format, A4 / US Letter paper size, drag-and-drop section reordering (`dnd-kit`), and per-section show/hide toggles.
-- **Paginated Live Preview**: True A4/Letter sheet pagination with zoom controls (`Fit`, `+/-`) that stays print-white even when the app UI is in Dark Mode.
-- **Selectable-Text PDF, Print View & JSON Backup**: Exports real, selectable, ATS-readable vector PDFs via `react-to-print`, includes a Full-Screen Print View modal, and supports `.json` export/import.
-- **Smart Helpers & Multi-Resume Persistence**: Domain-specific action verbs, live Resume Strength checklist meter, one-click `"Load example"` per profession, and multi-resume CRUD (create, duplicate, rename, delete) saved automatically in `localStorage`.
+### 📝 Resume Building & Customization
+
+- **11 Profession Presets:** Healthcare, Academia, Skilled Trades, Law, Business, Creative, Student/Fresher, Technology, Government, Freelance and General.
+- **14-Section Guided Wizard:** Personal Information, Summary, Experience, Education, Skills, Projects, Certifications, Achievements, Languages, Volunteering, Publications, References, Interests and Custom Sections.
+- **Resume & CV Modes:** Create concise, one-page resumes or detailed, multi-page CVs.
+- **8 Professional Templates:** Modern, Classic, Minimal, Executive, Creative, Academic CV, Fresher/Student and ATS-Plain.
+- **Advanced Customization:** Fonts, accent colors, spacing, margins, page sizes, date formats and section visibility.
+- **Drag-and-Drop Section Ordering:** Arrange resume sections according to your preferences.
+- **Live Paginated Preview:** Preview resumes with real A4 or US Letter pagination and zoom controls.
+
+### 🤖 Smart Writing Assistance
+
+- **Help Me Write:** Generate three alternative versions of summaries, experience bullets, projects and achievements.
+- **Writing Actions:** Shorten, add numbers, make stronger or simplify content.
+- **Offline Writing Helper:** Built-in writing assistance when the AI endpoint is unavailable.
+- **Smart Suggestions:** Fuzzy autofill suggestions for job titles, companies, degrees, schools, skills, licenses and languages.
+- **Suggested Skills:** Profession-specific skill suggestions and locally learned preferences.
+- **Resume Strength Meter:** Real-time checklist to track resume completeness.
+- **Profession Packs:** Load tailored example content for different industries.
+
+### 🎯 ATS Compatibility Checker & Job Matcher
+
+- **Weighted ATS Score (0–100):** Evaluates resumes across seven categories:
+  - Contact Information
+  - Section Structure
+  - Keyword Match
+  - Content Quality
+  - Formatting Safety
+  - Length & Density
+  - Spelling & Consistency
+- **Top 5 Improvement Suggestions:** Actionable recommendations with direct navigation to relevant editor sections.
+- **Job Description Matching:** Uses tokenization, stop-word filtering, n-grams and TF-IDF weighting to identify relevant keywords.
+- **Keyword Highlighting:** Highlights matched terms in the live preview without affecting exported documents.
+- **One-Click Keyword Insertion:** Add missing relevant keywords directly into your resume.
+- **ATS-Safe Mode:** Single-column layout, standardized dates and no profile photo.
+- **Plain-Text Preview:** Inspect the exact reading order of your resume.
+- **Smart Writing Analysis:** Detects weak verbs, missing measurable results, first-person pronouns, buzzwords and long sentences.
+- **ATS Report Export:** Generate a dedicated ATS analysis PDF.
+- **Local Score History:** Track previous ATS scores for each resume.
+
+### 📥 Resume & LinkedIn Import
+
+- **PDF Import:** Extract text using PDF.js with optional OCR support.
+- **Word Import:** Import `.docx` documents using Mammoth.
+- **Text Import:** Import plain-text resumes.
+- **OCR Support:** Extract text from scanned documents using Tesseract.js.
+- **LinkedIn Import:** Import LinkedIn profile data from a ZIP archive, profile PDF or pasted text.
+- **Import Review Screen:** Review and verify extracted information before adding it to your resume.
+- **JSON Backup:** Export and import validated resume data.
+
+### 📤 Export & Download
+
+Export your resumes in multiple formats:
+
+- PDF with selectable, ATS-readable text.
+- Microsoft Word (`.docx`).
+- Plain Text (`.txt`).
+- PNG image.
+- 1200 × 630 social sharing image.
+- Full-screen Print View.
+
+Additional export options include paper size, photo visibility and custom filenames.
+
+### ☁️ Saving, Accounts & Data Recovery
+
+- **Firebase Authentication:** Secure account-based access.
+- **Cloud Synchronization:** Automatically sync resumes to Cloud Firestore.
+- **Autosave:** Automatically save changes after typing stops.
+- **Guest Mode:** Start creating resumes without an account.
+- **Guest Carry-Over:** Automatically save guest resumes after signing in.
+- **Offline Queue:** Queue changes when offline and sync when connectivity returns.
+- **Local Copy:** Keep a copy of resume data on your device.
+- **Recently Deleted:** Recover deleted resumes within 30 days.
+- **Version History:** Restore up to 30 previous versions per resume.
+- **Multi-Resume Management:** Create, duplicate, rename and delete resumes.
 
 ---
 
-## Tech Stack
+## 🛠️ Tech Stack
 
-- **Framework**: React 19 + TypeScript + Vite
-- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`)
-- **State & Persistence**: Zustand (`persist` middleware with `localStorage`)
-- **Forms & Validation**: `react-hook-form` + `@hookform/resolvers` + `zod`
-- **Drag-and-Drop**: `@dnd-kit/core` + `@dnd-kit/sortable`
-- **PDF & Print**: `react-to-print` (true selectable-text output)
-- **Icons**: `lucide-react`
+| Category | Technologies |
+|---|---|
+| Framework | React 19, TypeScript, Vite |
+| Styling | Tailwind CSS v4 |
+| State Management | Zustand, Zustand Persist |
+| Forms | React Hook Form |
+| Validation | Zod |
+| Drag & Drop | @dnd-kit/core, @dnd-kit/sortable |
+| Authentication | Firebase Authentication |
+| Database | Cloud Firestore |
+| PDF & Printing | react-to-print |
+| Word Export | docx |
+| PDF Import | pdfjs-dist |
+| OCR | tesseract.js |
+| Word Import | mammoth |
+| ZIP Parsing | jszip |
+| Search & Suggestions | fuse.js |
+| Icons | lucide-react |
+| AI Integration | Gemini / OpenAI via configurable endpoint |
 
 ---
 
-## Folder Structure
+## 📂 Project Structure
 
 ```text
 src/
 ├── components/
 │   ├── builder/
-│   │   ├── forms/              # 14 section forms + ActionVerbHelper + SectionFormWrapper
-│   │   ├── BuilderPage.tsx     # Main split workspace, mobile Edit/Preview tabs, Print View modal
-│   │   ├── CustomizePanel.tsx  # Palette, fonts, spacing, margins, paper size, DnD section order
-│   │   ├── PreviewPane.tsx     # Real-time paginated preview + zoom controls + print root
+│   │   ├── forms/
+│   │   │   ├── PersonalInfoForm
+│   │   │   ├── SummaryForm
+│   │   │   ├── ExperienceForm
+│   │   │   ├── EducationForm
+│   │   │   ├── SkillsForm
+│   │   │   ├── ProjectsForm
+│   │   │   └── OtherSectionForms
+│   │   ├── BuilderPage.tsx
+│   │   ├── CustomizePanel.tsx
+│   │   ├── FieldPickerModal.tsx
+│   │   ├── PreviewPane.tsx
 │   │   ├── ResumeStrengthMeter.tsx
 │   │   ├── TemplateGalleryBar.tsx
-│   │   ├── TopToolbar.tsx      # Multi-resume switcher, domain preset, mode toggle, JSON/PDF export
+│   │   ├── TopToolbar.tsx
 │   │   └── WizardStepper.tsx
 │   ├── landing/
-│   │   └── LandingPage.tsx     # Hero, live template carousel, 3-step strip, domain grid, FAQ, footer
+│   │   └── LandingPage.tsx
 │   └── templates/
 │       ├── shared/
-│       │   └── SectionRenderers.tsx  # Shared semantic section renderers & typography utilities
+│       │   └── SectionRenderers.tsx
 │       ├── AcademicTemplate.tsx
 │       ├── AtsPlainTemplate.tsx
 │       ├── ClassicTemplate.tsx
@@ -70,21 +146,25 @@ src/
 │       ├── MinimalTemplate.tsx
 │       ├── ModernTemplate.tsx
 │       ├── TemplateRenderer.tsx
-│       └── registry.ts         # Pluggable template registry
+│       └── registry.ts
 ├── data/
-│   ├── customizationOptions.ts # Palettes, 7 font pairings, margins, scales, paper sizes
-│   ├── domains.ts              # 11 profession presets, placeholders & action verbs
-│   └── sampleResumes.ts        # Realistic example data for every domain
+│   ├── packs/
+│   ├── customizationOptions.ts
+│   ├── domains.ts
+│   └── sampleResumes.ts
+├── features/
+│   ├── ai/
+│   ├── ats/
+│   ├── download/
+│   ├── import/
+│   └── suggest/
 ├── schemas/
-│   └── resumeSchema.ts         # Zod validation schemas for forms & JSON imports
+│   └── resumeSchema.ts
 ├── store/
-│   └── useResumeStore.ts       # Zustand store with multi-resume management & localStorage autosave
+│   └── useResumeStore.ts
 ├── types/
-│   └── resume.ts               # Shared TypeScript data contracts
+│   └── resume.ts
 ├── utils/
-│   ├── dateFormat.ts           # Date formatting helper
-│   ├── exportJson.ts           # JSON export & Zod-validated import
-│   └── strengthCalculator.ts   # Completeness score & checklist logic
 ├── App.tsx
 ├── index.css
 └── main.tsx
@@ -92,102 +172,140 @@ src/
 
 ---
 
-## Setup & Running Locally
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js (LTS recommended)
+- npm
+- Firebase project (for authentication and cloud synchronization)
+
+### Installation
+
+**1. Clone the repository**
 
 ```bash
-# 1. Install dependencies
-npm install
-
-# 2. Configure environment variables for MongoDB Atlas & AI Coach
-cp .env.example .env
-# Edit .env and add:
-#   MONGODB_URI=<your MongoDB Atlas connection string>
-#   JWT_SECRET=<any long random string>
-#   AI_PROVIDER=gemini   (or "openai")
-#   AI_API_KEY=<your Gemini or OpenAI API key>
-
-# 3. Start both the frontend (5173) and backend API server (5000)
-npm run dev
-
-# 4. Build client + type-check server for production
-npm run build
-
-# 5. Preview the production frontend locally
-npm run preview
+git clone https://github.com/your-username/CraftCV.git
+cd CraftCV
 ```
 
-### AI Resume Coach & Cloud Sync Endpoints
+**2. Install dependencies**
 
-- `POST /api/auth/register` & `POST /api/auth/login`: JWT-authenticated user accounts backed by MongoDB Atlas (`bcryptjs` password hashing).
-- `GET /api/resumes`, `PUT /api/resumes/:clientId`, `POST /api/resumes/sync`, `DELETE /api/resumes/:clientId`: Cloud persistence so users can sign in anytime to edit saved resumes.
-- `POST /api/ai/analyze`: Server-side proxy to Gemini (`gemini-2.5-flash`) or OpenAI (`gpt-4o-mini`) returning a readiness score, missing section recommendations, 1-click summary rewrite, bullet upgrades, and missing keywords.
+```bash
+npm install
+```
 
-### ATS Compatibility Checker & Job Matcher (100% Client-Side)
+**3. Configure environment variables**
 
-CraftCV includes a modular, offline-capable ATS engine (`src/features/ats/`) that evaluates resumes locally in the browser without sending data to external servers:
+Create a `.env` file in the root directory using the `.env.example` template.
 
-- **Weighted Scoring & Gauge**: Computes an estimated 0–100 ATS score across 7 weighted categories (Contact Info, Section Structure, Keyword Match, Content Quality, Formatting Safety, Length & Density, and Spelling & Consistency) with prioritized Top 5 fixes and `"Fix it"` links that jump directly to the corresponding editor section.
-- **Cross-Domain Job Description Matcher**: Client-side NLP tokenizer, stop-word filter, n-gram extractor, and TF-IDF weighting paired with domain dictionaries across Healthcare, Education, Law, Business, Creative, Skilled Trades, Students, Government, Freelance, Technology, and General professions. Highlights matched terms in live preview (never exported) and offers 1-click keyword insertion.
-- **One-Click ATS-Safe Mode & Plain-Text View**: Switches layout, typography, date format (`MM/YYYY`), and photo settings to an ATS-safe single-column configuration (`ats-plain`), flags parser hazards, and previews exact reading-order plain text.
-- **Smart Writing Suggestions**: Detects weak verbs with domain-tailored replacements, flags bullets lacking measurable outcomes, catches first-person pronouns/buzzwords/long sentences, and recommends missing standard sections for the selected profession.
-- **Export Safeguards & ATS Report**: Warns before PDF export if the estimated ATS score is below 60, sets clean PDF metadata (`Full Name - Resume`), and exports a branded one-page **CraftCV ATS Report** PDF.
-- **Local Score History**: Persists per-resume score snapshots in `localStorage` under `craftcv:ats-history`.
+**4. Start the development server**
 
-Run unit tests with:
+```bash
+npm run dev
+```
+
+**5. Run tests**
 
 ```bash
 npm test
 ```
 
----
+**6. Build for production**
 
-## Data Schema Overview
+```bash
+npm run build
+```
 
-Every resume or CV stored in CraftCV follows a single unified `ResumeDocument` schema (`src/types/resume.ts` and validated by `src/schemas/resumeSchema.ts`), persisted locally under `craftcv:resumes`:
+**7. Preview the production build**
 
-- **`id`, `name`, `domain`, `mode`**: Document identity, chosen profession preset (`DomainId`), and `'resume' | 'cv'` mode.
-- **`data` (`ResumeData`)**: Structured content across `personalInfo`, `summary`, `experience[]`, `education[]`, `skills[]`, `projects[]`, `certifications[]`, `awards[]`, `languages[]`, `volunteering[]`, `publications[]`, `references[]`, `referencesOnRequest`, `hobbies[]`, and `customSections[]`.
-- **`customization` (`ResumeCustomization`)**: Presentation-only settings (`templateId`, `accentColor`, `fontPairing`, `fontSize`, `lineSpacing`, `margins`, `dateFormat`, `pageSize`, `sectionOrder[]`, `hiddenSections[]`, `showPhoto`).
-- **`jobDescription` (optional `string`)**: Target job posting stored alongside the document for live client-side ATS keyword matching.
-
-Because `data` and `customization` are strictly separated, switching templates or domains never loses user content.
-
----
-
-## How to Add a New ATS Rule
-
-1. Open the relevant category evaluator in `src/features/ats/rules/` (or add a new category file and register it in `src/features/ats/atsEngine.ts`).
-2. Return an `AtsRuleResult` object with `{ id, category, label, status, weight, earnedPoints, message, fixTarget }` (`status` is `'pass' | 'warning' | 'fail'`).
-3. Adjust category weights in `src/features/ats/config.ts` (`ATS_WEIGHTS_CONFIG`) so weights remain balanced across both `weightWithJd` and `weightWithoutJd` modes.
+```bash
+npm run preview
+```
 
 ---
 
-## How to Add a New Template
+## 🔐 Environment Variables
 
-Templates are pluggable React components registered in `src/components/templates/registry.ts`:
+Create a `.env` file and configure the following variables:
 
-1. **Add the template ID** to `TemplateId` in `src/types/resume.ts` and `resumeCustomizationSchema` in `src/schemas/resumeSchema.ts`.
-2. **Create your component** (e.g., `src/components/templates/CompactTwoColTemplate.tsx`) accepting `TemplateProps` (`{ data, customization, mode }`). Use `getTemplateTypographyStyles`, `getVisibleOrderedSections`, and `SharedSectionBody` from `src/components/templates/shared/SectionRenderers.tsx` so your template automatically inherits font pairings, spacing, date formatting, drag-and-drop section ordering, and print page-break safety.
-3. **Register it** by adding an entry `{ id, name, badge, description, bestFor, component }` to `TEMPLATE_REGISTRY` in `src/components/templates/registry.ts`. It will automatically appear in the Landing Page carousel, Template Gallery Modal, and live preview switcher.
+```env
+# Firebase Authentication & Cloud Firestore
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+
+# Optional AI Writing Assistant
+VITE_AI_ENDPOINT=
+VITE_AI_API_KEY=
+```
+
+> AI writing assistance is optional. CraftCV includes a built-in offline helper when the AI endpoint is not configured.
+
+Deploy the Firestore security rules from `firestore.rules` to ensure users can only access their own resumes.
 
 ---
 
-## Time-Saving Features
+## 📊 Resume Data Architecture
 
-- **12 Profession Packs (`src/data/packs/*.json`)**: Pick your field in **Choose your field** (`src/components/builder/FieldPickerModal.tsx`) to preview suggested designs and load tailored sample content with one-click **Clear examples**.
-- **Smart Suggestions (`src/features/suggest/`)**: Debounced (`150ms`) fuzzy autofill (`fuse.js`) for job titles, companies, degrees, schools, skills, licenses, and languages, plus one-click **Suggested for you** skill chips and local frequency learning.
-- **Multi-Format Downloads (`src/features/download/`)**: Download **PDF** (selectable text), **Word (.docx)** via `docx`, **Plain text (.txt)**, **Image (PNG)**, or a **1200×630 Share image**, with paper size, photo toggle, and filename editor.
-- **Upload Your Old Resume (`src/features/import/`)**: Client-side PDF (`pdfjs-dist` in a Web Worker, with optional `tesseract.js` scan fallback), Word (`.docx` via `mammoth`), and `.txt` reader feeding into **Check what we found** (`ReviewScreen.tsx`).
-- **Bring My LinkedIn (`src/features/import/LinkedInImportModal.tsx`)**: Import via LinkedIn's downloaded **ZIP** (`jszip` reading `Profile.csv`, `Positions.csv`, `Education.csv`, `Skills.csv`, `Certifications.csv`, `Languages.csv`, `Projects.csv`), **Profile PDF**, or **Paste text**.
-- **Help Me Write (`src/features/ai/`)**: Sparkle button next to summary, job bullets, projects, and awards offering 3 rewritten options and one-tap **Shorten**, **Add numbers**, **Make stronger**, and **Simpler words**. Uses `VITE_AI_ENDPOINT` / `VITE_AI_API_KEY` when configured (with consent, streaming, retry, and rate limiting) and falls back to the built-in offline helper (`offlineHelper.ts`).
+CraftCV uses a unified `ResumeDocument` schema, validated with Zod.
+
+| Property | Description |
+|---|---|
+| `id` | Unique resume identifier |
+| `name` | Resume document name |
+| `domain` | Selected profession preset |
+| `mode` | Resume or CV mode |
+| `data` | Personal information, experience, education, skills, projects and other resume sections |
+| `customization` | Template, typography, colors, margins, page size and section ordering |
+| `jobDescription` | Optional target job description for ATS keyword matching |
+
+The application separates **resume content** from **presentation settings**, allowing users to change templates, professions and layouts without losing their information.
 
 ---
 
-## How Saving Works
+## 🔧 Extending CraftCV
 
-- **Account-First Online Saving**: Resumes are saved to your Firebase account (`users/{uid}/resumes/{resumeId}` in Cloud Firestore) 1 second after you stop typing, or anytime you click **Save**. Strict security rules (`firestore.rules`) ensure only you can read or edit your resumes.
-- **Guest Carry-Over**: You can edit as a guest first; signing in or creating an account automatically saves your guest resume to your account.
-- **Offline Queue & Local Copy**: A copy is always kept on your device so you can keep editing offline. Queued changes are saved online automatically when your connection returns.
-- **Never Lose Work**: Deleting a resume moves it to **Recently deleted** for 30 days with an **Undo** toast and **Restore** button. Every edit also keeps up to 30 automatic **Past versions** so you can restore an earlier version anytime.
+### Adding a New Template
 
+1. Add the template ID to `TemplateId` in `src/types/resume.ts`.
+2. Update the resume customization schema in `src/schemas/resumeSchema.ts`.
+3. Create a template component implementing `TemplateProps`.
+4. Reuse shared rendering utilities from `shared/SectionRenderers.tsx`.
+5. Register the template in `TEMPLATE_REGISTRY` inside `registry.ts`.
 
+### Adding a New ATS Rule
+
+1. Create or update an evaluator inside `src/features/ats/rules/`.
+2. Return an `AtsRuleResult` containing the rule status, weight, score and recommended fix.
+3. Register the evaluator in `src/features/ats/atsEngine.ts`.
+4. Adjust category weights in `src/features/ats/config.ts`.
+
+---
+
+## 🔒 Privacy
+
+CraftCV prioritizes privacy by processing resume parsing, ATS analysis and keyword matching entirely within the browser.
+
+- Resume analysis and parsing run locally.
+- Resume data is sent to Firebase only for account synchronization.
+- AI writing assistance uses the configured endpoint only when enabled.
+- Users can create resumes without signing in.
+- Firestore security rules restrict access to individual users' resume data.
+
+---
+
+## 🌐 Live Application
+
+Try CraftCV here:
+
+**[https://craftcv.web.app/](https://craftcv.web.app/)**
+
+---
+
+<p align="center">
+  Built to help everyone create better resumes.
+</p>
