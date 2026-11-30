@@ -91,6 +91,13 @@ export function useCloudSync() {
             email: fbUser.email || '',
           },
         });
+      } else {
+        useAuthStore.setState({
+          token: null,
+          user: null,
+          cloudSyncStatus: 'idle',
+          cloudError: null,
+        });
       }
       setAuthReady(true);
     });
