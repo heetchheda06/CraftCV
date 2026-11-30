@@ -19,8 +19,20 @@ const KIND_OPTIONS: Array<{ value: CertificationKind; label: string }> = [
 export function CertificationsForm() {
   const activeResume = useActiveResume();
   const updateSectionData = useResumeStore((s) => s.updateSectionData);
+  const updateCustomization = useResumeStore((s) => s.updateCustomization);
   const preset = getDomainPreset(activeResume.domain);
   const items = activeResume.data.certifications;
+  const currentHeading =
+    activeResume.customization.sectionHeadings?.certifications ?? 'Certifications & Licenses';
+
+  const setSectionHeading = (value: string) => {
+    updateCustomization({
+      sectionHeadings: {
+        ...activeResume.customization.sectionHeadings,
+        certifications: value,
+      },
+    });
+  };
 
   const addItem = (kind: CertificationKind = 'certificate') => {
     const newItem: CertificationItem = {
@@ -59,8 +71,45 @@ export function CertificationsForm() {
     updateSectionData('certifications', next);
   };
 
+  const HEADING_PRESETS = [
+    'Certifications & Licenses',
+    'Certifications',
+    'Certificates',
+    'Licenses',
+  ];
+
   return (
     <div className="space-y-3">
+      <div className="rounded-2xl border border-hairline bg-canvas-subtle/40 p-3 space-y-2">
+        <span className="block text-[11.5px] font-medium text-ink-secondary">
+          Heading on resume
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          {HEADING_PRESETS.map((presetHeading) => {
+            const active = currentHeading === presetHeading;
+            return (
+              <button
+                key={presetHeading}
+                type="button"
+                onClick={() => setSectionHeading(presetHeading)}
+                className={`ui-transition rounded-lg px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                  active
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'border border-hairline bg-canvas-surface text-ink-muted hover:text-ink-primary'
+                }`}
+              >
+                {presetHeading}
+              </button>
+            );
+          })}
+        </div>
+        <Input
+          value={currentHeading}
+          onChange={(e) => setSectionHeading(e.target.value)}
+          placeholder="Or type your own heading..."
+        />
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[12px] text-ink-muted">{COPY.forms.certifications.subtitle}</span>
         <div className="flex flex-wrap items-center gap-1.5">

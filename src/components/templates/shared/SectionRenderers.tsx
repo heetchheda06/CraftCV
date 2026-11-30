@@ -184,6 +184,14 @@ export const DEFAULT_SECTION_HEADINGS: Record<OrderableSectionKey, string> = {
   customSections: 'Additional Information',
 };
 
+export function getSectionHeading(
+  secKey: OrderableSectionKey,
+  customization?: Pick<ResumeCustomization, 'sectionHeadings'>
+): string {
+  const custom = customization?.sectionHeadings?.[secKey]?.trim();
+  return custom || DEFAULT_SECTION_HEADINGS[secKey];
+}
+
 interface SharedSectionBodyProps {
   sectionKey: OrderableSectionKey;
   data: ResumeData;

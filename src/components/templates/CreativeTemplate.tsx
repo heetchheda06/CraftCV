@@ -1,7 +1,7 @@
 import { Mail, MapPin, Phone, Globe, Link2 } from 'lucide-react';
 import type { OrderableSectionKey } from '../../types/resume';
 import {
-  DEFAULT_SECTION_HEADINGS,
+  getSectionHeading,
   SharedSectionBody,
   getProfileLinkLabel,
   getTemplateTypographyStyles,
@@ -124,7 +124,7 @@ export function CreativeTemplate({ data, customization }: TemplateProps) {
                 className="resume-section-heading mb-1.5 border-b pb-0.5 text-[0.9em] font-bold uppercase tracking-wider"
                 style={{ fontFamily: headingFont, color: accentColor, borderColor: `${accentColor}30` }}
               >
-                {DEFAULT_SECTION_HEADINGS[secKey]}
+                {getSectionHeading(secKey, customization)}
               </h2>
               <div className="text-[0.92em]">
                 <SharedSectionBody
@@ -163,7 +163,7 @@ export function CreativeTemplate({ data, customization }: TemplateProps) {
                   className="resume-section-heading mb-2 text-[0.98em] font-bold uppercase tracking-wider"
                   style={{ fontFamily: headingFont, color: accentColor }}
                 >
-                  {DEFAULT_SECTION_HEADINGS[secKey]}
+                  {getSectionHeading(secKey, customization)}
                 </h2>
               )}
               <SharedSectionBody

@@ -1,6 +1,6 @@
 import {
   ContactLine,
-  DEFAULT_SECTION_HEADINGS,
+  getSectionHeading,
   SharedSectionBody,
   getTemplateTypographyStyles,
   getVisibleOrderedSections,
@@ -41,7 +41,7 @@ export function AtsPlainTemplate({ data, customization }: TemplateProps) {
                 className="resume-section-heading mb-1.5 border-b border-slate-400 pb-0.5 text-[0.96em] font-bold uppercase tracking-wide text-slate-950"
                 style={{ fontFamily: headingFont }}
               >
-                {DEFAULT_SECTION_HEADINGS[secKey]}
+                {getSectionHeading(secKey, customization)}
               </h2>
             )}
             <SharedSectionBody

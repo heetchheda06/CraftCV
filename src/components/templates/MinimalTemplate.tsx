@@ -1,6 +1,6 @@
 import {
   ContactLine,
-  DEFAULT_SECTION_HEADINGS,
+  getSectionHeading,
   SharedSectionBody,
   getTemplateTypographyStyles,
   getVisibleOrderedSections,
@@ -50,7 +50,7 @@ export function MinimalTemplate({ data, customization }: TemplateProps) {
                   className="text-[0.84em] font-semibold uppercase tracking-widest"
                   style={{ fontFamily: headingFont, color: accentColor }}
                 >
-                  {DEFAULT_SECTION_HEADINGS[secKey]}
+                  {getSectionHeading(secKey, customization)}
                 </h2>
               )}
             </div>

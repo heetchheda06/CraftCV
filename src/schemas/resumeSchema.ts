@@ -198,6 +198,7 @@ export const resumeCustomizationSchema = z.object({
   sectionOrder: z.array(orderableSectionEnum),
   hiddenSections: z.array(orderableSectionEnum),
   showPhoto: z.boolean(),
+  sectionHeadings: z.record(z.string(), z.string()).optional(),
 });
 
 export const importedResumeDocumentSchema = z.object({

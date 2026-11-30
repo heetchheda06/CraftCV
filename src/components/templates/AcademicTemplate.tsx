@@ -1,6 +1,6 @@
 import {
   ContactLine,
-  DEFAULT_SECTION_HEADINGS,
+  getSectionHeading,
   SharedSectionBody,
   getTemplateTypographyStyles,
   getVisibleOrderedSections,
@@ -49,7 +49,7 @@ export function AcademicTemplate({ data, customization }: TemplateProps) {
                 className="resume-section-heading mb-2 border-b border-slate-200 pb-0.5 text-[1em] font-bold tracking-wide"
                 style={{ fontFamily: headingFont, color: accentColor }}
               >
-                {DEFAULT_SECTION_HEADINGS[secKey]}
+                {getSectionHeading(secKey, customization)}
               </h2>
             )}
             <SharedSectionBody

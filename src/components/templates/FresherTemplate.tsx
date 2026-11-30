@@ -1,6 +1,6 @@
 import {
   ContactLine,
-  DEFAULT_SECTION_HEADINGS,
+  getSectionHeading,
   SharedSectionBody,
   getTemplateTypographyStyles,
   getVisibleOrderedSections,
@@ -54,7 +54,7 @@ export function FresherTemplate({ data, customization }: TemplateProps) {
                 className="resume-section-heading mb-2 flex items-center gap-2 text-[0.96em] font-bold uppercase tracking-wider"
                 style={{ fontFamily: headingFont, color: accentColor }}
               >
-                <span>{DEFAULT_SECTION_HEADINGS[secKey]}</span>
+                <span>{getSectionHeading(secKey, customization)}</span>
                 <span className="h-px flex-1 bg-slate-200" />
               </h2>
             )}

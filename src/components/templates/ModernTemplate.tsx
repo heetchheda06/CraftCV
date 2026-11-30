@@ -1,6 +1,6 @@
 import { Mail, MapPin, Phone, Globe, Link2 } from 'lucide-react';
 import {
-  DEFAULT_SECTION_HEADINGS,
+  getSectionHeading,
   SharedSectionBody,
   getProfileLinkLabel,
   getTemplateTypographyStyles,
@@ -112,7 +112,7 @@ export function ModernTemplate({ data, customization }: TemplateProps) {
                     className="absolute left-0 top-[0.18em] h-[0.95em] w-1 rounded-full"
                     style={{ backgroundColor: accentColor }}
                   />
-                  {DEFAULT_SECTION_HEADINGS[secKey]}
+                  {getSectionHeading(secKey, customization)}
                 </h2>
               )}
               <SharedSectionBody

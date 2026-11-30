@@ -7,7 +7,7 @@ import {
   Paragraph,
   TextRun,
 } from 'docx';
-import { DEFAULT_SECTION_HEADINGS } from '../../components/templates/shared/SectionRenderers';
+import { getSectionHeading } from '../../components/templates/shared/SectionRenderers';
 import type { OrderableSectionKey, ResumeDocument } from '../../types/resume';
 import { formatDateRange, formatResumeDate } from '../../utils/dateFormat';
 import { sanitizeFileName, triggerBlobDownload } from './txt';
@@ -111,7 +111,7 @@ export async function downloadDocx(resume: ResumeDocument, fileName: string): Pr
 
   const addSection = (key: OrderableSectionKey) => {
     if (hidden.has(key)) return;
-    const title = DEFAULT_SECTION_HEADINGS[key];
+    const title = getSectionHeading(key, customization);
 
     switch (key) {
       case 'summary':

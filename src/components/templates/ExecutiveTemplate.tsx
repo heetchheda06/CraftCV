@@ -1,5 +1,5 @@
 import {
-  DEFAULT_SECTION_HEADINGS,
+  getSectionHeading,
   SharedSectionBody,
   getProfileLinkLabel,
   getTemplateTypographyStyles,
@@ -103,7 +103,7 @@ export function ExecutiveTemplate({ data, customization }: TemplateProps) {
                 className="resume-section-heading mb-2 border-b-2 pb-0.5 text-[0.95em] font-bold uppercase tracking-wider"
                 style={{ fontFamily: headingFont, color: accentColor, borderColor: `${accentColor}40` }}
               >
-                {DEFAULT_SECTION_HEADINGS[secKey]}
+                {getSectionHeading(secKey, customization)}
               </h2>
             )}
             <SharedSectionBody

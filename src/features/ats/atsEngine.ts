@@ -1,4 +1,4 @@
-import { DEFAULT_SECTION_HEADINGS } from '../../components/templates/shared/SectionRenderers';
+import { getSectionHeading } from '../../components/templates/shared/SectionRenderers';
 import { COPY } from '../../content/copy';
 import type { OrderableSectionKey, ResumeCustomization, ResumeDocument } from '../../types/resume';
 import { formatDateRange, formatResumeDate } from '../../utils/dateFormat';
@@ -104,7 +104,7 @@ export function extractAtsPlainText(resume: ResumeDocument): string {
 
   const appendSection = (key: OrderableSectionKey) => {
     if (hidden.has(key)) return;
-    const heading = DEFAULT_SECTION_HEADINGS[key].toUpperCase();
+    const heading = getSectionHeading(key, customization).toUpperCase();
 
     switch (key) {
       case 'summary':

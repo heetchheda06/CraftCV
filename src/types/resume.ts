@@ -205,6 +205,7 @@ export interface ResumeCustomization {
   sectionOrder: OrderableSectionKey[];
   hiddenSections: OrderableSectionKey[];
   showPhoto: boolean;
+  sectionHeadings?: Partial<Record<OrderableSectionKey, string>>;
 }
 
 export interface ResumeDocument {
